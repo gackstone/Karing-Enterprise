@@ -48,6 +48,16 @@
     }
 
     const url = endpoint.startsWith('http') ? endpoint : `/api${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+    const method = String(options.method || 'GET').toUpperCase();
+
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.onLine === false &&
+      method !== 'GET' &&
+      !endpoint.includes('/auth/logout')
+    ) {
+      throw new Error('You are currently offline. An active internet connection is required to submit sales, payments, or account changes.');
+    }
 
     try {
       const response = await fetch(url, {
@@ -225,4 +235,358 @@
   };
 
   window.KaringApi = KaringApi;
+
+  /* ==========================================================================
+   * KaringPwa — Progressive Web App Registration, Install & Update Controller
+   * ========================================================================== */
+  const DISMISS_KEY = 'karing_pwa_dismissed_at';
+  const INSTALLED_KEY = 'karing_pwa_installed';
+  const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+  let deferredInstallPrompt = null;
+  let waitingServiceWorker = null;
+  let userHasInteracted = false;
+  let promptBannerEl = null;
+  let refreshingForSw = false;
+
+  function isDisplayModeStandalone() {
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isIosStandalone() {
+    return Boolean(typeof window.navigator !== 'undefined' && window.navigator.standalone === true);
+  }
+
+  function isStandalone() {
+    return isDisplayModeStandalone() || isIosStandalone() || (typeof document !== 'undefined' && document.referrer.includes('android-app://'));
+  }
+
+  function isIosSafari() {
+    if (typeof window.navigator === 'undefined') return false;
+    const ua = window.navigator.userAgent || '';
+    const isIOSDevice = /iPad|iPhone|iPod/.test(ua) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+    if (!isIOSDevice) return false;
+    const isSafariEngine = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    return isSafariEngine;
+  }
+
+  function isDismissedRecently() {
+    try {
+      const ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
+      if (!ts) return false;
+      return (Date.now() - ts) < DISMISS_COOLDOWN_MS;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function recordDismissal() {
+    try {
+      localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    } catch (e) {}
+  }
+
+  function isInstalledFlagSet() {
+    if (isStandalone()) return true;
+    try {
+      return localStorage.getItem(INSTALLED_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function canManualInstall() {
+    if (isStandalone()) return false;
+    return Boolean(deferredInstallPrompt) || (isIosSafari() && !isInstalledFlagSet());
+  }
+
+  function syncInstallButtons() {
+    if (typeof document === 'undefined') return;
+    const showBtn = canManualInstall();
+    const buttons = document.querySelectorAll('[data-pwa-install-btn], #pwaInstallSidebarBtn');
+    buttons.forEach((btn) => {
+      if (showBtn) {
+        btn.classList.remove('d-none');
+        btn.removeAttribute('hidden');
+      } else {
+        btn.classList.add('d-none');
+        btn.setAttribute('hidden', 'hidden');
+      }
+    });
+  }
+
+  function closePromptBanner() {
+    if (promptBannerEl && promptBannerEl.parentNode) {
+      promptBannerEl.parentNode.removeChild(promptBannerEl);
+    }
+    promptBannerEl = null;
+  }
+
+  function showInstallBanner(forceShow = false) {
+    if (typeof document === 'undefined' || !document.body) return;
+    if (isStandalone()) return;
+    if (!forceShow && isDismissedRecently()) return;
+    if (window.__karingCheckoutInProgress) return;
+    if (promptBannerEl) {
+      closePromptBanner();
+    }
+
+    const isIos = !deferredInstallPrompt && isIosSafari();
+    if (!deferredInstallPrompt && !isIos) return;
+
+    const card = document.createElement('aside');
+    card.className = 'pwa-prompt-card';
+    card.setAttribute('role', 'region');
+    card.setAttribute('aria-label', 'Install Karing POS');
+
+    const descText = isIos
+      ? "Tap Share, then choose 'Add to Home Screen'."
+      : 'Install this app on your device for faster access and an app-like experience.';
+
+    card.innerHTML = `
+      <div class="pwa-prompt-header">
+        <span class="brand-mark" aria-hidden="true">KE</span>
+        <div class="pwa-prompt-body">
+          <h2 class="pwa-prompt-title">Install Karing POS</h2>
+          <p class="pwa-prompt-text">${descText}</p>
+        </div>
+      </div>
+      <div class="pwa-prompt-actions">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-pwa-action="dismiss">Not now</button>
+        ${isIos ? '' : '<button type="button" class="btn btn-primary btn-sm" data-pwa-action="install">Install</button>'}
+      </div>
+    `;
+
+    const dismissBtn = card.querySelector('[data-pwa-action="dismiss"]');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        recordDismissal();
+        closePromptBanner();
+      });
+    }
+
+    const installBtn = card.querySelector('[data-pwa-action="install"]');
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        await triggerInstall();
+      });
+    }
+
+    document.body.appendChild(card);
+    promptBannerEl = card;
+  }
+
+  function showUpdateBanner(worker) {
+    if (typeof document === 'undefined' || !document.body || !worker) return;
+    if (window.__karingCheckoutInProgress) return;
+    if (promptBannerEl) {
+      closePromptBanner();
+    }
+
+    const card = document.createElement('aside');
+    card.className = 'pwa-prompt-card';
+    card.setAttribute('role', 'status');
+    card.setAttribute('aria-live', 'polite');
+    card.setAttribute('aria-label', 'Application update available');
+
+    card.innerHTML = `
+      <div class="pwa-prompt-header">
+        <span class="brand-mark" aria-hidden="true">KE</span>
+        <div class="pwa-prompt-body">
+          <h2 class="pwa-prompt-title">Update Available</h2>
+          <p class="pwa-prompt-text">A newer version of Karing POS is ready to load.</p>
+        </div>
+      </div>
+      <div class="pwa-prompt-actions">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-pwa-action="later">Later</button>
+        <button type="button" class="btn btn-primary btn-sm" data-pwa-action="update">Update</button>
+      </div>
+    `;
+
+    const laterBtn = card.querySelector('[data-pwa-action="later"]');
+    if (laterBtn) {
+      laterBtn.addEventListener('click', () => {
+        closePromptBanner();
+      });
+    }
+
+    const updateBtn = card.querySelector('[data-pwa-action="update"]');
+    if (updateBtn) {
+      updateBtn.addEventListener('click', () => {
+        if (window.__karingCheckoutInProgress) return;
+        closePromptBanner();
+        try {
+          worker.postMessage({ type: 'SKIP_WAITING' });
+        } catch (e) {
+          window.location.reload();
+        }
+      });
+    }
+
+    document.body.appendChild(card);
+    promptBannerEl = card;
+  }
+
+  async function triggerInstall() {
+    if (isStandalone()) {
+      closePromptBanner();
+      syncInstallButtons();
+      return false;
+    }
+
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      closePromptBanner();
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          try {
+            localStorage.setItem(INSTALLED_KEY, '1');
+          } catch (e) {}
+        } else {
+          recordDismissal();
+        }
+      } catch (e) {}
+      syncInstallButtons();
+      return true;
+    }
+
+    if (isIosSafari()) {
+      showInstallBanner(true);
+      return true;
+    }
+
+    return false;
+  }
+
+  function scheduleInstallPromptAfterInteraction() {
+    if (!userHasInteracted) return;
+    if (isStandalone() || isDismissedRecently()) return;
+    if (!deferredInstallPrompt && !isIosSafari()) return;
+
+    setTimeout(() => {
+      if (!promptBannerEl && !isStandalone() && !isDismissedRecently()) {
+        showInstallBanner(false);
+      }
+    }, 1800);
+  }
+
+  function markInteracted() {
+    if (userHasInteracted) return;
+    userHasInteracted = true;
+    scheduleInstallPromptAfterInteraction();
+  }
+
+  function initPwa() {
+    if (typeof window === 'undefined') return;
+
+    window.addEventListener('pointerdown', markInteracted, { once: true, passive: true });
+    window.addEventListener('keydown', markInteracted, { once: true, passive: true });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      try {
+        localStorage.removeItem(INSTALLED_KEY);
+      } catch (err) {}
+      syncInstallButtons();
+      scheduleInstallPromptAfterInteraction();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      try {
+        localStorage.setItem(INSTALLED_KEY, '1');
+      } catch (e) {}
+      closePromptBanner();
+      syncInstallButtons();
+    });
+
+    if (window.matchMedia) {
+      try {
+        const mq = window.matchMedia('(display-mode: standalone)');
+        if (typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', () => {
+            syncInstallButtons();
+            if (isStandalone()) closePromptBanner();
+          });
+        }
+      } catch (e) {}
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+
+          if (registration.waiting && navigator.serviceWorker.controller) {
+            waitingServiceWorker = registration.waiting;
+            showUpdateBanner(waitingServiceWorker);
+          }
+
+          registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                waitingServiceWorker = newWorker;
+                showUpdateBanner(waitingServiceWorker);
+              }
+            });
+          });
+        } catch (err) {
+          // Fail silently if service worker registration is blocked in private/restricted context
+        }
+      });
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshingForSw || window.__karingCheckoutInProgress) return;
+        refreshingForSw = true;
+        window.location.reload();
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        syncInstallButtons();
+      });
+    } else {
+      syncInstallButtons();
+    }
+  }
+
+  window.KaringPwa = {
+    isStandalone,
+    isDisplayModeStandalone,
+    isIosStandalone,
+    isIosSafari,
+    canManualInstall,
+    triggerInstall,
+    syncInstallButtons,
+    getStates() {
+      const standalone = isStandalone();
+      const ios = isIosSafari();
+      return {
+        installable_not_installed: !standalone && (Boolean(deferredInstallPrompt) || ios),
+        already_installed: standalone || isInstalledFlagSet(),
+        installation_dismissed: isDismissedRecently(),
+        beforeinstallprompt_unavailable: !deferredInstallPrompt,
+        ios_safari: ios,
+        unsupported_browser: !('serviceWorker' in navigator),
+        standalone_mode: isIosStandalone(),
+        display_mode_standalone: isDisplayModeStandalone(),
+        offline: typeof navigator !== 'undefined' && navigator.onLine === false,
+        online: typeof navigator === 'undefined' || navigator.onLine !== false
+      };
+    }
+  };
+
+  initPwa();
 })(window);
+

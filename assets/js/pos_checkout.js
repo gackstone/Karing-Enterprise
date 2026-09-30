@@ -303,6 +303,11 @@
     }
 
     async function submitCheckout(paymentMethod) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            showAlert('warning', 'You are currently offline. Connect to the internet before completing a sale.');
+            return;
+        }
+
         const items = Array.from(state.cart.values());
 
         if (!items.length) {
@@ -353,6 +358,7 @@
     }
 
     function setCheckoutLoading(isLoading) {
+        window.__karingCheckoutInProgress = Boolean(isLoading);
         if (els.cashCheckoutBtn) {
             els.cashCheckoutBtn.disabled = isLoading;
             els.cashCheckoutBtn.innerHTML = isLoading
