@@ -9,6 +9,7 @@
     <link href="/assets/css/basics.css" rel="stylesheet">
     <link href="/assets/css/modules.css" rel="stylesheet">
     <link href="/assets/css/pos.css" rel="stylesheet">
+    <link href="/assets/css/scanner.css" rel="stylesheet">
 </head>
 <body>
     <div id="appTopbar"></div>
@@ -36,11 +37,14 @@
                             autocomplete="off"
                             autofocus
                         >
+                        <button id="scanBarcodeBtn" class="btn btn-outline-secondary" type="button" title="Scan barcode" aria-label="Scan barcode">
+                            <i class="bi bi-upc-scan" aria-hidden="true"></i> Scan
+                        </button>
                     </div>
                     <select id="categoryFilter" class="form-select category-select" aria-label="Filter by category">
                         <option value="">All Categories</option>
-                        <option value="Grocery">Grocery</option>
                         <option value="Beverages">Beverages</option>
+                        <option value="Grocery">Grocery</option>
                         <option value="Household">Household</option>
                         <option value="Personal Care">Personal Care</option>
                     </select>
@@ -61,7 +65,7 @@
             <div class="pane-header">
                 <div class="d-flex align-items-start justify-content-between gap-3">
                     <div>
-                        <h2 class="pane-title">Current Cart</h2>
+                        <h2 class="pane-title">Current Order</h2>
                         <span id="cartCount" class="text-muted small">No items added</span>
                     </div>
                     <button id="clearCartBtn" type="button" class="btn btn-outline-danger btn-sm">
@@ -132,6 +136,7 @@
 
     <script src="/assets/js/api.js"></script>
     <script src="/assets/js/layout.js"></script>
+    <script src="/assets/js/scanner.js"></script>
     <script src="/assets/js/pos_checkout.js"></script>
 </body>
 </html>

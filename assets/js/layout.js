@@ -1,6 +1,57 @@
 (function (window) {
   'use strict';
 
+  const SIDEBAR_COLLAPSED_KEY = 'ke_sidebar_collapsed';
+
+  function readSidebarCollapsed() {
+    try {
+      return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function writeSidebarCollapsed(collapsed) {
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0');
+    } catch (e) {}
+  }
+
+  function applySidebarCollapsed(collapsed) {
+    document.body.classList.toggle('sidebar-collapsed', Boolean(collapsed));
+    const btn = document.getElementById('sidebarCollapseBtn');
+    if (btn) {
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      btn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      btn.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      btn.innerHTML = `<i class="bi ${collapsed ? 'bi-chevron-right' : 'bi-chevron-left'}" aria-hidden="true"></i>`;
+    }
+  }
+
+  function getRoleLabel(role) {
+    if (role === 'super_admin') return 'Super Admin';
+    if (role === 'admin') return 'Admin';
+    if (role === 'cashier') return 'Cashier';
+    return role || 'Staff';
+  }
+
+  function getInitials(name) {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'KE';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function getStoreBranding() {
+    const settings = (window.KaringApi && typeof window.KaringApi.getStoredSettings === 'function')
+      ? (window.KaringApi.getStoredSettings() || {})
+      : {};
+    return {
+      businessName: String(settings.biz_name || 'Karing Enterprise').trim() || 'Karing Enterprise',
+      branchName: String(settings.biz_branch || 'Main Branch').trim() || 'Main Branch'
+    };
+  }
+
   function initLayout(options = {}) {
     const requireAuth = options.requireAuth !== false;
     const allowedRoles = options.allowedRoles || null;
@@ -23,6 +74,8 @@
 
     renderTopbar(user);
     renderSidebar(user);
+    applySidebarCollapsed(readSidebarCollapsed());
+    setupOnlineStatusListeners();
     startClock();
   }
 
@@ -30,7 +83,11 @@
     const topbarContainer = document.getElementById('appTopbar');
     if (!topbarContainer) return;
 
-    const userName = user ? escapeHtml(user.name) : '';
+    const isOnline = typeof navigator !== 'undefined' && navigator.onLine !== false;
+    const statusClass = isOnline ? 'is-online' : 'is-offline';
+    const statusText = isOnline ? 'Online' : 'Offline';
+    const brand = getStoreBranding();
+
     const topbarHtml = `
       <nav class="pos-topbar">
           <div class="topbar-brand-wrap">
@@ -39,32 +96,38 @@
               </button>
               <a class="topbar-brand-link" href="/index.html">
                   <span class="brand-mark">KE</span>
-                  <span class="brand-name">Karing Enterprise</span>
+                  <span class="brand-name">${escapeHtml(brand.businessName)}</span>
               </a>
+              <span class="topbar-branch-sep" aria-hidden="true">/</span>
+              <span class="topbar-branch-name">${escapeHtml(brand.branchName)}</span>
           </div>
           <div class="topbar-meta">
-              <a href="/modules/pos/pos_checkout.html"><i class="bi bi-cart-check"></i> POS</a>
-              <span><i class="bi bi-shop"></i> Main Branch</span>
-              ${user ? `
-                  <span><i class="bi bi-person-circle"></i> ${userName}</span>
-                  <a href="#" id="logoutBtn"><i class="bi bi-box-arrow-right"></i> Logout</a>
-              ` : ''}
-              <span id="posClock"></span>
+              <span id="networkStatusPill" class="topbar-status-pill ${statusClass}" role="status" aria-live="polite">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <span id="networkStatusText">${statusText}</span>
+              </span>
+              <span id="posClock" class="topbar-clock"></span>
           </div>
       </nav>
     `;
 
     topbarContainer.innerHTML = topbarHtml;
+    setupMobileMenuToggle();
+  }
 
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.KaringApi.logout();
-      });
+  function setupOnlineStatusListeners() {
+    function updateOnlineStatus() {
+      const pill = document.getElementById('networkStatusPill');
+      const text = document.getElementById('networkStatusText');
+      if (!pill || !text) return;
+      const online = typeof navigator !== 'undefined' && navigator.onLine !== false;
+      pill.classList.toggle('is-online', online);
+      pill.classList.toggle('is-offline', !online);
+      text.textContent = online ? 'Online' : 'Offline';
     }
 
-    setupMobileMenuToggle();
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
   }
 
   function setupMobileMenuToggle() {
@@ -117,7 +180,7 @@
 
     sidebar.addEventListener('click', (e) => {
       const link = e.target.closest('a');
-      if (link) {
+      if (link && link.id !== 'logoutBtn') {
         closeMenu();
       }
     });
@@ -134,17 +197,21 @@
     if (!sidebarContainer) return;
 
     const role = user ? user.role : '';
+    const roleLabel = escapeHtml(getRoleLabel(role));
+    const userName = user ? escapeHtml(user.name) : 'Guest User';
+    const initials = escapeHtml(getInitials(user ? user.name : 'KE'));
+    const brand = getStoreBranding();
     const currentPath = window.location.pathname;
 
     const links = [
-      { label: 'Dashboard', icon: 'bi-speedometer2', href: '/index.html', roles: ['super_admin', 'admin'] },
-      { label: 'Sales / POS', icon: 'bi-cart-check', href: '/modules/pos/pos_checkout.html', roles: ['super_admin', 'admin', 'cashier'] },
+      { label: 'Dashboard', icon: 'bi-grid', href: '/index.html', roles: ['super_admin', 'admin'] },
+      { label: 'POS', icon: 'bi-cart3', href: '/modules/pos/pos_checkout.html', roles: ['super_admin', 'admin', 'cashier'] },
       { label: 'Inventory', icon: 'bi-box-seam', href: '/modules/inventory/index.html', roles: ['super_admin', 'admin'] },
       { label: 'Customers', icon: 'bi-people', href: '/modules/customers/index.html', roles: ['super_admin', 'admin'] },
       { label: 'Suppliers', icon: 'bi-truck', href: '/modules/suppliers/index.html', roles: ['super_admin', 'admin'] },
       { label: 'Employees', icon: 'bi-person-badge', href: '/modules/employees/index.html', roles: ['super_admin', 'admin'] },
-      { label: 'Expenses', icon: 'bi-receipt', href: '/modules/expenses/index.html', roles: ['super_admin', 'admin'] },
-      { label: 'Reports', icon: 'bi-graph-up-arrow', href: '/modules/reports/index.html', roles: ['super_admin', 'admin'] },
+      { label: 'Expenses', icon: 'bi-credit-card', href: '/modules/expenses/index.html', roles: ['super_admin', 'admin'] },
+      { label: 'Reports', icon: 'bi-bar-chart', href: '/modules/reports/index.html', roles: ['super_admin', 'admin'] },
       { label: 'Users', icon: 'bi-shield-lock', href: '/modules/users/index.html', roles: ['super_admin'] }
     ];
 
@@ -152,21 +219,79 @@
 
     const linksHtml = visibleLinks.map((link) => {
       const isActive = currentPath === link.href || currentPath.endsWith(link.href.replace(/^\//, '')) || (link.href === '/index.html' && (currentPath === '/' || currentPath.endsWith('/index.html')));
+      const labelEsc = escapeHtml(link.label);
       return `
-        <a class="${isActive ? 'active' : ''}" href="${link.href}">
-            <i class="bi ${link.icon}"></i>
-            ${escapeHtml(link.label)}
+        <a class="${isActive ? 'active' : ''}" href="${link.href}" title="${labelEsc}"${isActive ? ' aria-current="page"' : ''}>
+            <i class="bi ${link.icon}" aria-hidden="true"></i>
+            <span class="side-nav-label">${labelEsc}</span>
         </a>
       `;
     }).join('');
 
+    const settingsHref = '/modules/settings/index.html';
+    const isSettingsActive = currentPath === settingsHref || currentPath.includes('/modules/settings');
+    const settingsHtml = role ? `
+      <div class="side-nav-bottom">
+          <a class="${isSettingsActive ? 'active' : ''}" href="${settingsHref}" title="Settings"${isSettingsActive ? ' aria-current="page"' : ''}>
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              <span class="side-nav-label">Settings</span>
+          </a>
+      </div>
+    ` : '';
+
     sidebarContainer.innerHTML = `
       <aside class="app-sidebar">
+          <div class="sidebar-brand-header">
+              <a class="sidebar-brand-link" href="/index.html" title="${escapeHtml(brand.businessName)}">
+                  <span class="brand-mark">KE</span>
+                  <span class="sidebar-brand-text">Karing POS</span>
+              </a>
+              <span class="sidebar-role-pill">${roleLabel}</span>
+              <button id="sidebarCollapseBtn" class="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+                  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+              </button>
+          </div>
+
           <nav class="side-nav" aria-label="Module navigation">
               ${linksHtml}
+              ${settingsHtml}
           </nav>
+
+          <div class="sidebar-footer">
+              <div class="sidebar-secondary-nav">
+                  <a href="#" id="logoutBtn" class="sidebar-secondary-link" title="Logout">
+                      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                      <span class="side-nav-label">Logout</span>
+                  </a>
+              </div>
+
+              <div class="sidebar-user-card" title="${userName} (${roleLabel})">
+                  <span class="sidebar-user-avatar" aria-hidden="true">${initials}</span>
+                  <div class="sidebar-user-info">
+                      <div class="sidebar-user-name">${userName}</div>
+                      <div class="sidebar-user-sub">${escapeHtml(brand.businessName)}</div>
+                  </div>
+              </div>
+          </div>
       </aside>
     `;
+
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.KaringApi.logout();
+      });
+    }
+
+    const collapseBtn = document.getElementById('sidebarCollapseBtn');
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', () => {
+        const nextCollapsed = !document.body.classList.contains('sidebar-collapsed');
+        writeSidebarCollapsed(nextCollapsed);
+        applySidebarCollapsed(nextCollapsed);
+      });
+    }
   }
 
   function startClock() {

@@ -18,46 +18,54 @@
         <div class="module-page">
             <section class="module-hero">
                 <div>
-                    <h1>Karing Enterprise POS</h1>
-                    <p>Fast sales, inventory control, expenses, customers, suppliers, employees, and reporting.</p>
+                    <h1>Dashboard</h1>
+                    <p>Overview of your business performance</p>
                 </div>
                 <div class="module-actions">
-                    <a class="btn btn-primary" href="/modules/pos/pos_checkout.html"><i class="bi bi-lightning-charge-fill"></i> Open POS</a>
+                    <a class="btn btn-primary" href="/modules/pos/pos_checkout.html"><i class="bi bi-cart3"></i> Open POS</a>
                 </div>
             </section>
 
             <section class="summary-strip">
                 <article class="summary-tile">
-                    <i class="bi bi-cash-stack"></i>
+                    <i class="bi bi-currency-dollar"></i>
                     <div>
-                        <small>Today Sales</small>
+                        <small>Today's Sales</small>
                         <strong id="salesToday">KES 0.00</strong>
+                        <span class="kpi-trend">Live daily revenue</span>
                     </div>
                 </article>
                 <article class="summary-tile">
-                    <i class="bi bi-box"></i>
-                    <div>
-                        <small>Low Stock</small>
-                        <strong id="lowStock">0 Items</strong>
-                    </div>
-                </article>
-                <article class="summary-tile">
-                    <i class="bi bi-receipt-cutoff"></i>
+                    <i class="bi bi-cart3"></i>
                     <div>
                         <small>Transactions</small>
                         <strong id="transactions">0 Sales</strong>
+                        <span class="kpi-trend">Completed today</span>
                     </div>
                 </article>
                 <article class="summary-tile">
-                    <i class="bi bi-wallet2"></i>
+                    <i class="bi bi-box-seam"></i>
+                    <div>
+                        <small>Low Stock</small>
+                        <strong id="lowStock">0 Items</strong>
+                        <span class="kpi-trend muted">Reorder threshold alert</span>
+                    </div>
+                </article>
+                <article class="summary-tile">
+                    <i class="bi bi-credit-card"></i>
                     <div>
                         <small>Expenses</small>
                         <strong id="expenses">KES 0.00</strong>
+                        <span class="kpi-trend muted">Recorded today</span>
                     </div>
                 </article>
             </section>
 
             <section class="module-panel">
+                <div class="mb-3">
+                    <h2>Operations & Modules</h2>
+                    <p>Manage inventory, customers, suppliers, staff, expenses, and analytics.</p>
+                </div>
                 <div class="report-grid">
                     <a class="report-card" href="/modules/inventory/index.html">
                         <i class="bi bi-box-seam"></i>

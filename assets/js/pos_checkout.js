@@ -10,6 +10,7 @@
 
     const els = {
         productSearch: document.getElementById('productSearch'),
+        scanBarcodeBtn: document.getElementById('scanBarcodeBtn'),
         categoryFilter: document.getElementById('categoryFilter'),
         productGrid: document.getElementById('productGrid'),
         cartList: document.getElementById('cartList'),
@@ -27,6 +28,57 @@
         mpesaCheckoutBtn: document.getElementById('mpesaCheckoutBtn'),
         checkoutAlert: document.getElementById('checkoutAlert')
     };
+
+    // Maps normalized key (trimmed lowercase) -> { label: string, rawValues: Set<string> }
+    const categoryGroups = new Map();
+
+    function chooseDisplayCategoryLabel(existingLabel, candidateTrimmed) {
+        if (!existingLabel) return candidateTrimmed;
+        const existingUpperWords = (existingLabel.match(/\b[A-Z]/g) || []).length;
+        const candidateUpperWords = (candidateTrimmed.match(/\b[A-Z]/g) || []).length;
+        return candidateUpperWords > existingUpperWords ? candidateTrimmed : existingLabel;
+    }
+
+    function renderCategoryOptions(rawCategoryNames) {
+        if (!els.categoryFilter) return;
+        const previousKey = String(els.categoryFilter.value || '').trim().toLowerCase();
+
+        (rawCategoryNames || []).forEach((raw) => {
+            if (raw === null || raw === undefined) return;
+            const rawStr = String(raw);
+            const trimmed = rawStr.trim();
+            if (!trimmed) return;
+
+            const key = trimmed.toLowerCase();
+            let group = categoryGroups.get(key);
+            if (!group) {
+                group = { label: trimmed, rawValues: new Set() };
+                categoryGroups.set(key, group);
+            } else {
+                group.label = chooseDisplayCategoryLabel(group.label, trimmed);
+            }
+            group.rawValues.add(rawStr);
+        });
+
+        const sortedGroups = Array.from(categoryGroups.entries())
+            .sort((a, b) => a[1].label.localeCompare(b[1].label, undefined, { sensitivity: 'base' }));
+
+        els.categoryFilter.innerHTML = '<option value="">All Categories</option>' +
+            sortedGroups.map(([, group]) => `<option value="${escapeHtml(group.label)}">${escapeHtml(group.label)}</option>`).join('');
+
+        if (previousKey && categoryGroups.has(previousKey)) {
+            els.categoryFilter.value = categoryGroups.get(previousKey).label;
+        } else {
+            els.categoryFilter.value = '';
+        }
+    }
+
+    if (els.categoryFilter) {
+        const initialOptions = Array.from(els.categoryFilter.options || [])
+            .map((opt) => opt.value)
+            .filter(Boolean);
+        renderCategoryOptions(initialOptions);
+    }
 
     function money(amount) {
         return window.KaringLayout.money(amount);
@@ -65,10 +117,7 @@
             const res = await window.KaringApi.getEntityList('categories');
             const categories = res.rows || [];
             if (categories.length > 0) {
-                const currentVal = els.categoryFilter.value;
-                els.categoryFilter.innerHTML = '<option value="">All Categories</option>' +
-                    categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
-                els.categoryFilter.value = currentVal;
+                renderCategoryOptions(categories.map((c) => c.name));
             }
         } catch (e) {}
     }
@@ -88,8 +137,35 @@
         `;
 
         try {
-            const data = await window.KaringApi.searchProducts(q, category);
-            state.products = data.products || [];
+            const catKey = String(category || '').trim().toLowerCase();
+            const group = catKey ? categoryGroups.get(catKey) : null;
+            const rawCategories = group ? Array.from(group.rawValues) : (category ? [category] : []);
+
+            let products = [];
+            if (rawCategories.length <= 1) {
+                const data = await window.KaringApi.searchProducts(q, rawCategories[0] || '');
+                products = data.products || [];
+            } else {
+                const responses = await Promise.all(
+                    rawCategories.map((rawCat) => window.KaringApi.searchProducts(q, rawCat))
+                );
+                const seenIds = new Set();
+                responses.forEach((res) => {
+                    (res.products || []).forEach((p) => {
+                        if (!seenIds.has(p.id)) {
+                            seenIds.add(p.id);
+                            products.push(p);
+                        }
+                    });
+                });
+                products.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
+            }
+
+            if (!category && products.length > 0) {
+                renderCategoryOptions(products.map((p) => p.category));
+            }
+
+            state.products = products;
             renderProducts();
         } catch (error) {
             els.productGrid.innerHTML = `
@@ -118,6 +194,7 @@
 
         els.productGrid.innerHTML = state.products.map((product) => `
             <button class="product-card text-start" type="button" data-product-id="${product.id}">
+                <span class="product-card-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
                 <div class="product-name">${escapeHtml(product.name)}</div>
                 <div class="product-code">SKU: ${escapeHtml(product.sku)}</div>
                 <div class="product-stock">Stock: ${Number(product.stock)}</div>
@@ -351,12 +428,248 @@
         });
     }
 
+    function getPosSettings() {
+        if (window.KaringApi && typeof window.KaringApi.getStoredSettings === 'function') {
+            return window.KaringApi.getStoredSettings() || {};
+        }
+        return {};
+    }
+
+    function normalizeBarcodeInput(rawCode) {
+        let code = String(rawCode || '')
+            .replace(/[\x00-\x1F\x7F]/g, '')
+            .replace(/^\][A-Za-z][0-9]/, '')
+            .trim();
+
+        const cfg = getPosSettings();
+        const prefix = String(cfg.scan_strip_prefix || '').trim();
+        if (prefix && code.startsWith(prefix) && code.length > prefix.length) {
+            code = code.slice(prefix.length).trim();
+        }
+        return code;
+    }
+
+    const scanQueue = [];
+    let isProcessingScanQueue = false;
+
+    async function processScanQueue() {
+        if (isProcessingScanQueue) return;
+        isProcessingScanQueue = true;
+
+        while (scanQueue.length > 0) {
+            const { code, source } = scanQueue.shift();
+            await executeSingleBarcodeScan(code, source);
+        }
+
+        isProcessingScanQueue = false;
+    }
+
+    async function executeSingleBarcodeScan(code, source) {
+        const cfg = getPosSettings();
+        if (cfg.scan_enabled === false) {
+            showAlert('warning', 'Barcode scanning is currently disabled in Settings.');
+            return;
+        }
+
+        try {
+            const res = await window.KaringApi.findProductByBarcode(code);
+            const product = res.product || (Array.isArray(res.products) && res.products.length > 0 ? res.products[0] : null);
+
+            if (!product) {
+                if (res.inactive_product && res.inactive_product.name) {
+                    showAlert('warning', `Product "${res.inactive_product.name}" (${res.inactive_product.sku}) is currently inactive.`);
+                    return;
+                }
+                showAlert('warning', `No product found for barcode "${code}"`);
+                return;
+            }
+
+            if (!product.in_stock || Number(product.stock) <= 0) {
+                showAlert('warning', `${product.name} is out of stock.`);
+                return;
+            }
+
+            const existingIdx = state.products.findIndex((item) => String(item.id) === String(product.id));
+            if (existingIdx >= 0) {
+                state.products[existingIdx] = product;
+            } else {
+                state.products.push(product);
+            }
+
+            if (source === 'hardware' && window.KaringScanner && typeof window.KaringScanner.playBeep === 'function') {
+                window.KaringScanner.playBeep();
+            }
+
+            const existingCartItem = state.cart.get(product.id);
+            if (existingCartItem && cfg.scan_duplicate_action === 'prompt') {
+                const qtyInput = prompt(`"${product.name}" is already in the cart (Current Qty: ${existingCartItem.quantity}, Stock: ${product.stock}). Enter new quantity:`, String(Number((existingCartItem.quantity + 1).toFixed(4))));
+                if (qtyInput !== null) {
+                    const parsedQty = Number(qtyInput);
+                    if (!isNaN(parsedQty) && parsedQty > 0) {
+                        if (parsedQty > Number(product.stock)) {
+                            showAlert('warning', 'Not enough stock available for this product.');
+                        } else {
+                            updateCartQuantity(product.id, parsedQty);
+                            hideAlert();
+                        }
+                    }
+                }
+            } else {
+                addToCart(product.id);
+            }
+
+            if (els.cartList) {
+                const rowEl = els.cartList.querySelector(`[data-cart-id="${product.id}"]`);
+                if (rowEl && typeof rowEl.scrollIntoView === 'function') {
+                    rowEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+            }
+        } catch (err) {
+            showAlert('danger', err.message || 'Error looking up barcode.');
+        }
+    }
+
+    function handleBarcodeScan(rawCode, source = 'manual') {
+        const code = normalizeBarcodeInput(rawCode);
+        if (!code) return Promise.resolve();
+
+        scanQueue.push({ code, source });
+        return processScanQueue();
+    }
+
     if (els.productSearch) {
         els.productSearch.addEventListener('input', () => {
             clearTimeout(state.searchTimer);
             state.searchTimer = setTimeout(loadProducts, 250);
         });
+
+        els.productSearch.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                const val = normalizeBarcodeInput(els.productSearch.value);
+                if (!val) return;
+
+                const isNumericBarcode = /^\d{6,18}$/.test(val);
+                const exactLoadedMatch = state.products.find(
+                    (p) => (p.barcode && String(p.barcode).toLowerCase() === val.toLowerCase()) ||
+                           (p.sku && String(p.sku).toLowerCase() === val.toLowerCase())
+                );
+                const isCodePattern = /^[A-Za-z0-9\-_.]{3,32}$/.test(val) && !/\s/.test(val);
+
+                if (isNumericBarcode || exactLoadedMatch || (isCodePattern && state.products.length <= 1)) {
+                    event.preventDefault();
+                    clearTimeout(state.searchTimer);
+                    els.productSearch.value = '';
+                    handleBarcodeScan(val, 'search');
+                    loadProducts();
+                }
+            }
+        });
     }
+
+    if (els.scanBarcodeBtn) {
+        els.scanBarcodeBtn.addEventListener('click', () => {
+            const cfg = getPosSettings();
+            if (cfg.scan_enabled === false || cfg.scan_camera_enabled === false) {
+                showAlert('warning', 'Camera barcode scanning is currently disabled in Settings.');
+                return;
+            }
+            if (window.KaringScanner && typeof window.KaringScanner.open === 'function') {
+                window.KaringScanner.open({
+                    mode: cfg.scan_mode === 'single' ? 'single' : 'continuous',
+                    onDetect: (code) => {
+                        handleBarcodeScan(code, 'camera');
+                    }
+                });
+            }
+        });
+    }
+
+    // USB / Bluetooth hardware barcode scanner listener (supports Enter & Tab suffixes and configurable keystroke interval)
+    let hwScanBuffer = '';
+    let hwLastKeyTime = 0;
+    let hwBufferResetTimer = null;
+
+    function resetHwScanBuffer() {
+        hwScanBuffer = '';
+        hwLastKeyTime = 0;
+        if (hwBufferResetTimer) {
+            clearTimeout(hwBufferResetTimer);
+            hwBufferResetTimer = null;
+        }
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (window.KaringScanner && typeof window.KaringScanner.isOpen === 'function' && window.KaringScanner.isOpen()) {
+            return;
+        }
+
+        const cfg = getPosSettings();
+        if (cfg.scan_enabled === false || cfg.scan_hw_enabled === false) {
+            return;
+        }
+
+        const active = document.activeElement;
+        const isProtectedInput = active && (
+            active === els.globalDiscount ||
+            active === els.mpesaPhone ||
+            active === els.customerName ||
+            (active.matches && active.matches('[data-qty-input]'))
+        );
+
+        if (isProtectedInput) {
+            resetHwScanBuffer();
+            return;
+        }
+
+        const thresholdMs = Math.min(Math.max(Number(cfg.scan_threshold_ms) || 50, 15), 200);
+        const suffixMode = String(cfg.scan_suffix || 'both').toLowerCase();
+        const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        const delta = hwLastKeyTime ? (now - hwLastKeyTime) : 0;
+
+        const isTerminatorKey =
+            (event.key === 'Enter' && suffixMode !== 'tab') ||
+            (event.key === 'Tab' && suffixMode !== 'enter');
+
+        if (isTerminatorKey) {
+            if (hwScanBuffer.length >= 3 && delta > 0 && delta <= thresholdMs) {
+                const scannedCode = normalizeBarcodeInput(hwScanBuffer);
+                resetHwScanBuffer();
+                if (scannedCode) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    clearTimeout(state.searchTimer);
+                    if (active === els.productSearch && els.productSearch) {
+                        els.productSearch.value = '';
+                        loadProducts();
+                    }
+                    handleBarcodeScan(scannedCode, 'hardware');
+                }
+                return;
+            }
+            resetHwScanBuffer();
+            return;
+        }
+
+        if (event.key && event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
+            if (active === els.categoryFilter && (/^\d$/.test(event.key) || (delta > 0 && delta <= thresholdMs))) {
+                event.preventDefault();
+            }
+            if (hwScanBuffer.length === 0 || (delta > 0 && delta <= thresholdMs)) {
+                hwScanBuffer += event.key;
+            } else {
+                hwScanBuffer = event.key;
+            }
+            hwLastKeyTime = now;
+            if (hwBufferResetTimer) clearTimeout(hwBufferResetTimer);
+            hwBufferResetTimer = setTimeout(() => {
+                hwScanBuffer = '';
+                hwLastKeyTime = 0;
+                hwBufferResetTimer = null;
+            }, thresholdMs * 3);
+        } else if (event.key !== 'Shift' && event.key !== 'CapsLock') {
+            resetHwScanBuffer();
+        }
+    }, true);
 
     if (els.categoryFilter) {
         els.categoryFilter.addEventListener('change', loadProducts);

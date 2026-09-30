@@ -9,6 +9,7 @@
     <link href="/assets/css/basics.css" rel="stylesheet">
     <link href="/assets/css/modules.css" rel="stylesheet">
     <link href="/assets/css/pos.css" rel="stylesheet">
+    <link href="/assets/css/scanner.css" rel="stylesheet">
 </head>
 <body>
     <div id="appTopbar"></div>
@@ -84,7 +85,12 @@
                         </div>
                         <div>
                             <label for="barcode">Barcode</label>
-                            <input class="form-control" id="barcode" name="barcode" type="text" placeholder="Optional barcode">
+                            <div class="input-group">
+                                <input class="form-control" id="barcode" name="barcode" type="text" placeholder="Optional barcode">
+                                <button class="btn btn-outline-secondary" type="button" id="scanInventoryBarcodeBtn" title="Scan barcode" aria-label="Scan barcode">
+                                    <i class="bi bi-upc-scan" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <label for="name">Product Name</label>
@@ -147,9 +153,46 @@
 
     <script src="/assets/js/api.js"></script>
     <script src="/assets/js/layout.js"></script>
+    <script src="/assets/js/scanner.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             KaringLayout.init({ allowedRoles: ['super_admin', 'admin'] });
+
+            const barcodeInputEl = document.getElementById('barcode');
+            if (barcodeInputEl) {
+                barcodeInputEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const cleaned = String(barcodeInputEl.value || '')
+                            .replace(/[\x00-\x1F\x7F]/g, '')
+                            .replace(/^\][A-Za-z][0-9]/, '')
+                            .trim();
+                        barcodeInputEl.value = cleaned;
+                        const nameInput = document.getElementById('name');
+                        if (nameInput && !nameInput.value.trim()) {
+                            nameInput.focus();
+                        }
+                    }
+                });
+            }
+
+            const scanInventoryBarcodeBtn = document.getElementById('scanInventoryBarcodeBtn');
+            if (scanInventoryBarcodeBtn) {
+                scanInventoryBarcodeBtn.addEventListener('click', () => {
+                    if (window.KaringScanner && typeof window.KaringScanner.open === 'function') {
+                        window.KaringScanner.open({
+                            mode: 'single',
+                            onDetect: (code) => {
+                                const barcodeInput = document.getElementById('barcode');
+                                if (barcodeInput) {
+                                    barcodeInput.value = code;
+                                    barcodeInput.focus();
+                                }
+                            }
+                        });
+                    }
+                });
+            }
 
             const entity = 'products';
             let currentPage = 1;
@@ -312,7 +355,7 @@
                             document.getElementById('stock_quantity').value = r.stock_quantity || 0;
                             document.getElementById('unit').value = r.unit || 'pcs';
                             document.getElementById('reorder_level').value = r.reorder_level || 5;
-                            document.getElementById('is_active').value = String(r.is_active ?? 1);
+                            document.getElementById('is_active').value = (r.is_active === undefined || r.is_active === null || r.is_active) ? '1' : '0';
                             formTitle.textContent = 'Edit Record';
                             cancelBtn.classList.remove('d-none');
                             window.scrollTo({ top: entityForm.offsetTop - 80, behavior: 'smooth' });
