@@ -126,37 +126,10 @@
     border-radius: var(--ui-radius-control);
 }
 
-/* Category chips */
-.category-chips {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 12px;
-}
-
-.category-chip {
-    min-height: 36px;
-    padding: 6px 14px;
-    border-radius: var(--ui-radius-pill);
-    border: 1px solid var(--ui-border);
-    background: var(--ui-card);
-    color: var(--ui-muted-fg);
-    font-size: .82rem;
-    font-weight: 600;
+.category-select {
+    width: 100%;
+    font-weight: 500;
     cursor: pointer;
-    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
-}
-
-.category-chip:hover {
-    background: var(--ui-muted-bg);
-    color: var(--ui-fg);
-}
-
-.category-chip.active {
-    background: var(--ui-primary);
-    color: var(--ui-primary-fg);
-    border-color: var(--ui-primary);
 }
 
 .product-grid {
@@ -415,10 +388,6 @@
         grid-template-columns: 1fr;
         margin-left: 0;
         padding: 14px;
-    }
-
-    .category-chip {
-        min-height: 44px;
     }
 
     .product-pane { min-height: 520px; }

@@ -12,7 +12,6 @@
         productSearch: document.getElementById('productSearch'),
         scanBarcodeBtn: document.getElementById('scanBarcodeBtn'),
         categoryFilter: document.getElementById('categoryFilter'),
-        categoryChips: document.getElementById('categoryChips'),
         productGrid: document.getElementById('productGrid'),
         cartList: document.getElementById('cartList'),
         cartCount: document.getElementById('cartCount'),
@@ -29,6 +28,57 @@
         mpesaCheckoutBtn: document.getElementById('mpesaCheckoutBtn'),
         checkoutAlert: document.getElementById('checkoutAlert')
     };
+
+    // Maps normalized key (trimmed lowercase) -> { label: string, rawValues: Set<string> }
+    const categoryGroups = new Map();
+
+    function chooseDisplayCategoryLabel(existingLabel, candidateTrimmed) {
+        if (!existingLabel) return candidateTrimmed;
+        const existingUpperWords = (existingLabel.match(/\b[A-Z]/g) || []).length;
+        const candidateUpperWords = (candidateTrimmed.match(/\b[A-Z]/g) || []).length;
+        return candidateUpperWords > existingUpperWords ? candidateTrimmed : existingLabel;
+    }
+
+    function renderCategoryOptions(rawCategoryNames) {
+        if (!els.categoryFilter) return;
+        const previousKey = String(els.categoryFilter.value || '').trim().toLowerCase();
+
+        (rawCategoryNames || []).forEach((raw) => {
+            if (raw === null || raw === undefined) return;
+            const rawStr = String(raw);
+            const trimmed = rawStr.trim();
+            if (!trimmed) return;
+
+            const key = trimmed.toLowerCase();
+            let group = categoryGroups.get(key);
+            if (!group) {
+                group = { label: trimmed, rawValues: new Set() };
+                categoryGroups.set(key, group);
+            } else {
+                group.label = chooseDisplayCategoryLabel(group.label, trimmed);
+            }
+            group.rawValues.add(rawStr);
+        });
+
+        const sortedGroups = Array.from(categoryGroups.entries())
+            .sort((a, b) => a[1].label.localeCompare(b[1].label, undefined, { sensitivity: 'base' }));
+
+        els.categoryFilter.innerHTML = '<option value="">All Categories</option>' +
+            sortedGroups.map(([, group]) => `<option value="${escapeHtml(group.label)}">${escapeHtml(group.label)}</option>`).join('');
+
+        if (previousKey && categoryGroups.has(previousKey)) {
+            els.categoryFilter.value = categoryGroups.get(previousKey).label;
+        } else {
+            els.categoryFilter.value = '';
+        }
+    }
+
+    if (els.categoryFilter) {
+        const initialOptions = Array.from(els.categoryFilter.options || [])
+            .map((opt) => opt.value)
+            .filter(Boolean);
+        renderCategoryOptions(initialOptions);
+    }
 
     function money(amount) {
         return window.KaringLayout.money(amount);
@@ -67,10 +117,7 @@
             const res = await window.KaringApi.getEntityList('categories');
             const categories = res.rows || [];
             if (categories.length > 0) {
-                const currentVal = els.categoryFilter.value;
-                els.categoryFilter.innerHTML = '<option value="">All Categories</option>' +
-                    categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
-                els.categoryFilter.value = currentVal;
+                renderCategoryOptions(categories.map((c) => c.name));
             }
         } catch (e) {}
     }
@@ -90,8 +137,35 @@
         `;
 
         try {
-            const data = await window.KaringApi.searchProducts(q, category);
-            state.products = data.products || [];
+            const catKey = String(category || '').trim().toLowerCase();
+            const group = catKey ? categoryGroups.get(catKey) : null;
+            const rawCategories = group ? Array.from(group.rawValues) : (category ? [category] : []);
+
+            let products = [];
+            if (rawCategories.length <= 1) {
+                const data = await window.KaringApi.searchProducts(q, rawCategories[0] || '');
+                products = data.products || [];
+            } else {
+                const responses = await Promise.all(
+                    rawCategories.map((rawCat) => window.KaringApi.searchProducts(q, rawCat))
+                );
+                const seenIds = new Set();
+                responses.forEach((res) => {
+                    (res.products || []).forEach((p) => {
+                        if (!seenIds.has(p.id)) {
+                            seenIds.add(p.id);
+                            products.push(p);
+                        }
+                    });
+                });
+                products.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
+            }
+
+            if (!category && products.length > 0) {
+                renderCategoryOptions(products.map((p) => p.category));
+            }
+
+            state.products = products;
             renderProducts();
         } catch (error) {
             els.productGrid.innerHTML = `
@@ -577,6 +651,9 @@
         }
 
         if (event.key && event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
+            if (active === els.categoryFilter && (/^\d$/.test(event.key) || (delta > 0 && delta <= thresholdMs))) {
+                event.preventDefault();
+            }
             if (hwScanBuffer.length === 0 || (delta > 0 && delta <= thresholdMs)) {
                 hwScanBuffer += event.key;
             } else {
@@ -594,45 +671,9 @@
         }
     }, true);
 
-    function renderCategoryChips() {
-        if (!els.categoryFilter || !els.categoryChips) return;
-        const currentVal = els.categoryFilter.value;
-        const options = Array.from(els.categoryFilter.options || []);
-        els.categoryChips.innerHTML = options.map((opt) => {
-            const val = opt.value;
-            const label = opt.textContent || val || 'All';
-            const isActive = val === currentVal;
-            return `<button type="button" class="category-chip${isActive ? ' active' : ''}" role="tab" aria-selected="${isActive ? 'true' : 'false'}" data-category-chip="${escapeHtml(val)}">${escapeHtml(label)}</button>`;
-        }).join('');
-    }
-
     if (els.categoryFilter) {
-        els.categoryFilter.addEventListener('change', () => {
-            renderCategoryChips();
-            loadProducts();
-        });
-
-        if (typeof MutationObserver !== 'undefined') {
-            const observer = new MutationObserver(() => {
-                renderCategoryChips();
-            });
-            observer.observe(els.categoryFilter, { childList: true });
-        }
+        els.categoryFilter.addEventListener('change', loadProducts);
     }
-
-    if (els.categoryChips && els.categoryFilter) {
-        els.categoryChips.addEventListener('click', (event) => {
-            const chip = event.target.closest('[data-category-chip]');
-            if (!chip) return;
-            const nextVal = chip.dataset.categoryChip;
-            if (els.categoryFilter.value !== nextVal) {
-                els.categoryFilter.value = nextVal;
-                els.categoryFilter.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-        });
-    }
-
-    renderCategoryChips();
 
     if (els.productGrid) {
         els.productGrid.addEventListener('click', (event) => {
