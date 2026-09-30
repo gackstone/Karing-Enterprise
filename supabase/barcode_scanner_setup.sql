@@ -173,6 +173,7 @@ BEGIN
             WHEN LOWER(BTRIM(p.barcode)) = LOWER(v_clean) THEN 2
             ELSE 3
         END ASC,
+        COALESCE(p.stock_quantity, 0) DESC,
         p.id ASC
     LIMIT 1;
 END;
