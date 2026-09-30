@@ -11,32 +11,44 @@
 }
 
 .pos-topbar {
-    height: 64px;
+    height: var(--ui-header-h);
+    min-height: var(--ui-header-h);
+    margin-left: var(--ui-sidebar-w);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 0 22px;
+    padding: 0 24px;
     background: var(--ke-surface);
     border-bottom: 1px solid var(--ke-line);
     position: sticky;
     top: 0;
     z-index: 20;
+    transition: margin-left .18s ease;
 }
 
 .brand-mark {
     display: inline-grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
-    margin-right: 10px;
+    width: 34px;
+    height: 34px;
+    margin-right: 8px;
     color: var(--ui-primary-fg);
     background: var(--ke-primary);
     border-radius: var(--ui-radius-control);
     font-weight: 800;
+    font-size: .85rem;
 }
 
-.brand-name { font-size: 1.05rem; font-weight: 800; }
+.pos-topbar .brand-mark {
+    display: none;
+}
+
+.brand-name {
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--ui-fg);
+}
 
 .topbar-brand-link {
     display: inline-flex;
@@ -48,9 +60,9 @@
 .topbar-meta {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 12px;
     color: var(--ke-muted);
-    font-size: .92rem;
+    font-size: .88rem;
 }
 
 .topbar-meta a {
@@ -61,7 +73,8 @@
 .topbar-meta a:hover { color: var(--ke-primary-dark); }
 
 .pos-shell {
-    height: calc(100vh - 64px);
+    height: calc(100vh - var(--ui-header-h));
+    height: calc(100dvh - var(--ui-header-h));
     display: grid;
     grid-template-columns: minmax(0, 1fr) 420px;
     gap: 14px;
@@ -69,7 +82,22 @@
 }
 
 .pos-shell.has-sidebar {
-    margin-left: 240px;
+    margin-left: var(--ui-sidebar-w);
+}
+
+@media (max-width: 900px) {
+    .pos-topbar {
+        margin-left: 0;
+        padding: 0 14px;
+    }
+
+    .pos-topbar .brand-mark {
+        display: inline-grid;
+    }
+
+    .pos-shell.has-sidebar {
+        margin-left: 0;
+    }
 }
 
 .product-pane,
@@ -303,15 +331,17 @@
 
 @media (max-width: 576px) {
     .pos-topbar {
-        height: auto;
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 12px;
+        height: var(--ui-header-h);
+        padding: 0 12px;
+    }
+
+    .topbar-branch-sep,
+    .topbar-branch-name {
+        display: none;
     }
 
     .topbar-meta {
-        flex-wrap: wrap;
-        gap: 8px 14px;
+        gap: 8px;
     }
 
     .search-row,

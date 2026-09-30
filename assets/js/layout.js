@@ -1,6 +1,55 @@
 (function (window) {
   'use strict';
 
+  const SIDEBAR_COLLAPSED_KEY = 'karing_sidebar_collapsed';
+
+  const ROLE_LABELS = {
+    super_admin: 'Super Admin',
+    admin: 'Admin',
+    cashier: 'Cashier'
+  };
+
+  function getRoleLabel(role) {
+    return ROLE_LABELS[role] || (role ? String(role) : 'Staff');
+  }
+
+  function getInitials(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return 'KE';
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) {
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function readSidebarCollapsed() {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function writeSidebarCollapsed(collapsed) {
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0');
+    } catch (e) {}
+  }
+
+  function applySidebarCollapsed(collapsed) {
+    document.body.classList.toggle('sidebar-collapsed', Boolean(collapsed));
+    const collapseBtn = document.getElementById('sidebarCollapseBtn');
+    if (collapseBtn) {
+      collapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      collapseBtn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      collapseBtn.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      collapseBtn.innerHTML = collapsed
+        ? '<i class="bi bi-chevron-right" aria-hidden="true"></i>'
+        : '<i class="bi bi-chevron-left" aria-hidden="true"></i>';
+    }
+  }
+
   function initLayout(options = {}) {
     const requireAuth = options.requireAuth !== false;
     const allowedRoles = options.allowedRoles || null;
@@ -21,16 +70,21 @@
       }
     }
 
-    renderTopbar(user);
     renderSidebar(user);
+    renderTopbar(user);
+    applySidebarCollapsed(readSidebarCollapsed());
     startClock();
+    setupOnlineStatusListeners();
   }
 
   function renderTopbar(user) {
     const topbarContainer = document.getElementById('appTopbar');
     if (!topbarContainer) return;
 
-    const userName = user ? escapeHtml(user.name) : '';
+    const isOnline = typeof navigator !== 'undefined' && navigator.onLine !== false;
+    const statusClass = isOnline ? 'is-online' : 'is-offline';
+    const statusText = isOnline ? 'Online' : 'Offline';
+
     const topbarHtml = `
       <nav class="pos-topbar">
           <div class="topbar-brand-wrap">
@@ -41,30 +95,37 @@
                   <span class="brand-mark">KE</span>
                   <span class="brand-name">Karing Enterprise</span>
               </a>
+              <span class="topbar-branch-sep" aria-hidden="true">/</span>
+              <span class="topbar-branch-name">Main Branch</span>
           </div>
           <div class="topbar-meta">
-              <a href="/modules/pos/pos_checkout.html"><i class="bi bi-cart-check"></i> POS</a>
-              <span><i class="bi bi-shop"></i> Main Branch</span>
-              ${user ? `
-                  <span><i class="bi bi-person-circle"></i> ${userName}</span>
-                  <a href="#" id="logoutBtn"><i class="bi bi-box-arrow-right"></i> Logout</a>
-              ` : ''}
-              <span id="posClock"></span>
+              <span id="networkStatusPill" class="topbar-status-pill ${statusClass}" role="status" aria-live="polite">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <span id="networkStatusText">${statusText}</span>
+              </span>
+              <span id="posClock" class="topbar-clock"></span>
           </div>
       </nav>
     `;
 
     topbarContainer.innerHTML = topbarHtml;
 
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.KaringApi.logout();
-      });
+    setupMobileMenuToggle();
+  }
+
+  function setupOnlineStatusListeners() {
+    function updateOnlineStatus() {
+      const pill = document.getElementById('networkStatusPill');
+      const text = document.getElementById('networkStatusText');
+      if (!pill || !text) return;
+      const online = typeof navigator !== 'undefined' && navigator.onLine !== false;
+      pill.classList.toggle('is-online', online);
+      pill.classList.toggle('is-offline', !online);
+      text.textContent = online ? 'Online' : 'Offline';
     }
 
-    setupMobileMenuToggle();
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
   }
 
   function setupMobileMenuToggle() {
@@ -117,7 +178,7 @@
 
     sidebar.addEventListener('click', (e) => {
       const link = e.target.closest('a');
-      if (link) {
+      if (link && link.id !== 'logoutBtn') {
         closeMenu();
       }
     });
@@ -134,17 +195,20 @@
     if (!sidebarContainer) return;
 
     const role = user ? user.role : '';
+    const roleLabel = escapeHtml(getRoleLabel(role));
+    const userName = user ? escapeHtml(user.name) : 'Guest User';
+    const initials = escapeHtml(getInitials(user ? user.name : 'KE'));
     const currentPath = window.location.pathname;
 
     const links = [
-      { label: 'Dashboard', icon: 'bi-speedometer2', href: '/index.html', roles: ['super_admin', 'admin'] },
-      { label: 'Sales / POS', icon: 'bi-cart-check', href: '/modules/pos/pos_checkout.html', roles: ['super_admin', 'admin', 'cashier'] },
+      { label: 'Dashboard', icon: 'bi-grid', href: '/index.html', roles: ['super_admin', 'admin'] },
+      { label: 'Sales / POS', icon: 'bi-cart3', href: '/modules/pos/pos_checkout.html', roles: ['super_admin', 'admin', 'cashier'] },
       { label: 'Inventory', icon: 'bi-box-seam', href: '/modules/inventory/index.html', roles: ['super_admin', 'admin'] },
       { label: 'Customers', icon: 'bi-people', href: '/modules/customers/index.html', roles: ['super_admin', 'admin'] },
       { label: 'Suppliers', icon: 'bi-truck', href: '/modules/suppliers/index.html', roles: ['super_admin', 'admin'] },
       { label: 'Employees', icon: 'bi-person-badge', href: '/modules/employees/index.html', roles: ['super_admin', 'admin'] },
-      { label: 'Expenses', icon: 'bi-receipt', href: '/modules/expenses/index.html', roles: ['super_admin', 'admin'] },
-      { label: 'Reports', icon: 'bi-graph-up-arrow', href: '/modules/reports/index.html', roles: ['super_admin', 'admin'] },
+      { label: 'Expenses', icon: 'bi-credit-card', href: '/modules/expenses/index.html', roles: ['super_admin', 'admin'] },
+      { label: 'Reports', icon: 'bi-bar-chart', href: '/modules/reports/index.html', roles: ['super_admin', 'admin'] },
       { label: 'Users', icon: 'bi-shield-lock', href: '/modules/users/index.html', roles: ['super_admin'] }
     ];
 
@@ -152,21 +216,71 @@
 
     const linksHtml = visibleLinks.map((link) => {
       const isActive = currentPath === link.href || currentPath.endsWith(link.href.replace(/^\//, '')) || (link.href === '/index.html' && (currentPath === '/' || currentPath.endsWith('/index.html')));
+      const labelEsc = escapeHtml(link.label);
       return `
-        <a class="${isActive ? 'active' : ''}" href="${link.href}">
-            <i class="bi ${link.icon}"></i>
-            ${escapeHtml(link.label)}
+        <a class="${isActive ? 'active' : ''}" href="${link.href}" title="${labelEsc}"${isActive ? ' aria-current="page"' : ''}>
+            <i class="bi ${link.icon}" aria-hidden="true"></i>
+            <span class="side-nav-label">${labelEsc}</span>
         </a>
       `;
     }).join('');
 
     sidebarContainer.innerHTML = `
       <aside class="app-sidebar">
+          <div class="sidebar-brand-header">
+              <a class="sidebar-brand-link" href="/index.html" title="Karing Enterprise">
+                  <span class="brand-mark">KE</span>
+                  <span class="sidebar-brand-text">Karing POS</span>
+              </a>
+              <span class="sidebar-role-pill">${roleLabel}</span>
+              <button id="sidebarCollapseBtn" class="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+                  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+              </button>
+          </div>
+
           <nav class="side-nav" aria-label="Module navigation">
               ${linksHtml}
           </nav>
+
+          <div class="sidebar-footer">
+              <div class="sidebar-secondary-nav">
+                  <a href="/modules/pos/pos_checkout.html" class="sidebar-secondary-link" title="Open POS">
+                      <i class="bi bi-cart-check" aria-hidden="true"></i>
+                      <span class="side-nav-label">POS Terminal</span>
+                  </a>
+                  <a href="#" id="logoutBtn" class="sidebar-secondary-link" title="Logout">
+                      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                      <span class="side-nav-label">Logout</span>
+                  </a>
+              </div>
+
+              <div class="sidebar-user-card" title="${userName} (${roleLabel})">
+                  <span class="sidebar-user-avatar" aria-hidden="true">${initials}</span>
+                  <div class="sidebar-user-info">
+                      <div class="sidebar-user-name">${userName}</div>
+                      <div class="sidebar-user-sub">Karing Enterprise</div>
+                  </div>
+              </div>
+          </div>
       </aside>
     `;
+
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.KaringApi.logout();
+      });
+    }
+
+    const collapseBtn = document.getElementById('sidebarCollapseBtn');
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', () => {
+        const nextCollapsed = !document.body.classList.contains('sidebar-collapsed');
+        writeSidebarCollapsed(nextCollapsed);
+        applySidebarCollapsed(nextCollapsed);
+      });
+    }
   }
 
   function startClock() {
