@@ -1,0 +1,191 @@
+/* Camera Barcode Scanner Overlay Styles */
+.karing-scanner-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2050;
+    background: rgba(15, 23, 32, 0.92);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #ffffff;
+    padding: 16px;
+    user-select: none;
+}
+
+.karing-scanner-overlay.d-none {
+    display: none !important;
+}
+
+.karing-scanner-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+    z-index: 2;
+}
+
+.karing-scanner-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.karing-scanner-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ke-primary, #176b5b);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.karing-scanner-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.karing-scanner-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.karing-scanner-btn:hover,
+.karing-scanner-btn:focus-visible {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: #ffffff;
+    outline: 2px solid var(--ke-accent, #d89a24);
+    outline-offset: 2px;
+}
+
+.karing-scanner-btn.torch-active {
+    background: var(--ke-accent, #d89a24);
+    color: #1d1b16;
+    border-color: var(--ke-accent, #d89a24);
+}
+
+.karing-scanner-stage {
+    position: relative;
+    flex: 1;
+    max-width: 640px;
+    width: 100%;
+    max-height: 62vh;
+    margin: 12px auto;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000000;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.karing-scanner-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.karing-scanner-viewfinder {
+    position: absolute;
+    width: min(78%, 340px);
+    height: min(52%, 200px);
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    border-radius: 12px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+    pointer-events: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.karing-scanner-viewfinder::after {
+    content: '';
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 50%;
+    height: 2px;
+    background: rgba(216, 154, 36, 0.85);
+    box-shadow: 0 0 8px rgba(216, 154, 36, 0.9);
+}
+
+.karing-scanner-stage.scan-flash .karing-scanner-viewfinder {
+    border-color: #2ecc71;
+    box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.55), 0 0 0 9999px rgba(23, 107, 91, 0.32);
+}
+
+.karing-scanner-message {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(15, 23, 32, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.9rem;
+    text-align: center;
+    z-index: 3;
+}
+
+.karing-scanner-message.is-error {
+    background: rgba(188, 60, 60, 0.92);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.karing-scanner-footer {
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    padding: 12px;
+    z-index: 2;
+}
+
+.karing-scanner-manual-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.karing-scanner-manual-form input {
+    min-height: 44px;
+    background: #ffffff;
+    color: #17202a;
+    border-radius: 8px;
+}
+
+.karing-scanner-manual-form button {
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .karing-scanner-btn,
+    .karing-scanner-viewfinder {
+        transition: none;
+    }
+}
