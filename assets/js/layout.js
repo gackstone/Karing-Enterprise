@@ -259,6 +259,10 @@
 
           <div class="sidebar-footer">
               <div class="sidebar-secondary-nav">
+                  <a href="#" id="pwaInstallSidebarBtn" data-pwa-install-btn class="sidebar-secondary-link d-none" hidden="hidden" title="Install Karing POS" aria-label="Install Karing POS">
+                      <i class="bi bi-download" aria-hidden="true"></i>
+                      <span class="side-nav-label">Install Karing POS</span>
+                  </a>
                   <a href="#" id="logoutBtn" class="sidebar-secondary-link" title="Logout">
                       <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                       <span class="side-nav-label">Logout</span>
@@ -275,6 +279,20 @@
           </div>
       </aside>
     `;
+
+    const pwaInstallBtn = document.getElementById('pwaInstallSidebarBtn');
+    if (pwaInstallBtn) {
+      pwaInstallBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (window.KaringPwa && typeof window.KaringPwa.triggerInstall === 'function') {
+          await window.KaringPwa.triggerInstall();
+        }
+      });
+    }
+
+    if (window.KaringPwa && typeof window.KaringPwa.syncInstallButtons === 'function') {
+      window.KaringPwa.syncInstallButtons();
+    }
 
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) {
