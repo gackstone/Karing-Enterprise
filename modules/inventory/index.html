@@ -187,11 +187,11 @@
                         tableBody.innerHTML = res.rows.map((row) => {
                             const qty = Number(row.stock_quantity);
                             const reorder = Number(row.reorder_level || 5);
-                            let statusBadge = '<span class="badge bg-success">IN STOCK</span>';
+                            let statusBadge = '<span class="badge bg-success">In Stock</span>';
                             if (qty <= 0) {
-                                statusBadge = '<span class="badge bg-danger">OUT OF STOCK</span>';
+                                statusBadge = '<span class="badge bg-danger">Out of Stock</span>';
                             } else if (qty <= reorder) {
-                                statusBadge = '<span class="badge bg-warning text-dark">LOW STOCK</span>';
+                                statusBadge = '<span class="badge bg-warning text-dark">Low Stock</span>';
                             }
                             return `
                                 <tr>

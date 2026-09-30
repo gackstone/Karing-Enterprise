@@ -176,10 +176,22 @@ textarea:focus-visible,
 
 .form-control,
 .form-select {
+    min-height: 40px;
     border-radius: var(--ui-radius-control);
     border-color: var(--ui-border);
     color: var(--ui-fg);
     background-color: var(--ui-card);
+    font-size: .9rem;
+}
+
+textarea.form-control {
+    min-height: 84px;
+}
+
+.btn-sm {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: .8rem;
 }
 
 .form-control::placeholder {
