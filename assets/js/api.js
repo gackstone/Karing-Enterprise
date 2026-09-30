@@ -117,6 +117,11 @@
       return request(`/products?${params.toString()}`, { method: 'GET' });
     },
 
+    async findProductByBarcode(code) {
+      const params = new URLSearchParams({ barcode: String(code || '').trim() });
+      return request(`/products?${params.toString()}`, { method: 'GET' });
+    },
+
     async getEntityList(entity, q = '', page = 1, perPage = 10) {
       const params = new URLSearchParams({ entity, q, page, perPage });
       return request(`/entities?${params.toString()}`, { method: 'GET' });
