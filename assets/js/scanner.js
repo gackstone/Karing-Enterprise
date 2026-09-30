@@ -1,9 +1,9 @@
 (function (window) {
     'use strict';
 
-    const TARGET_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'];
+    const TARGET_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar', 'qr_code'];
     const DECODE_INTERVAL_MS = 110; // ~9 decodes per second
-    const DEDUPE_MS = 1500;
+    const DEFAULT_DEDUPE_MS = 1500;
     const VENDOR_SCRIPT_SRC = '/assets/vendor/barcode-detector/zxing.min.js';
 
     let overlayEl = null;
@@ -31,6 +31,20 @@
     let zxingReader = null;
     let vendorLoadPromise = null;
     let audioCtx = null;
+
+    function getScannerSettings() {
+        if (window.KaringApi && typeof window.KaringApi.getStoredSettings === 'function') {
+            return window.KaringApi.getStoredSettings() || {};
+        }
+        return {};
+    }
+
+    function normalizeScannedCode(raw) {
+        return String(raw || '')
+            .replace(/[\x00-\x1F\x7F]/g, '')
+            .replace(/^\][A-Za-z][0-9]/, '')
+            .trim();
+    }
 
     function escapeHtml(val) {
         if (window.KaringLayout && typeof window.KaringLayout.escapeHtml === 'function') {
@@ -101,7 +115,7 @@
     }
 
     function isValidBarcode(rawValue, format) {
-        const code = String(rawValue || '').trim();
+        const code = normalizeScannedCode(rawValue);
         if (!code) return false;
 
         const fmt = String(format || '').toLowerCase();
@@ -128,6 +142,8 @@
     }
 
     function playBeep() {
+        const cfg = getScannerSettings();
+        if (cfg.scan_beep === false) return;
         try {
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
             if (!AudioContextClass) return;
@@ -293,6 +309,8 @@
                 ZXing.BarcodeFormat.UPC_E,
                 ZXing.BarcodeFormat.CODE_128,
                 ZXing.BarcodeFormat.CODE_39,
+                ZXing.BarcodeFormat.ITF,
+                ZXing.BarcodeFormat.CODABAR,
                 ZXing.BarcodeFormat.QR_CODE
             ].filter((f) => f !== undefined);
             hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
@@ -311,6 +329,8 @@
         if (zxingFmt === BF.UPC_E) return 'upc_e';
         if (zxingFmt === BF.CODE_128) return 'code_128';
         if (zxingFmt === BF.CODE_39) return 'code_39';
+        if (zxingFmt === BF.ITF) return 'itf';
+        if (zxingFmt === BF.CODABAR) return 'codabar';
         if (zxingFmt === BF.QR_CODE) return 'qr_code';
         return '';
     }
@@ -327,7 +347,7 @@
                 const results = await nativeDetector.detect(videoEl);
                 if (results && results.length > 0) {
                     for (const res of results) {
-                        const raw = String(res.rawValue || '').trim();
+                        const raw = normalizeScannedCode(res.rawValue);
                         const fmt = String(res.format || '').toLowerCase();
                         if (raw && isValidBarcode(raw, fmt)) {
                             handleDetectedCode(raw, fmt, false);
@@ -345,7 +365,7 @@
                 try {
                     const result = zxingReader.decode(bitmap);
                     if (result && result.getText) {
-                        const raw = String(result.getText() || '').trim();
+                        const raw = normalizeScannedCode(result.getText());
                         const fmt = mapZxingFormat(result.getBarcodeFormat ? result.getBarcodeFormat() : null);
                         if (raw && isValidBarcode(raw, fmt)) {
                             handleDetectedCode(raw, fmt, false);
@@ -363,11 +383,14 @@
     }
 
     function handleDetectedCode(code, format, isManual) {
-        const cleanCode = String(code || '').trim();
+        const cleanCode = normalizeScannedCode(code);
         if (!cleanCode) return;
 
+        const cfg = getScannerSettings();
+        const dedupeMs = Math.min(Math.max(Number(cfg.scan_dedupe_ms) || DEFAULT_DEDUPE_MS, 200), 10000);
+
         const now = Date.now();
-        if (!isManual && cleanCode === lastCode && (now - lastCodeTime) < DEDUPE_MS) {
+        if (!isManual && cleanCode === lastCode && (now - lastCodeTime) < dedupeMs) {
             return;
         }
 
@@ -571,6 +594,8 @@
     window.KaringScanner = {
         open: openScanner,
         close: closeScanner,
-        isOpen: () => isScanning
+        isOpen: () => isScanning,
+        playBeep: playBeep,
+        normalizeCode: normalizeScannedCode
     };
 })(window);

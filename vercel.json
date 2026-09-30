@@ -34,6 +34,8 @@
     { "source": "/modules/receipts/receipt.php", "destination": "/modules/receipts/receipt.html" },
     { "source": "/modules/receipts/receipt", "destination": "/modules/receipts/receipt.html" },
     { "source": "/modules/users/index.php", "destination": "/modules/users/index.html" },
-    { "source": "/modules/users", "destination": "/modules/users/index.html" }
+    { "source": "/modules/users", "destination": "/modules/users/index.html" },
+    { "source": "/modules/settings/index.php", "destination": "/modules/settings/index.html" },
+    { "source": "/modules/settings", "destination": "/modules/settings/index.html" }
   ]
 }

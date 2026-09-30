@@ -49,6 +49,10 @@ a { color: inherit; text-decoration: none; }
     width: 240px;
     padding: 14px;
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
     background: #111b22;
     color: #eaf0f4;
     z-index: 10;
@@ -59,7 +63,8 @@ a { color: inherit; text-decoration: none; }
     gap: 6px;
 }
 
-.side-nav a {
+.side-nav a,
+.side-nav-bottom a {
     display: flex;
     align-items: center;
     gap: 11px;
@@ -70,9 +75,18 @@ a { color: inherit; text-decoration: none; }
     font-weight: 700;
 }
 
-.side-nav a:hover {
+.side-nav a:hover,
+.side-nav a.active,
+.side-nav-bottom a:hover,
+.side-nav-bottom a.active {
     color: #fff;
     background: rgba(255,255,255,.1);
+}
+
+.side-nav-bottom {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,.12);
 }
 
 .has-sidebar {

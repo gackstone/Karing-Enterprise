@@ -185,6 +185,42 @@
         method: 'POST',
         body: JSON.stringify(payload)
       });
+    },
+
+    getStoredSettings() {
+      try {
+        const raw = localStorage.getItem('karing_pos_settings');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    },
+
+    async getSettings() {
+      const local = this.getStoredSettings();
+      try {
+        const res = await request('/entities?entity=settings', { method: 'GET' });
+        if (res && res.settings && typeof res.settings === 'object' && Object.keys(res.settings).length > 0) {
+          const merged = { ...local, ...res.settings };
+          try {
+            localStorage.setItem('karing_pos_settings', JSON.stringify(merged));
+          } catch (e) {}
+          return { ...res, settings: merged };
+        }
+        return { success: true, persisted_to_db: Boolean(res && res.persisted_to_db), settings: local };
+      } catch (e) {
+        return { success: true, persisted_to_db: false, settings: local };
+      }
+    },
+
+    async saveSettings(settings) {
+      try {
+        localStorage.setItem('karing_pos_settings', JSON.stringify(settings || {}));
+      } catch (e) {}
+      return request('/entities', {
+        method: 'POST',
+        body: JSON.stringify({ entity: 'settings', action: 'save_settings', settings })
+      });
     }
   };
 

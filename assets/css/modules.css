@@ -178,3 +178,113 @@
     .report-grid,
     .filter-bar { grid-template-columns: 1fr; }
 }
+
+/* Settings Module Layout */
+.settings-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.settings-nav {
+    display: grid;
+    gap: 6px;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.settings-nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-size: .9rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.settings-nav-btn i {
+    color: var(--muted);
+    font-size: 1rem;
+    width: 20px;
+    text-align: center;
+}
+
+.settings-nav-btn:hover {
+    background: var(--surface-soft);
+}
+
+.settings-nav-btn.active {
+    background: #e7f3f0;
+    color: var(--primary-dark);
+    border-color: rgba(23, 107, 91, .25);
+}
+
+.settings-nav-btn.active i {
+    color: var(--primary-dark);
+}
+
+.settings-section-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.settings-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.settings-toggle-row strong {
+    display: block;
+    font-size: .92rem;
+    font-weight: 800;
+}
+
+.settings-toggle-row small {
+    display: block;
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+@media (max-width: 992px) {
+    .settings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-nav {
+        display: flex;
+        overflow-x: auto;
+        white-space: nowrap;
+        gap: 8px;
+    }
+
+    .settings-nav-btn {
+        width: auto;
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 680px) {
+    .settings-section-grid {
+        grid-template-columns: 1fr;
+    }
+}
+

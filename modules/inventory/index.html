@@ -158,6 +158,24 @@
         document.addEventListener('DOMContentLoaded', () => {
             KaringLayout.init({ allowedRoles: ['super_admin', 'admin'] });
 
+            const barcodeInputEl = document.getElementById('barcode');
+            if (barcodeInputEl) {
+                barcodeInputEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const cleaned = String(barcodeInputEl.value || '')
+                            .replace(/[\x00-\x1F\x7F]/g, '')
+                            .replace(/^\][A-Za-z][0-9]/, '')
+                            .trim();
+                        barcodeInputEl.value = cleaned;
+                        const nameInput = document.getElementById('name');
+                        if (nameInput && !nameInput.value.trim()) {
+                            nameInput.focus();
+                        }
+                    }
+                });
+            }
+
             const scanInventoryBarcodeBtn = document.getElementById('scanInventoryBarcodeBtn');
             if (scanInventoryBarcodeBtn) {
                 scanInventoryBarcodeBtn.addEventListener('click', () => {

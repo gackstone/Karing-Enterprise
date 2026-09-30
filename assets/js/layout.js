@@ -160,11 +160,23 @@
       `;
     }).join('');
 
+    const settingsHref = '/modules/settings/index.html';
+    const isSettingsActive = currentPath === settingsHref || currentPath.includes('/modules/settings');
+    const settingsHtml = role ? `
+      <div class="side-nav-bottom">
+          <a class="${isSettingsActive ? 'active' : ''}" href="${settingsHref}">
+              <i class="bi bi-gear"></i>
+              Settings
+          </a>
+      </div>
+    ` : '';
+
     sidebarContainer.innerHTML = `
       <aside class="app-sidebar">
           <nav class="side-nav" aria-label="Module navigation">
               ${linksHtml}
           </nav>
+          ${settingsHtml}
       </aside>
     `;
   }

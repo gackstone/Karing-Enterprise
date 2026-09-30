@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>POS & Business Settings - Karing Enterprise</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/assets/css/basics.css" rel="stylesheet">
+    <link href="/assets/css/modules.css" rel="stylesheet">
+    <link href="/assets/css/pos.css" rel="stylesheet">
+    <link href="/assets/css/scanner.css" rel="stylesheet">
+</head>
+<body>
+    <div id="appTopbar"></div>
+    <div id="appSidebar"></div>
+
+    <main class="module-shell has-sidebar">
+        <div class="module-page">
+            <div id="flashAlert" class="alert d-none mb-0" role="alert"></div>
+
+            <section class="module-hero">
+                <div>
+                    <h1>POS &amp; Business Settings</h1>
+                    <p>Configure store profile, checkout rules, barcode scanning, receipt printing, inventory policies, and system diagnostics.</p>
+                </div>
+                <div class="module-actions">
+                    <a class="btn btn-outline-primary" href="/modules/pos/pos_checkout.html"><i class="bi bi-cart-check"></i> Open POS</a>
+                    <button class="btn btn-outline-secondary" type="button" id="resetDefaultsBtn"><i class="bi bi-arrow-counterclockwise"></i> Reset Defaults</button>
+                    <button class="btn btn-primary" type="button" id="saveAllSettingsBtn"><i class="bi bi-save"></i> Save Settings</button>
+                </div>
+            </section>
+
+            <section class="summary-strip">
+                <article class="summary-tile"><i class="bi bi-shop"></i><div><small>Active Branch</small><strong id="statBranchName">Main Branch</strong></div></article>
+                <article class="summary-tile"><i class="bi bi-upc-scan"></i><div><small>Barcode Scanner</small><strong id="statScannerStatus">Enabled</strong></div></article>
+                <article class="summary-tile"><i class="bi bi-currency-exchange"></i><div><small>Currency &amp; Tax</small><strong id="statCurrencyTax">KES (0%)</strong></div></article>
+                <article class="summary-tile"><i class="bi bi-shield-check"></i><div><small>Current Role</small><strong id="statCurrentRole">Admin</strong></div></article>
+            </section>
+
+            <div id="readOnlyNotice" class="alert alert-info d-none mb-0" role="status">
+                <i class="bi bi-info-circle me-1"></i> You are signed in with a Cashier account. Settings are displayed in read-only mode. Contact an Admin or Super Admin to save global changes.
+            </div>
+
+            <section class="settings-layout">
+                <nav class="settings-nav" id="settingsCategoryNav" aria-label="Settings categories">
+                    <button type="button" class="settings-nav-btn active" data-section="business">
+                        <i class="bi bi-building"></i> <span>1. Business Profile</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="pos">
+                        <i class="bi bi-cart-check"></i> <span>2. POS &amp; Checkout</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="tax">
+                        <i class="bi bi-cash-coin"></i> <span>3. Tax &amp; Currency</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="receipt">
+                        <i class="bi bi-printer"></i> <span>4. Receipt &amp; Printing</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="inventory">
+                        <i class="bi bi-box-seam"></i> <span>5. Inventory</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="barcode">
+                        <i class="bi bi-upc-scan"></i> <span>6. Barcode &amp; Scanner</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="notifications">
+                        <i class="bi bi-bell"></i> <span>7. Notifications</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="roles">
+                        <i class="bi bi-people"></i> <span>8. Users &amp; Permissions</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="security">
+                        <i class="bi bi-shield-lock"></i> <span>9. Security</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="terminal">
+                        <i class="bi bi-pc-display"></i> <span>10. Branch &amp; Terminal</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="backup">
+                        <i class="bi bi-database-check"></i> <span>11. Backup &amp; Data</span>
+                    </button>
+                    <button type="button" class="settings-nav-btn" data-section="system">
+                        <i class="bi bi-cpu"></i> <span>12. System &amp; Status</span>
+                    </button>
+                </nav>
+
+                <form id="settingsForm" class="module-panel">
+                    <!-- 1. BUSINESS / STORE PROFILE -->
+                    <div class="settings-pane" data-pane="business">
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h2>1. Business / Store Profile</h2>
+                            <p>Store identity, registration details, contact numbers, and receipt branding.</p>
+                        </div>
+                        <div class="settings-section-grid quick-form">
+                            <div>
+                                <label for="s_business_name">Business Name</label>
+                                <input class="form-control" id="s_business_name" type="text" value="Karing Enterprise">
+                            </div>
+                            <div>
+                                <label for="s_trading_name">Trading Name</label>
+                                <input class="form-control" id="s_trading_name" type="text" value="Karing Enterprise POS">
+                            </div>
+                            <div>
+                                <label for="s_registration_no">Business Registration No.</label>
+                                <input class="form-control" id="s_registration_no" type="text" placeholder="e.g. BN-2026-KE">
+                            </div>
+                            <div>
+                                <label for="s_branch_name">Store / Branch Name</label>
+                                <input class="form-control" id="s_branch_name" type="text" value="Main Branch">
+                            </div>
+                            <div>
+                                <label for="s_address">Business Address</label>
+                                <input class="form-control" id="s_address" type="text" placeholder="Street / Building">
+                            </div>
+                            <div>
+                                <label for="s_city">City / Town</label>
+                                <input class="form-control" id="s_city" type="text" value="Nairobi">
+                            </div>
+                            <div>
+                                <label for="s_country">Country</label>
+                                <input class="form-control" id="s_country" type="text" value="Kenya">
+                            </div>
+                            <div>
+                                <label for="s_phone">Business Phone</label>
+                                <input class="form-control" id="s_phone" type="tel" placeholder="2547...">
+                            </div>
+                            <div>
+                                <label for="s_whatsapp">WhatsApp Number</label>
+                                <input class="form-control" id="s_whatsapp" type="tel" placeholder="2547...">
+                            </div>
+                            <div>
+                                <label for="s_email">Business Email</label>
+                                <input class="form-control" id="s_email" type="email" placeholder="info@karingpos.shop">
+                            </div>
+                            <div>
+                                <label for="s_website">Website</label>
+                                <input class="form-control" id="s_website" type="url" value="https://www.karingpos.shop">
+                            </div>
+                            <div>
+                                <label for="s_logo_url">Business Logo URL / Mark</label>
+                                <input class="form-control" id="s_logo_url" type="text" placeholder="KE (Default brand mark)">
+                            </div>
+                            <div>
+                                <label for="s_kra_pin">Tax / VAT Registration (KRA PIN)</label>
+                                <input class="form-control" id="s_kra_pin" type="text" placeholder="e.g. P051...">
+                            </div>
+                            <div>
+                                <label for="s_default_tax_rate">Default Tax Rate (%)</label>
+                                <input class="form-control" id="s_default_tax_rate" type="number" step="0.01" min="0" max="100" value="0">
+                            </div>
+                        </div>
+                        <div class="quick-form mt-3">
+                            <div>
+                                <label for="s_business_desc">Business Description</label>
+                                <textarea class="form-control" id="s_business_desc" rows="2" placeholder="Retail & Wholesale General Merchandise">Retail &amp; Wholesale General Merchandise</textarea>
+                            </div>
+                            <div>
+                                <label for="s_receipt_footer_profile">Default Receipt Footer Message</label>
+                                <input class="form-control" id="s_receipt_footer_profile" type="text" value="Thank you for shopping at Karing Enterprise!">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. POS & CHECKOUT -->
+                    <div class="settings-pane d-none" data-pane="pos">
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h2>2. POS &amp; Checkout</h2>
+                            <p>Configure payment methods, discount limits, stock enforcement, and post-sale behavior.</p>
+                        </div>
+                        <div class="settings-section-grid quick-form mb-3">
+                            <div>
+                                <label for="s_pos_default_payment">Default Payment Method</label>
+                                <select class="form-select" id="s_pos_default_payment">
+                                    <option value="cash">Cash</option>
+                                    <option value="mpesa">M-PESA (STK Push)</option>
+                                    <option value="card">Card</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="s_pos_max_discount">Max Cashier Discount Limit (KES, 0 = Unlimited)</label>
+                                <input class="form-control" id="s_pos_max_discount" type="number" step="0.01" min="0" value="0">
+                            </div>
+                            <div>
+                                <label for="s_pos_sale_prefix">Sale Reference Prefix</label>
+                                <input class="form-control" id="s_pos_sale_prefix" type="text" value="KE-">
+                            </div>
+                            <div>
+                                <label for="s_pos_default_receipt_action">Default Post-Sale Receipt Behavior</label>
+                                <select class="form-select" id="s_pos_default_receipt_action">
+                                    <option value="prompt">Show success alert (Manual print)</option>
+                                    <option value="open_tab">Open receipt tab automatically</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <div class="settings-toggle-row">
+                                <div><strong>Enable Cash Payments</strong><small>Allow cashiers to complete sales using Cash.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_pos_enable_cash" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Enable Card Payments</strong><small>Allow card / PDQ terminal checkout button.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_pos_enable_card" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Enable M-PESA Daraja STK Push</strong><small>Allow mobile-money STK push and real-time callback polling.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_pos_enable_mpesa" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Allow Order Discounts</strong><small>Enable the KES discount field on the POS checkout cart.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_pos_allow_discounts" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Prevent Negative Inventory</strong><small>Block adding or checking out quantities exceeding available stock.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_pos_prevent_negative_stock" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Auto-Clear Cart After Completed Sale</strong><small>Automatically empty the cart once Cash, Card, or M-PESA payment is confirmed.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_pos_auto_clear_cart" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Require Admin Authorization for Price Overrides</strong><small>Unit selling prices are locked at POS unless modified in Inventory by an Admin.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_pos_lock_unit_price" checked>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. TAX & CURRENCY -->
+                    <div class="settings-pane d-none" data-pane="tax">
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h2>3. Tax &amp; Currency</h2>
+                            <p>Currency formatting and VAT / tax calculation settings. Default KaringPOS values are preserved.</p>
+                        </div>
+                        <div class="settings-section-grid quick-form mb-3">
+                            <div>
+                                <label for="s_currency_code">Default Currency Code (ISO)</label>
+                                <input class="form-control" id="s_currency_code" type="text" value="KES" readonly>
+                            </div>
+                            <div>
+                                <label for="s_currency_locale">Currency Locale</label>
+                                <input class="form-control" id="s_currency_locale" type="text" value="en-KE" readonly>
+                            </div>
+                            <div>
+                                <label for="s_tax_rate">POS Tax / VAT Rate (%)</label>
+                                <input class="form-control" id="s_tax_rate" type="number" step="0.01" min="0" max="100" value="0">
+                            </div>
+                            <div>
+                                <label for="s_tax_mode">Tax Pricing Mode</label>
+                                <select class="form-select" id="s_tax_mode">
+                                    <option value="inclusive">Tax-Inclusive (Prices include VAT)</option>
+                                    <option value="exclusive">Tax-Exclusive (Add tax percentage on subtotal)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <div class="settings-toggle-row">
+                                <div><strong>Enable Tax Calculation</strong><small>Calculate tax on POS sales when Tax-Exclusive mode is selected.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_tax_enabled">
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Show Tax Row on Receipts</strong><small>Display the VAT / Tax breakdown line on printed customer receipts.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_tax_show_on_receipt" checked>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. RECEIPT & PRINTING -->
+                    <div class="settings-pane d-none" data-pane="receipt">
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h2>4. Receipt &amp; Printing</h2>
+                            <p>Customize thermal receipt layout, paper width, and printed fields.</p>
+                        </div>
+                        <div class="settings-section-grid quick-form mb-3">
+                            <div>
+                                <label for="s_receipt_header">Receipt Header Title</label>
+                                <input class="form-control" id="s_receipt_header" type="text" value="Karing Enterprise">
+                            </div>
+                            <div>
+                                <label for="s_receipt_paper_size">Receipt Paper Width</label>
+                                <select class="form-select" id="s_receipt_paper_size">
+                                    <option value="80mm">80mm Thermal Roll (Standard)</option>
+                                    <option value="58mm">58mm Thermal Roll (Compact)</option>
+                                    <option value="a4">Standard A4 / Desktop Printer</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="quick-form mb-3">
+                            <div>
+                                <label for="s_receipt_footer">Receipt Footer Text</label>
+                                <input class="form-control" id="s_receipt_footer" type="text" value="Goods once sold are not returnable. Thank you!">
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <div class="settings-toggle-row">
+                                <div><strong>Show Business Address &amp; Phone</strong><small>Include store contact details at the top of printed receipts.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_receipt_show_contact" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Show Cashier Name</strong><small>Print the serving cashier's name on the receipt.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_receipt_show_cashier" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Show Customer Name</strong><small>Print the customer name (or Walk-in customer) on the receipt.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_receipt_show_customer" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Show SKU / Barcode on Line Items</strong><small>Display product SKU codes alongside product names when available.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_receipt_show_sku" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Auto-Trigger Print Dialog on Receipt Load</strong><small>Automatically open the browser print dialog when `/modules/receipts/receipt.html` opens.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_receipt_auto_print" checked>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. INVENTORY -->
+                    <div class="settings-pane d-none" data-pane="inventory">
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h2>5. Inventory Settings</h2>
+                            <p>Configure default reorder thresholds, stock deduction policies, and unit defaults.</p>
+                        </div>
+                        <div class="settings-section-grid quick-form mb-3">
+                            <div>
+                                <label for="s_inv_default_reorder">Default Reorder Level</label>
+                                <input class="form-control" id="s_inv_default_reorder" type="number" step="any" min="0" value="5">
+                            </div>
+                            <div>
+                                <label for="s_inv_default_unit">Default Product Unit</label>
+                                <select class="form-select" id="s_inv_default_unit">
+                                    <option value="pcs">Piece (pcs)</option>
+                                    <option value="kg">Kilogram (kg)</option>
+                                    <option value="g">Gram (g)</option>
+                                    <option value="L">Litre (L)</option>
+                                    <option value="ml">Millilitre (ml)</option>
+                                    <option value="packet">Packet</option>
+                                    <option value="box">Box</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <div class="settings-toggle-row">
+                                <div><strong>Automatic Stock Deduction After Sale</strong><small>Deduct sold quantities automatically when a sale is marked paid.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_inv_auto_deduct" checked disabled>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Soft-Delete (Archive) Products on Delete</strong><small>Preserve historical sale references by setting `deleted_at` instead of hard-deleting rows.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_inv_soft_delete" checked disabled>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Enforce Unique Non-Empty Barcodes</strong><small>Prevent assigning the same barcode to two active products.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_inv_unique_barcode" checked>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. BARCODE & SCANNER SETTINGS -->
+                    <div class="settings-pane d-none" data-pane="barcode">
+                        <div class="mb-3 pb-2 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <h2>6. Barcode &amp; Scanner Settings</h2>
+                                <p>Configure USB/Bluetooth keyboard-wedge scanners, camera scanning, suffixes, and lookup rules.</p>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="testCameraScannerBtn">
+                                <i class="bi bi-camera"></i> Test Camera Scanner
+                            </button>
+                        </div>
+                        <div class="settings-section-grid quick-form mb-3">
+                            <div>
+                                <label for="s_scan_mode">Default Camera Scanner Mode (POS)</label>
+                                <select class="form-select" id="s_scan_mode">
+                                    <option value="continuous">Continuous (Scan multiple items without closing)</option>
+                                    <option value="single">Single Scan (Close overlay after each scan)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="s_scan_suffix">Hardware Scanner Suffix Key</label>
+                                <select class="form-select" id="s_scan_suffix">
+                                    <option value="both">Enter or Tab (Recommended)</option>
+                                    <option value="enter">Enter Key Only (CR/LF)</option>
+                                    <option value="tab">Tab Key Only</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="s_scan_threshold_ms">Hardware Keystroke Threshold (ms)</label>
+                                <input class="form-control" id="s_scan_threshold_ms" type="number" min="15" max="120" step="5" value="50">
+                            </div>
+                            <div>
+                                <label for="s_scan_dedupe_ms">Duplicate Scan Cooldown (ms)</label>
+                                <input class="form-control" id="s_scan_dedupe_ms" type="number" min="200" max="5000" step="100" value="1500">
+                            </div>
+                            <div>
+                                <label for="s_scan_duplicate_action">When Scanned Product is Already in Cart</label>
+                                <select class="form-select" id="s_scan_duplicate_action">
+                                    <option value="increment">Increment quantity by +1 (Respecting stock limit)</option>
+                                    <option value="warn">Keep current quantity and show notice</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="s_scan_unknown_action">Unknown Barcode Behavior</label>
+                                <select class="form-select" id="s_scan_unknown_action">
+                                    <option value="alert">Show warning alert (&quot;No product with this barcode&quot;)</option>
+                                    <option value="offer_create">Show warning + quick link to create product (Admins)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2 mb-3">
+                            <div class="settings-toggle-row">
+                                <div><strong>Enable Barcode Scanning</strong><small>Master switch for barcode lookup in POS and Inventory.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_scan_enabled" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Enable USB / Bluetooth Keyboard-Wedge Scanner</strong><small>Automatically capture rapid scanner keystrokes even when the search input is not focused.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_scan_hw_enabled" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Enable Camera Barcode Scanning</strong><small>Show the camera Scan button in POS Checkout and Inventory.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_scan_camera_enabled" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Allow Exact SKU Fallback on Barcode Scan</strong><small>If no exact barcode matches, check for an exact SKU match before reporting not found.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_scan_sku_fallback" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Auto-Add Scanned Product to Cart</strong><small>Immediately add matched in-stock items to the POS cart upon scan.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_scan_auto_add" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Audio Beep &amp; Vibration Feedback</strong><small>Play a confirmation beep and vibrate on mobile devices when a barcode is decoded.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_scan_beep" checked>
+                            </div>
+                        </div>
+
+                        <div class="p-3 border rounded bg-light">
+                            <label for="scannerTestInput" class="fw-bold small d-block mb-1"><i class="bi bi-keyboard"></i> Live Hardware / Camera Scanner Test Box</label>
+                            <p class="small text-muted mb-2">Scan any barcode with your USB/Bluetooth scanner or click &ldquo;Test Camera Scanner&rdquo; above to verify decoding and database product lookup.</p>
+                            <div class="input-group">
+                                <input type="text" id="scannerTestInput" class="form-control" placeholder="Scan or type a barcode and press Enter...">
+                                <button class="btn btn-outline-primary" type="button" id="scannerTestLookupBtn">Test Lookup</button>
+                            </div>
+                            <div id="scannerTestResult" class="small mt-2 text-muted">Waiting for test scan...</div>
+                        </div>
+                    </div>
+
+                    <!-- 7. NOTIFICATIONS -->
+                    <div class="settings-pane d-none" data-pane="notifications">
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h2>7. Notifications &amp; Alerts</h2>
+                            <p>Configure in-app operational alerts for stock levels and payment events.</p>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <div class="settings-toggle-row">
+                                <div><strong>Low Stock Alerts</strong><small>Highlight products at or below their reorder level on the Dashboard and Inventory list.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_notif_low_stock" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Out-of-Stock Scan Warnings</strong><small>Show an immediate warning banner when a cashier scans an item with 0 stock.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_notif_out_of_stock" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Failed M-PESA Payment Alerts</strong><small>Notify the cashier immediately if an M-PESA STK push is cancelled, times out, or fails.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_notif_mpesa_failed" checked>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Large Discount Warning</strong><small>Warn when a discount exceeds 20% of the cart subtotal.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_notif_large_discount" checked>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 8. USERS, ROLES & PERMISSIONS -->
+                    <div class="settings-pane d-none" data-pane="roles">
+                        <div class="mb-3 pb-2 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <h2>8. Users, Roles &amp; Permissions</h2>
+                                <p>Role-Based Access Control (RBAC) matrix enforced across KaringPOS APIs and modules.</p>
+                            </div>
+                            <a class="btn btn-outline-primary btn-sm" href="/modules/users/index.html" id="manageUsersLink"><i class="bi bi-shield-lock"></i> Manage User Accounts</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Capability / Module</th>
+                                        <th>Cashier</th>
+                                        <th>Admin</th>
+                                        <th>Super Admin</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>POS Checkout &amp; Barcode Scanning</strong></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Receipt Viewing &amp; Printing</strong></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Dashboard Metrics</strong></td>
+                                        <td><span class="badge-soft danger">Restricted</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Inventory, Stock Adjust &amp; Products</strong></td>
+                                        <td><span class="badge-soft danger">Restricted</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Customers, Suppliers, Employees &amp; Expenses</strong></td>
+                                        <td><span class="badge-soft danger">Restricted</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Sales &amp; M-PESA Reports</strong></td>
+                                        <td><span class="badge-soft danger">Restricted</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Modify POS &amp; Business Settings</strong></td>
+                                        <td><span class="badge-soft warning">View Only</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                        <td><span class="badge-soft success">Allowed</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>User Account &amp; Role Management</strong></td>
+                                        <td><span class="badge-soft danger">Restricted</span></td>
+                                        <td><span class="badge-soft danger">Restricted</span></td>
+                                        <td><span class="badge-soft success">Super Admin Only</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 9. SECURITY -->
+                    <div class="settings-pane d-none" data-pane="security">
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h2>9. Security &amp; Session Policy</h2>
+                            <p>Authentication and session controls enforced by the KaringPOS JWT and bcrypt security layer.</p>
+                        </div>
+                        <div class="settings-section-grid quick-form mb-3">
+                            <div>
+                                <label for="s_sec_inactivity_min">Inactivity Auto-Logout Timeout (Minutes, 0 = Off)</label>
+                                <input class="form-control" id="s_sec_inactivity_min" type="number" min="0" max="1440" step="5" value="0">
+                            </div>
+                            <div>
+                                <label for="s_sec_jwt_expiry">Server JWT Session Expiry</label>
+                                <input class="form-control" id="s_sec_jwt_expiry" type="text" value="24 Hours (Enforced by API)" readonly>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <div class="settings-toggle-row">
+                                <div><strong>Bcrypt Password Hashing Enforcement</strong><small>Only valid `$2a$/$2b$/$2y$` bcrypt password hashes are accepted at login.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" checked disabled>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div><strong>Confirm Before Deleting Records</strong><small>Require explicit confirmation before archiving products, customers, suppliers, or expenses.</small></div>
+                                <input class="form-check-input fs-5 m-0" type="checkbox" id="s_sec_confirm_delete" checked>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 10. MULTI-BRANCH / TERMINAL SETTINGS -->
+                    <div class="settings-pane d-none" data-pane="terminal">
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h2>10. Branch &amp; Terminal Settings</h2>
+                            <p>Identify this POS register and configure branch-level defaults.</p>
+                        </div>
+                        <div class="settings-section-grid quick-form">
+                            <div>
+                                <label for="s_term_branch">Current Branch / Store</label>
+                                <input class="form-control" id="s_term_branch" type="text" value="Main Branch">
+                            </div>
+                            <div>
+                                <label for="s_term_id">POS Terminal Identifier</label>
+                                <input class="form-control" id="s_term_id" type="text" value="TERM-01">
+                            </div>
+                            <div>
+                                <label for="s_term_warehouse">Default Stock Location / Warehouse</label>
+                                <input class="form-control" id="s_term_warehouse" type="text" value="Main Store">
+                            </div>
+                            <div>
+                                <label for="s_term_printer">Terminal Printer Profile</label>
+                                <select class="form-select" id="s_term_printer">
+                                    <option value="browser">System / Browser Print Dialog</option>
+                                    <option value="thermal_80">80mm USB/Network Thermal Printer</option>
+                                    <option value="thermal_58">58mm Compact Thermal Printer</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 11. BACKUP / DATA MANAGEMENT -->
+                    <div class="settings-pane d-none" data-pane="backup">
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h2>11. Backup &amp; Data Management</h2>
+                            <p>Safely export settings or product catalogs. Destructive database actions are disabled by policy.</p>
+                        </div>
+                        <div class="d-grid gap-3">
+                            <div class="settings-toggle-row">
+                                <div>
+                                    <strong>Export POS Configuration (JSON)</strong>
+                                    <small>Download a backup copy of all current POS &amp; Business settings.</small>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="exportSettingsBtn">
+                                    <i class="bi bi-download"></i> Export Settings
+                                </button>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div>
+                                    <strong>Export Product &amp; Barcode Catalog (CSV)</strong>
+                                    <small>Download active products, SKUs, barcodes, prices, and stock levels (Admin only).</small>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="exportProductsCsvBtn">
+                                    <i class="bi bi-filetype-csv"></i> Export Catalog CSV
+                                </button>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <div>
+                                    <strong>Clear Local Terminal Cache</strong>
+                                    <small>Reset locally cached preferences on this browser without affecting database records.</small>
+                                </div>
+                                <button type="button" class="btn btn-outline-danger btn-sm" id="clearLocalCacheBtn">
+                                    <i class="bi bi-trash3"></i> Clear Local Cache
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 12. SYSTEM / APPLICATION -->
+                    <div class="settings-pane d-none" data-pane="system">
+                        <div class="mb-3 pb-2 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <h2>12. System &amp; Application Status</h2>
+                                <p>Live runtime diagnostics, API connectivity, and barcode engine capabilities.</p>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="runDiagnosticsBtn">
+                                <i class="bi bi-arrow-repeat"></i> Refresh Status
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <tbody>
+                                    <tr>
+                                        <th>Application</th>
+                                        <td>Karing Enterprise POS (`v1.2.0`)</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Environment / Host</th>
+                                        <td id="sysHostInfo">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>API &amp; Database Connectivity</th>
+                                        <td id="sysApiStatus"><span class="badge-soft info">Checking...</span></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Cloud Settings Sync (`pos_settings`)</th>
+                                        <td id="sysSettingsSync"><span class="badge-soft info">Checking...</span></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Camera Barcode Engine</th>
+                                        <td id="sysScannerEngine">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Network Status</th>
+                                        <td id="sysNetworkStatus">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/layout.js"></script>
+    <script src="/assets/js/scanner.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            KaringLayout.init({ allowedRoles: ['super_admin', 'admin', 'cashier'] });
+
+            const currentUser = KaringApi.getStoredUser() || {};
+            const isAdmin = ['super_admin', 'admin'].includes(currentUser.role);
+
+            const ROLE_NAMES = {
+                super_admin: 'Super Admin',
+                admin: 'Admin',
+                cashier: 'Cashier'
+            };
+
+            document.getElementById('statCurrentRole').textContent = ROLE_NAMES[currentUser.role] || 'Staff';
+
+            if (!isAdmin) {
+                document.getElementById('readOnlyNotice').classList.remove('d-none');
+                document.getElementById('saveAllSettingsBtn').disabled = true;
+                document.getElementById('resetDefaultsBtn').disabled = true;
+                document.getElementById('exportProductsCsvBtn').disabled = true;
+            }
+            if (currentUser.role !== 'super_admin') {
+                const manageUsersLink = document.getElementById('manageUsersLink');
+                if (manageUsersLink) manageUsersLink.classList.add('d-none');
+            }
+
+            const DEFAULT_SETTINGS = {
+                business_name: 'Karing Enterprise',
+                trading_name: 'Karing Enterprise POS',
+                registration_no: '',
+                branch_name: 'Main Branch',
+                address: '',
+                city: 'Nairobi',
+                country: 'Kenya',
+                phone: '',
+                whatsapp: '',
+                email: '',
+                website: 'https://www.karingpos.shop',
+                logo_url: 'KE',
+                kra_pin: '',
+                default_tax_rate: 0,
+                business_desc: 'Retail & Wholesale General Merchandise',
+                receipt_footer_profile: 'Thank you for shopping at Karing Enterprise!',
+                pos_default_payment: 'cash',
+                pos_max_discount: 0,
+                pos_sale_prefix: 'KE-',
+                pos_default_receipt_action: 'prompt',
+                pos_enable_cash: true,
+                pos_enable_card: true,
+                pos_enable_mpesa: true,
+                pos_allow_discounts: true,
+                pos_prevent_negative_stock: true,
+                pos_auto_clear_cart: true,
+                pos_lock_unit_price: true,
+                tax_rate: 0,
+                tax_mode: 'inclusive',
+                tax_enabled: false,
+                tax_show_on_receipt: true,
+                receipt_header: 'Karing Enterprise',
+                receipt_paper_size: '80mm',
+                receipt_footer: 'Goods once sold are not returnable. Thank you!',
+                receipt_show_contact: true,
+                receipt_show_cashier: true,
+                receipt_show_customer: true,
+                receipt_show_sku: true,
+                receipt_auto_print: true,
+                inv_default_reorder: 5,
+                inv_default_unit: 'pcs',
+                inv_unique_barcode: true,
+                scan_mode: 'continuous',
+                scan_suffix: 'both',
+                scan_threshold_ms: 50,
+                scan_dedupe_ms: 1500,
+                scan_duplicate_action: 'increment',
+                scan_unknown_action: 'offer_create',
+                scan_enabled: true,
+                scan_hw_enabled: true,
+                scan_camera_enabled: true,
+                scan_sku_fallback: true,
+                scan_auto_add: true,
+                scan_beep: true,
+                notif_low_stock: true,
+                notif_out_of_stock: true,
+                notif_mpesa_failed: true,
+                notif_large_discount: true,
+                sec_inactivity_min: 0,
+                sec_confirm_delete: true,
+                term_branch: 'Main Branch',
+                term_id: 'TERM-01',
+                term_warehouse: 'Main Store',
+                term_printer: 'browser'
+            };
+
+            const FIELD_KEYS = Object.keys(DEFAULT_SETTINGS);
+            const flashAlert = document.getElementById('flashAlert');
+
+            function showFlash(type, msg) {
+                flashAlert.className = `alert alert-${type} mb-0`;
+                flashAlert.textContent = msg;
+                flashAlert.classList.remove('d-none');
+            }
+
+            function populateForm(settingsObj) {
+                const merged = { ...DEFAULT_SETTINGS, ...(settingsObj || {}) };
+                FIELD_KEYS.forEach((key) => {
+                    const el = document.getElementById(`s_${key}`);
+                    if (!el) return;
+                    if (el.type === 'checkbox') {
+                        el.checked = Boolean(merged[key]);
+                    } else {
+                        el.value = merged[key] !== undefined && merged[key] !== null ? merged[key] : '';
+                    }
+                    if (!isAdmin && el.id !== 'scannerTestInput') {
+                        el.disabled = true;
+                    }
+                });
+
+                document.getElementById('statBranchName').textContent = merged.branch_name || 'Main Branch';
+                document.getElementById('statScannerStatus').textContent = merged.scan_enabled ? 'Enabled' : 'Disabled';
+                document.getElementById('statCurrencyTax').textContent = `KES (${Number(merged.tax_rate || 0)}%)`;
+            }
+
+            function collectForm() {
+                const result = {};
+                FIELD_KEYS.forEach((key) => {
+                    const el = document.getElementById(`s_${key}`);
+                    if (!el) return;
+                    if (el.type === 'checkbox') {
+                        result[key] = Boolean(el.checked);
+                    } else if (el.type === 'number') {
+                        result[key] = Number(el.value || 0);
+                    } else {
+                        result[key] = String(el.value || '').trim();
+                    }
+                });
+                return result;
+            }
+
+            // Category Navigation
+            const navContainer = document.getElementById('settingsCategoryNav');
+            const panes = document.querySelectorAll('.settings-pane');
+
+            navContainer.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-section]');
+                if (!btn) return;
+                const targetSection = btn.dataset.section;
+
+                navContainer.querySelectorAll('.settings-nav-btn').forEach((b) => {
+                    b.classList.toggle('active', b === btn);
+                });
+
+                panes.forEach((pane) => {
+                    pane.classList.toggle('d-none', pane.dataset.pane !== targetSection);
+                });
+
+                if (targetSection === 'system') {
+                    runDiagnostics();
+                }
+            });
+
+            // Load Settings
+            let dbSynced = false;
+            try {
+                const res = await KaringApi.getSettings();
+                dbSynced = Boolean(res && res.persisted_to_db);
+                populateForm(res.settings || {});
+            } catch (e) {
+                populateForm(KaringApi.getStoredSettings());
+            }
+
+            // Save Settings
+            document.getElementById('saveAllSettingsBtn').addEventListener('click', async () => {
+                if (!isAdmin) return;
+                const saveBtn = document.getElementById('saveAllSettingsBtn');
+                saveBtn.disabled = true;
+                const values = collectForm();
+
+                try {
+                    const res = await KaringApi.saveSettings(values);
+                    dbSynced = Boolean(res && res.persisted_to_db);
+                    populateForm(values);
+                    showFlash('success', res.message || 'Settings saved successfully.');
+                } catch (err) {
+                    showFlash('danger', err.message || 'Failed to save settings.');
+                } finally {
+                    saveBtn.disabled = false;
+                }
+            });
+
+            // Reset Defaults
+            document.getElementById('resetDefaultsBtn').addEventListener('click', async () => {
+                if (!isAdmin) return;
+                if (!confirm('Reset all POS & Business settings back to factory defaults?')) return;
+                populateForm(DEFAULT_SETTINGS);
+                try {
+                    const res = await KaringApi.saveSettings(DEFAULT_SETTINGS);
+                    showFlash('info', res.message || 'Default settings restored.');
+                } catch (err) {
+                    showFlash('warning', 'Defaults restored locally.');
+                }
+            });
+
+            // Scanner Live Test in Section 6
+            const scannerTestInput = document.getElementById('scannerTestInput');
+            const scannerTestResult = document.getElementById('scannerTestResult');
+
+            async function runBarcodeTestLookup(rawCode) {
+                const code = String(rawCode || '').replace(/[\r\n\t]+/g, '').trim();
+                if (!code) return;
+                scannerTestInput.value = code;
+                scannerTestResult.innerHTML = '<span class="text-muted">Looking up barcode...</span>';
+
+                try {
+                    const res = await KaringApi.findProductByBarcode(code);
+                    const p = res.product || (Array.isArray(res.products) && res.products[0]) || null;
+                    if (p) {
+                        const stockBadge = p.in_stock
+                            ? `<span class="badge bg-success">In Stock (${Number(p.stock)})</span>`
+                            : '<span class="badge bg-danger">Out of Stock (0)</span>';
+                        scannerTestResult.innerHTML = `Matched: <strong>${KaringLayout.escapeHtml(p.name)}</strong> (SKU: ${KaringLayout.escapeHtml(p.sku)}, Barcode: ${KaringLayout.escapeHtml(p.barcode || '-')}) &mdash; ${KaringLayout.money(p.price)} ${stockBadge}`;
+                    } else {
+                        scannerTestResult.innerHTML = `<span class="text-danger fw-bold">No product found matching barcode/SKU "${KaringLayout.escapeHtml(code)}".</span>`;
+                    }
+                } catch (err) {
+                    scannerTestResult.innerHTML = `<span class="text-danger">${KaringLayout.escapeHtml(err.message)}</span>`;
+                }
+            }
+
+            document.getElementById('scannerTestLookupBtn').addEventListener('click', () => {
+                runBarcodeTestLookup(scannerTestInput.value);
+            });
+
+            scannerTestInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === 'Tab') {
+                    if (scannerTestInput.value.trim()) {
+                        e.preventDefault();
+                        runBarcodeTestLookup(scannerTestInput.value);
+                    }
+                }
+            });
+
+            document.getElementById('testCameraScannerBtn').addEventListener('click', () => {
+                if (window.KaringScanner && typeof window.KaringScanner.open === 'function') {
+                    window.KaringScanner.open({
+                        mode: 'single',
+                        onDetect: (code) => {
+                            runBarcodeTestLookup(code);
+                        }
+                    });
+                }
+            });
+
+            // Section 11: Export & Cache
+            document.getElementById('exportSettingsBtn').addEventListener('click', () => {
+                const dataStr = JSON.stringify(collectForm(), null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `karing-pos-settings-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            document.getElementById('exportProductsCsvBtn').addEventListener('click', async () => {
+                if (!isAdmin) return;
+                try {
+                    const res = await KaringApi.getEntityList('products', '', 1, 100);
+                    const rows = res.rows || [];
+                    const headers = ['id', 'sku', 'barcode', 'name', 'category', 'cost_price', 'selling_price', 'stock_quantity', 'unit', 'reorder_level', 'is_active'];
+                    const csvLines = [
+                        headers.join(','),
+                        ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+                    ];
+                    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `karing-products-${new Date().toISOString().slice(0, 10)}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                } catch (err) {
+                    showFlash('danger', err.message || 'Unable to export product catalog.');
+                }
+            });
+
+            document.getElementById('clearLocalCacheBtn').addEventListener('click', () => {
+                if (!confirm('Clear locally cached POS settings on this browser?')) return;
+                try {
+                    localStorage.removeItem('karing_pos_settings');
+                    populateForm(DEFAULT_SETTINGS);
+                    showFlash('info', 'Local terminal settings cache cleared.');
+                } catch (e) {}
+            });
+
+            // Section 12: System Diagnostics
+            async function runDiagnostics() {
+                document.getElementById('sysHostInfo').textContent = `${window.location.origin} (${window.isSecureContext ? 'HTTPS Secure Context' : 'Insecure Context'})`;
+                document.getElementById('sysNetworkStatus').innerHTML = navigator.onLine
+                    ? '<span class="badge-soft success">Online</span>'
+                    : '<span class="badge-soft warning">Offline</span>';
+
+                const hasNativeBarcode = ('BarcodeDetector' in window);
+                document.getElementById('sysScannerEngine').innerHTML = hasNativeBarcode
+                    ? '<span class="badge-soft success">Native BarcodeDetector + ZXing Fallback Ready</span>'
+                    : '<span class="badge-soft info">Self-Hosted ZXing Engine Ready</span>';
+
+                document.getElementById('sysSettingsSync').innerHTML = dbSynced
+                    ? '<span class="badge-soft success">Synchronized with Supabase (pos_settings)</span>'
+                    : '<span class="badge-soft warning">Local Terminal Storage Active (Run SQL setup for cloud sync)</span>';
+
+                try {
+                    const resp = await fetch('/api/health');
+                    if (resp.ok) {
+                        document.getElementById('sysApiStatus').innerHTML = '<span class="badge-soft success">Healthy (HTTP 200 OK)</span>';
+                    } else {
+                        document.getElementById('sysApiStatus').innerHTML = `<span class="badge-soft warning">Degraded (HTTP ${resp.status})</span>`;
+                    }
+                } catch (e) {
+                    document.getElementById('sysApiStatus').innerHTML = '<span class="badge-soft danger">Unreachable</span>';
+                }
+            }
+
+            document.getElementById('runDiagnosticsBtn').addEventListener('click', runDiagnostics);
+            runDiagnostics();
+        });
+    </script>
+</body>
+</html>
