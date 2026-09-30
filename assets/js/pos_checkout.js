@@ -12,6 +12,7 @@
         productSearch: document.getElementById('productSearch'),
         scanBarcodeBtn: document.getElementById('scanBarcodeBtn'),
         categoryFilter: document.getElementById('categoryFilter'),
+        categoryChips: document.getElementById('categoryChips'),
         productGrid: document.getElementById('productGrid'),
         cartList: document.getElementById('cartList'),
         cartCount: document.getElementById('cartCount'),
@@ -119,6 +120,7 @@
 
         els.productGrid.innerHTML = state.products.map((product) => `
             <button class="product-card text-start" type="button" data-product-id="${product.id}">
+                <span class="product-card-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
                 <div class="product-name">${escapeHtml(product.name)}</div>
                 <div class="product-code">SKU: ${escapeHtml(product.sku)}</div>
                 <div class="product-stock">Stock: ${Number(product.stock)}</div>
@@ -592,9 +594,45 @@
         }
     }, true);
 
-    if (els.categoryFilter) {
-        els.categoryFilter.addEventListener('change', loadProducts);
+    function renderCategoryChips() {
+        if (!els.categoryFilter || !els.categoryChips) return;
+        const currentVal = els.categoryFilter.value;
+        const options = Array.from(els.categoryFilter.options || []);
+        els.categoryChips.innerHTML = options.map((opt) => {
+            const val = opt.value;
+            const label = opt.textContent || val || 'All';
+            const isActive = val === currentVal;
+            return `<button type="button" class="category-chip${isActive ? ' active' : ''}" role="tab" aria-selected="${isActive ? 'true' : 'false'}" data-category-chip="${escapeHtml(val)}">${escapeHtml(label)}</button>`;
+        }).join('');
     }
+
+    if (els.categoryFilter) {
+        els.categoryFilter.addEventListener('change', () => {
+            renderCategoryChips();
+            loadProducts();
+        });
+
+        if (typeof MutationObserver !== 'undefined') {
+            const observer = new MutationObserver(() => {
+                renderCategoryChips();
+            });
+            observer.observe(els.categoryFilter, { childList: true });
+        }
+    }
+
+    if (els.categoryChips && els.categoryFilter) {
+        els.categoryChips.addEventListener('click', (event) => {
+            const chip = event.target.closest('[data-category-chip]');
+            if (!chip) return;
+            const nextVal = chip.dataset.categoryChip;
+            if (els.categoryFilter.value !== nextVal) {
+                els.categoryFilter.value = nextVal;
+                els.categoryFilter.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+
+    renderCategoryChips();
 
     if (els.productGrid) {
         els.productGrid.addEventListener('click', (event) => {
