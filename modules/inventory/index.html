@@ -312,7 +312,7 @@
                             document.getElementById('stock_quantity').value = r.stock_quantity || 0;
                             document.getElementById('unit').value = r.unit || 'pcs';
                             document.getElementById('reorder_level').value = r.reorder_level || 5;
-                            document.getElementById('is_active').value = String(r.is_active ?? 1);
+                            document.getElementById('is_active').value = (r.is_active === undefined || r.is_active === null || r.is_active) ? '1' : '0';
                             formTitle.textContent = 'Edit Record';
                             cancelBtn.classList.remove('d-none');
                             window.scrollTo({ top: entityForm.offsetTop - 80, behavior: 'smooth' });
