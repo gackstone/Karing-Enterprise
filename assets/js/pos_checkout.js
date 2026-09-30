@@ -10,6 +10,7 @@
 
     const els = {
         productSearch: document.getElementById('productSearch'),
+        scanBarcodeBtn: document.getElementById('scanBarcodeBtn'),
         categoryFilter: document.getElementById('categoryFilter'),
         productGrid: document.getElementById('productGrid'),
         cartList: document.getElementById('cartList'),
@@ -351,12 +352,128 @@
         });
     }
 
+    async function handleBarcodeScan(rawCode) {
+        const code = String(rawCode || '').trim();
+        if (!code) return;
+
+        try {
+            const res = await window.KaringApi.findProductByBarcode(code);
+            const product = res.product || (Array.isArray(res.products) && res.products.length > 0 ? res.products[0] : null);
+
+            if (!product) {
+                showAlert('warning', 'No product with this barcode');
+                return;
+            }
+
+            if (!product.in_stock || Number(product.stock) <= 0) {
+                showAlert('warning', `${product.name} is out of stock.`);
+                return;
+            }
+
+            const existingIdx = state.products.findIndex((item) => String(item.id) === String(product.id));
+            if (existingIdx >= 0) {
+                state.products[existingIdx] = product;
+            } else {
+                state.products.push(product);
+            }
+
+            addToCart(product.id);
+        } catch (err) {
+            showAlert('danger', err.message || 'Error looking up barcode.');
+        }
+    }
+
     if (els.productSearch) {
         els.productSearch.addEventListener('input', () => {
             clearTimeout(state.searchTimer);
             state.searchTimer = setTimeout(loadProducts, 250);
         });
+
+        els.productSearch.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                const val = els.productSearch.value.trim();
+                if (/^\d{8,14}$/.test(val)) {
+                    event.preventDefault();
+                    clearTimeout(state.searchTimer);
+                    els.productSearch.value = '';
+                    handleBarcodeScan(val);
+                    loadProducts();
+                }
+            }
+        });
     }
+
+    if (els.scanBarcodeBtn) {
+        els.scanBarcodeBtn.addEventListener('click', () => {
+            if (window.KaringScanner && typeof window.KaringScanner.open === 'function') {
+                window.KaringScanner.open({
+                    mode: 'continuous',
+                    onDetect: (code) => {
+                        handleBarcodeScan(code);
+                    }
+                });
+            }
+        });
+    }
+
+    // USB / Bluetooth hardware barcode scanner listener (keystrokes < 35 ms apart ending in Enter)
+    let hwScanBuffer = '';
+    let hwLastKeyTime = 0;
+
+    document.addEventListener('keydown', (event) => {
+        if (window.KaringScanner && typeof window.KaringScanner.isOpen === 'function' && window.KaringScanner.isOpen()) {
+            return;
+        }
+
+        const active = document.activeElement;
+        const isProtectedInput = active && (
+            active === els.globalDiscount ||
+            active === els.mpesaPhone ||
+            active === els.customerName ||
+            (active.matches && active.matches('[data-qty-input]'))
+        );
+
+        if (isProtectedInput) {
+            hwScanBuffer = '';
+            hwLastKeyTime = 0;
+            return;
+        }
+
+        const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        const delta = hwLastKeyTime ? (now - hwLastKeyTime) : 0;
+
+        if (event.key === 'Enter') {
+            if (hwScanBuffer.length >= 4 && delta > 0 && delta < 35) {
+                const scannedCode = hwScanBuffer.trim();
+                hwScanBuffer = '';
+                hwLastKeyTime = 0;
+                event.preventDefault();
+                event.stopPropagation();
+                clearTimeout(state.searchTimer);
+                if (active === els.productSearch && els.productSearch) {
+                    els.productSearch.value = '';
+                    loadProducts();
+                }
+                handleBarcodeScan(scannedCode);
+                return;
+            }
+            hwScanBuffer = '';
+            hwLastKeyTime = 0;
+            return;
+        }
+
+        if (event.key && event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
+            if (hwScanBuffer.length === 0 || (delta > 0 && delta < 35)) {
+                hwScanBuffer += event.key;
+            } else {
+                hwScanBuffer = event.key;
+            }
+            hwLastKeyTime = now;
+        } else if (event.key !== 'Shift') {
+            hwScanBuffer = '';
+            hwLastKeyTime = 0;
+        }
+    }, true);
 
     if (els.categoryFilter) {
         els.categoryFilter.addEventListener('change', loadProducts);
