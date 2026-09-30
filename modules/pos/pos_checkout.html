@@ -9,6 +9,7 @@
     <link href="/assets/css/basics.css" rel="stylesheet">
     <link href="/assets/css/modules.css" rel="stylesheet">
     <link href="/assets/css/pos.css" rel="stylesheet">
+    <link href="/assets/css/scanner.css" rel="stylesheet">
 </head>
 <body>
     <div id="appTopbar"></div>
@@ -36,6 +37,9 @@
                             autocomplete="off"
                             autofocus
                         >
+                        <button id="scanBarcodeBtn" class="btn btn-outline-secondary" type="button" title="Scan barcode" aria-label="Scan barcode">
+                            <i class="bi bi-upc-scan" aria-hidden="true"></i> Scan
+                        </button>
                     </div>
                     <select id="categoryFilter" class="form-select category-select" aria-label="Filter by category">
                         <option value="">All Categories</option>
@@ -132,6 +136,7 @@
 
     <script src="/assets/js/api.js"></script>
     <script src="/assets/js/layout.js"></script>
+    <script src="/assets/js/scanner.js"></script>
     <script src="/assets/js/pos_checkout.js"></script>
 </body>
 </html>
