@@ -110,11 +110,48 @@
       }
     }
 
+    renderDemoBanner(user);
     renderTopbar(user);
     renderSidebar(user);
     applySidebarCollapsed(readSidebarCollapsed());
     setupOnlineStatusListeners();
     startClock();
+  }
+
+  function renderDemoBanner(user) {
+    if (!user || (!user.is_demo && user.email !== 'demo@bizzflowpos.com' && user.id !== 999999)) {
+      return;
+    }
+
+    if (document.getElementById('bizzflowDemoBanner')) return;
+
+    const banner = document.createElement('div');
+    banner.id = 'bizzflowDemoBanner';
+    banner.className = 'demo-mode-top-banner';
+    banner.setAttribute('role', 'alert');
+    banner.innerHTML = `
+      <div class="demo-banner-content">
+        <div class="demo-banner-text">
+          <span class="demo-badge">LIVE DEMO MODE</span>
+          <span>You are exploring <strong>BizzFlow POS Interactive Demo</strong> with sample Kenyan business data. Real records are protected.</span>
+        </div>
+        <div class="demo-banner-actions">
+          <a href="/modules/pos/pos_checkout.html" class="demo-banner-btn demo-banner-btn-secondary"><i class="bi bi-cart3"></i> Try POS Checkout</a>
+          <button type="button" id="exitDemoBtn" class="demo-banner-btn demo-banner-btn-exit"><i class="bi bi-box-arrow-right"></i> Exit Demo</button>
+        </div>
+      </div>
+    `;
+
+    document.body.insertBefore(banner, document.body.firstChild);
+    document.body.classList.add('has-demo-banner');
+
+    const exitBtn = document.getElementById('exitDemoBtn');
+    if (exitBtn) {
+      exitBtn.addEventListener('click', () => {
+        window.KaringApi.clearSession();
+        window.location.href = '/landing.html';
+      });
+    }
   }
 
   function renderTopbar(user) {

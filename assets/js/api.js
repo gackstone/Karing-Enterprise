@@ -102,12 +102,46 @@
       return res;
     },
 
+    async register(payload) {
+      const res = await request('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      if (res.token && res.user) {
+        setSession(res.token, res.user, true);
+      }
+      return res;
+    },
+
+    async forgotPassword(email) {
+      return request('/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email })
+      });
+    },
+
+    async startDemoSession() {
+      const res = await request('/auth/demo', {
+        method: 'POST',
+        body: JSON.stringify({})
+      });
+      if (res.token && res.user) {
+        setSession(res.token, res.user, false);
+      }
+      return res;
+    },
+
+    isDemo() {
+      const u = getStoredUser();
+      return Boolean(u && (u.is_demo === true || u.email === 'demo@bizzflowpos.com' || u.id === 999999));
+    },
+
     async logout() {
       try {
         await request('/auth/logout', { method: 'POST' });
       } catch (e) {}
       clearSession();
-      window.location.href = '/';
+      window.location.href = '/landing.html';
     },
 
     async getCurrentUser() {

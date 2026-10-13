@@ -839,10 +839,13 @@
 
             <!-- Actions -->
             <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-warning py-2 px-3 fs-6 fw-semibold text-dark d-inline-flex align-items-center gap-1 shadow-sm" id="navDemoBtn" style="background-color: #fde68a; border-color: #fcd34d;">
+                    <i class="bi bi-play-circle-fill text-warning-emphasis"></i> Try Demo
+                </button>
                 <a href="/login.html" class="btn btn-bf-outline py-2 px-3 fs-6" id="navSignInBtn">
                     <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
                 </a>
-                <a href="#pricing" class="btn btn-bf-primary py-2 px-3 fs-6 d-none d-sm-inline-flex" id="navGetStartedBtn">
+                <a href="/register.html" class="btn btn-bf-primary py-2 px-3 fs-6 d-none d-sm-inline-flex" id="navGetStartedBtn">
                     Get Started
                 </a>
                 <a href="/modules/pos/pos_checkout.html" class="btn btn-bf-primary py-2 px-3 fs-6 d-none" id="navDashboardBtn">
@@ -873,8 +876,11 @@
                 <a href="#faq" class="text-decoration-none text-dark" data-bs-dismiss="offcanvas">FAQ</a>
             </nav>
             <div class="pt-4 border-top d-flex flex-column gap-2">
+                <button type="button" class="btn btn-warning w-100 py-2 fw-semibold" id="mobileDemoBtn" style="background-color: #fde68a; border-color: #fcd34d;">
+                    <i class="bi bi-play-circle-fill"></i> Explore Live Demo
+                </button>
                 <a href="/login.html" class="btn btn-bf-outline w-100 py-2">Sign In</a>
-                <a href="#pricing" class="btn btn-bf-primary w-100 py-2" data-bs-dismiss="offcanvas">Get Started Today</a>
+                <a href="/register.html" class="btn btn-bf-primary w-100 py-2">Create Free Account</a>
             </div>
         </div>
     </div>
@@ -896,9 +902,12 @@
                 Less guesswork. Better stock control. Clearer sales insights. More time to grow.
             </div>
 
-            <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <a href="#pricing" class="btn btn-bf-primary btn-lg" id="heroCtaBtn">
-                    Get Started Today <i class="bi bi-arrow-right ms-1"></i>
+            <div class="d-flex justify-content-center gap-3 flex-wrap align-items-center">
+                <button type="button" class="btn btn-warning btn-lg px-4 py-3 fw-bold text-dark shadow-sm d-inline-flex align-items-center gap-2" id="heroDemoBtn" style="background-color: #fde68a; border-color: #fcd34d;">
+                    <i class="bi bi-play-circle-fill fs-5 text-warning-emphasis"></i> Explore Live Demo (Kenyan Stores)
+                </button>
+                <a href="/register.html" class="btn btn-bf-primary btn-lg" id="heroCtaBtn">
+                    Create Merchant Store <i class="bi bi-arrow-right ms-1"></i>
                 </a>
                 <a href="#pricing" class="btn btn-bf-outline btn-lg">
                     Explore Pricing
@@ -1443,6 +1452,33 @@
                     heroCta.href = user.role === 'cashier' ? '/modules/pos/pos_checkout.html' : '/index.html';
                 }
             }
+
+            // Demo Launcher Handlers
+            async function launchDemo(btn) {
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Launching Demo...';
+                }
+                try {
+                    await KaringApi.startDemoSession();
+                    window.location.href = '/index.html';
+                } catch (err) {
+                    alert('Could not start demo: ' + (err.message || 'Server error'));
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="bi bi-play-circle-fill"></i> Try Demo';
+                    }
+                }
+            }
+
+            const navDemoBtn = document.getElementById('navDemoBtn');
+            if (navDemoBtn) navDemoBtn.addEventListener('click', () => launchDemo(navDemoBtn));
+
+            const mobileDemoBtn = document.getElementById('mobileDemoBtn');
+            if (mobileDemoBtn) mobileDemoBtn.addEventListener('click', () => launchDemo(mobileDemoBtn));
+
+            const heroDemoBtn = document.getElementById('heroDemoBtn');
+            if (heroDemoBtn) heroDemoBtn.addEventListener('click', () => launchDemo(heroDemoBtn));
 
             // Inquiry Modal Handler
             const inquiryForm = document.getElementById('inquiryForm');
