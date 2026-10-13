@@ -463,3 +463,40 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ==========================================================================
+   Responsive Action Buttons in Modules (Mobile & Tablet)
+   ========================================================================== */
+@media (max-width: 768px) {
+    .module-hero {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .module-actions {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .module-actions .btn {
+        min-height: 40px;
+        padding: 8px 14px;
+        font-size: 0.88rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .module-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .module-actions .btn {
+        width: 100%;
+        min-height: 42px;
+        justify-content: center;
+        text-align: center;
+    }
+}
+

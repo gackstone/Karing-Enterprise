@@ -233,6 +233,7 @@
             border-radius: 10px;
             box-shadow: 0 4px 14px rgba(10, 169, 76, 0.3);
             transition: all 0.2s ease;
+            white-space: nowrap;
         }
 
         .btn-bf-primary:hover, .btn-bf-primary:focus {
@@ -250,6 +251,7 @@
             padding: 12px 28px;
             border-radius: 10px;
             transition: all 0.2s ease;
+            white-space: nowrap;
         }
 
         .btn-bf-dark:hover, .btn-bf-dark:focus {
@@ -266,6 +268,7 @@
             padding: 12px 24px;
             border-radius: 10px;
             transition: all 0.2s ease;
+            white-space: nowrap;
         }
 
         .btn-bf-outline:hover, .btn-bf-outline:focus {
@@ -273,6 +276,179 @@
             background: #ffffff;
             color: var(--bf-dark);
             transform: translateY(-2px);
+        }
+
+        /* Responsive Header Buttons */
+        .bf-nav-container {
+            padding-top: 14px;
+            padding-bottom: 14px;
+        }
+
+        .bf-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .bf-header-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 600;
+            white-space: nowrap;
+            line-height: 1;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 0.9rem;
+            min-height: 42px;
+            box-sizing: border-box;
+        }
+
+        .bf-header-btn-demo {
+            background-color: #fde68a;
+            border: 1px solid #fcd34d;
+            color: #1f2937;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);
+        }
+
+        .bf-header-btn-demo:hover, .bf-header-btn-demo:focus {
+            background-color: #fcd34d;
+            border-color: #fbbf24;
+            color: #111827;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+        }
+
+        .bf-header-btn-signin {
+            background-color: transparent;
+            border: 1.5px solid var(--bf-border);
+            color: var(--bf-dark);
+        }
+
+        .bf-header-btn-signin:hover, .bf-header-btn-signin:focus {
+            border-color: var(--bf-dark);
+            background-color: #ffffff;
+            color: var(--bf-dark);
+            transform: translateY(-1px);
+        }
+
+        .bf-header-btn-primary {
+            background-color: var(--bf-green);
+            border: 1px solid var(--bf-green);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(10, 169, 76, 0.24);
+        }
+
+        .bf-header-btn-primary:hover, .bf-header-btn-primary:focus {
+            background-color: var(--bf-green-light);
+            border-color: var(--bf-green-light);
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(10, 169, 76, 0.32);
+        }
+
+        .bf-mobile-menu-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            min-width: 42px;
+            height: 42px;
+            width: 42px;
+            padding: 0;
+            border-radius: 10px;
+            border: 1.5px solid var(--bf-border);
+            background: transparent;
+            color: var(--bf-dark);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .bf-mobile-menu-btn:hover, .bf-mobile-menu-btn:focus {
+            border-color: var(--bf-dark);
+            background-color: #ffffff;
+            color: var(--bf-dark);
+        }
+
+        /* Hero Action Buttons Container */
+        .bf-hero-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 0 auto;
+        }
+
+        .bf-hero-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 700;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-size: 1.05rem;
+            min-height: 52px;
+            white-space: nowrap;
+            text-decoration: none;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        .bf-hero-btn-demo {
+            background-color: #fde68a;
+            border: 1px solid #fcd34d;
+            color: #111827;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.22);
+        }
+
+        .bf-hero-btn-demo:hover, .bf-hero-btn-demo:focus {
+            background-color: #fcd34d;
+            border-color: #fbbf24;
+            color: #111827;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
+        }
+
+        .bf-hero-btn-primary {
+            background-color: var(--bf-green);
+            border: 1px solid var(--bf-green);
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(10, 169, 76, 0.28);
+        }
+
+        .bf-hero-btn-primary:hover, .bf-hero-btn-primary:focus {
+            background-color: var(--bf-green-light);
+            border-color: var(--bf-green-light);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(10, 169, 76, 0.38);
+        }
+
+        .bf-hero-btn-outline {
+            background-color: transparent;
+            border: 1.5px solid var(--bf-border);
+            color: var(--bf-dark);
+        }
+
+        .bf-hero-btn-outline:hover, .bf-hero-btn-outline:focus {
+            border-color: var(--bf-dark);
+            background-color: #ffffff;
+            color: var(--bf-dark);
+            transform: translateY(-2px);
+        }
+
+        .bf-closing-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
         }
 
         /* Section Styling */
@@ -787,6 +963,39 @@
             border: 1px solid var(--bf-border);
         }
 
+        @media (max-width: 991px) {
+            .bf-logo-img {
+                height: 36px;
+                max-width: 155px;
+            }
+            .bf-nav-container {
+                padding-top: 10px;
+                padding-bottom: 10px;
+            }
+            .bf-header-actions {
+                gap: 8px;
+            }
+            .bf-header-btn {
+                min-height: 40px;
+                padding: 8px 14px;
+                font-size: 0.86rem;
+                border-radius: 9px;
+            }
+            .bf-mobile-menu-btn {
+                min-height: 40px;
+                min-width: 40px;
+                height: 40px;
+                width: 40px;
+                border-radius: 9px;
+            }
+            .bf-hero-btn {
+                min-height: 48px;
+                padding: 12px 24px;
+                font-size: 0.98rem;
+                border-radius: 11px;
+            }
+        }
+
         @media (max-width: 900px) {
             .bf-hero { padding: 3rem 1rem 3.5rem; }
             .bf-promo-section { padding: 2.75rem 1.5rem; }
@@ -796,11 +1005,137 @@
             .bf-promo-img-wrap { max-width: 100%; border-radius: 18px; }
         }
 
+        @media (max-width: 576px) {
+            .bf-nav-container {
+                padding-top: 8px;
+                padding-bottom: 8px;
+            }
+            .bf-logo-img {
+                height: 30px;
+                max-width: 130px;
+            }
+            .bf-header-actions {
+                gap: 6px;
+            }
+            .bf-header-btn {
+                min-height: 38px;
+                height: 38px;
+                padding: 6px 11px;
+                font-size: 0.82rem;
+                border-radius: 8px;
+                gap: 4px;
+            }
+            .bf-mobile-menu-btn {
+                min-height: 38px;
+                min-width: 38px;
+                height: 38px;
+                width: 38px;
+                border-radius: 8px;
+                font-size: 1.1rem;
+            }
+            .bf-hero-actions {
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+                width: 100%;
+            }
+            .bf-hero-btn {
+                width: 100%;
+                max-width: 320px;
+                min-height: 48px;
+                height: 48px;
+                padding: 12px 18px;
+                font-size: 0.94rem;
+                border-radius: 10px;
+            }
+            .bf-closing-actions {
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+                width: 100%;
+            }
+            .bf-closing-actions .btn {
+                width: 100%;
+                max-width: 320px;
+                min-height: 48px;
+                padding: 12px 18px;
+                font-size: 0.94rem;
+                border-radius: 10px;
+            }
+        }
+
         @media (max-width: 480px) {
             .bf-hero-card { padding: 8px; border-radius: 16px; }
             .bf-showcase-img { border-radius: 12px; }
             .bf-promo-img-wrap { border-radius: 14px; }
             .bf-showcase-caption { font-size: 0.8rem; padding: 8px 14px; }
+            .bf-logo-img {
+                height: 28px;
+                max-width: 120px;
+            }
+            .bf-header-btn {
+                min-height: 36px;
+                height: 36px;
+                padding: 5px 9px;
+                font-size: 0.8rem;
+                border-radius: 8px;
+            }
+            .bf-mobile-menu-btn {
+                min-height: 36px;
+                min-width: 36px;
+                height: 36px;
+                width: 36px;
+                border-radius: 8px;
+            }
+            .bf-hero-btn {
+                max-width: 300px;
+                min-height: 46px;
+                height: 46px;
+                font-size: 0.9rem;
+            }
+            .bf-closing-actions .btn {
+                max-width: 300px;
+                min-height: 46px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .bf-logo-img {
+                height: 25px;
+                max-width: 100px;
+            }
+            .bf-header-actions {
+                gap: 4px;
+            }
+            .bf-header-btn {
+                min-height: 34px;
+                height: 34px;
+                padding: 4px 7px;
+                font-size: 0.76rem;
+                gap: 3px;
+                border-radius: 7px;
+            }
+            .bf-mobile-menu-btn {
+                min-height: 34px;
+                min-width: 34px;
+                height: 34px;
+                width: 34px;
+                border-radius: 7px;
+            }
+            .bf-hero-btn {
+                max-width: 270px;
+                min-height: 44px;
+                height: 44px;
+                font-size: 0.86rem;
+                padding: 10px 14px;
+            }
+            .bf-closing-actions .btn {
+                max-width: 270px;
+                min-height: 44px;
+                font-size: 0.86rem;
+                padding: 10px 14px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -822,7 +1157,7 @@
 
     <!-- SECTION A: Navigation Header -->
     <header class="bf-nav">
-        <div class="container d-flex align-items-center justify-content-between py-3">
+        <div class="container d-flex align-items-center justify-content-between bf-nav-container">
             <a href="/" class="d-inline-flex align-items-center text-decoration-none" title="BizzFlow POS">
                 <img src="/assets/img/brand/bizzflow-logo.svg" alt="BizzFlow POS" class="bf-logo-img">
             </a>
@@ -838,23 +1173,23 @@
             </nav>
 
             <!-- Actions -->
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-warning py-2 px-3 fs-6 fw-semibold text-dark d-inline-flex align-items-center gap-1 shadow-sm" id="navDemoBtn" style="background-color: #fde68a; border-color: #fcd34d;">
-                    <i class="bi bi-play-circle-fill text-warning-emphasis"></i> Try Demo
+            <div class="bf-header-actions">
+                <button type="button" class="bf-header-btn bf-header-btn-demo" id="navDemoBtn">
+                    <i class="bi bi-play-circle-fill text-warning-emphasis"></i> <span>Try Demo</span>
                 </button>
-                <a href="/login.html" class="btn btn-bf-outline py-2 px-3 fs-6" id="navSignInBtn">
-                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                <a href="/login.html" class="bf-header-btn bf-header-btn-signin" id="navSignInBtn">
+                    <i class="bi bi-box-arrow-in-right"></i> <span>Sign In</span>
                 </a>
-                <a href="/register.html" class="btn btn-bf-primary py-2 px-3 fs-6 d-none d-sm-inline-flex" id="navGetStartedBtn">
+                <a href="/register.html" class="bf-header-btn bf-header-btn-primary d-none d-sm-inline-flex" id="navGetStartedBtn">
                     Get Started
                 </a>
-                <a href="/modules/pos/pos_checkout.html" class="btn btn-bf-primary py-2 px-3 fs-6 d-none" id="navDashboardBtn">
+                <a href="/modules/pos/pos_checkout.html" class="bf-header-btn bf-header-btn-primary d-none" id="navDashboardBtn">
                     <i class="bi bi-grid me-1"></i> Open POS
                 </a>
 
                 <!-- Mobile Menu Button -->
-                <button class="btn btn-outline-secondary d-lg-none py-2 px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Toggle navigation">
-                    <i class="bi bi-list fs-4"></i>
+                <button class="bf-mobile-menu-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Toggle navigation">
+                    <i class="bi bi-list"></i>
                 </button>
             </div>
         </div>
@@ -902,15 +1237,15 @@
                 Less guesswork. Better stock control. Clearer sales insights. More time to grow.
             </div>
 
-            <div class="d-flex justify-content-center gap-3 flex-wrap align-items-center">
-                <button type="button" class="btn btn-warning btn-lg px-4 py-3 fw-bold text-dark shadow-sm d-inline-flex align-items-center gap-2" id="heroDemoBtn" style="background-color: #fde68a; border-color: #fcd34d;">
-                    <i class="bi bi-play-circle-fill fs-5 text-warning-emphasis"></i> Try Demo
+            <div class="bf-hero-actions">
+                <button type="button" class="bf-hero-btn bf-hero-btn-demo" id="heroDemoBtn">
+                    <i class="bi bi-play-circle-fill fs-5 text-warning-emphasis"></i> <span>Try Demo</span>
                 </button>
-                <a href="/register.html" class="btn btn-bf-primary btn-lg" id="heroCtaBtn">
-                    Create Merchant Store <i class="bi bi-arrow-right ms-1"></i>
+                <a href="/register.html" class="bf-hero-btn bf-hero-btn-primary" id="heroCtaBtn">
+                    <span>Create Merchant Store</span> <i class="bi bi-arrow-right"></i>
                 </a>
-                <a href="#pricing" class="btn btn-bf-outline btn-lg">
-                    Explore Pricing
+                <a href="#pricing" class="bf-hero-btn bf-hero-btn-outline">
+                    <span>Explore Pricing</span>
                 </a>
             </div>
 
@@ -1318,7 +1653,7 @@
         <div class="bf-closing-cta">
             <h2>Your Business. Your Flow. Your Next Level.</h2>
             <p>Bring your everyday business operations into better focus with BizzFlow POS. Choose the plan that fits your goals and take the next step toward smarter business management.</p>
-            <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <div class="bf-closing-actions">
                 <a href="#pricing" class="btn btn-bf-primary btn-lg">
                     Get Started Today <i class="bi bi-arrow-right ms-1"></i>
                 </a>
