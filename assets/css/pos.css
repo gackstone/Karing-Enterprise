@@ -16,7 +16,7 @@
 }
 
 .pos-topbar .brand-mark {
-    display: none;
+    display: inline-grid;
 }
 
 .brand-mark {
@@ -144,7 +144,7 @@
 }
 
 .product-card {
-    min-height: 158px;
+    min-height: 160px;
     border: 1px solid var(--ke-line);
     border-radius: var(--ui-radius-card);
     padding: 14px;
@@ -154,15 +154,15 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .product-card:hover,
-.product-card:focus {
+.product-card:focus-visible {
     outline: 0;
-    border-color: var(--ui-hover-ring);
-    box-shadow: var(--ui-shadow-lg);
-    transform: translateY(-1px);
+    border-color: #a7f3c4;
+    box-shadow: 0 8px 24px rgba(10, 52, 50, 0.08);
+    transform: translateY(-2px);
 }
 
 .product-card-icon {
