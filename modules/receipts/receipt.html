@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Karing POS">
-    <title>Sales Receipt - Karing Enterprise</title>
+    <title>Sales Receipt & Ticket - Karing Enterprise</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icons/favicon-32x32.png">
     <link rel="icon" type="image/svg+xml" href="/assets/img/icons/icon.svg">
@@ -18,10 +18,177 @@
     <link href="/assets/css/basics.css" rel="stylesheet">
     <link href="/assets/css/modules.css" rel="stylesheet">
     <link href="/assets/css/pos.css" rel="stylesheet">
+    <style>
+        /* Format switcher controls */
+        .format-bar {
+            max-width: 580px;
+            margin: 1.5rem auto 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .receipt-container {
+            margin: 1rem auto 3rem auto;
+            background: var(--ui-card);
+            border: 1px solid var(--ui-border);
+            border-radius: var(--ui-radius-card);
+            box-shadow: var(--ui-shadow-lg);
+            padding: 24px;
+            transition: max-width 0.2s ease;
+        }
+
+        /* Standard 80mm layout default */
+        .receipt-container.mode-80mm {
+            max-width: 380px;
+            font-size: 13px;
+        }
+
+        /* Compact 58mm layout */
+        .receipt-container.mode-58mm {
+            max-width: 290px;
+            font-size: 11.5px;
+            padding: 14px;
+        }
+
+        /* Full A4 desktop layout */
+        .receipt-container.mode-a4 {
+            max-width: 680px;
+            font-size: 14px;
+            padding: 36px;
+        }
+
+        .receipt-logo-mark {
+            width: 44px;
+            height: 44px;
+            background: var(--ui-brand, #176b5b);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .receipt-header-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--ui-fg);
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .receipt-divider {
+            border-top: 1px dashed #71717a;
+            margin: 12px 0;
+        }
+
+        .receipt-solid-divider {
+            border-top: 1px solid var(--ui-border);
+            margin: 12px 0;
+        }
+
+        .receipt-summary-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 0;
+        }
+
+        .receipt-total-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-weight: 800;
+            font-size: 1.15em;
+            border-top: 2px solid var(--ui-fg);
+            border-bottom: 2px solid var(--ui-fg);
+            margin-top: 6px;
+        }
+
+        .receipt-footer-text {
+            text-align: center;
+            color: var(--ui-muted-fg);
+            font-size: 0.85em;
+            margin-top: 18px;
+        }
+
+        /* PRINT MEDIA STYLES */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .format-bar,
+            .d-print-none,
+            #appTopbar,
+            #appSidebar,
+            .mobile-menu-btn {
+                display: none !important;
+            }
+
+            .receipt-container {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 auto !important;
+                padding: 4px !important;
+                page-break-inside: avoid;
+            }
+
+            .receipt-container.mode-80mm {
+                width: 76mm !important;
+                max-width: 76mm !important;
+                font-size: 12px !important;
+            }
+
+            .receipt-container.mode-58mm {
+                width: 54mm !important;
+                max-width: 54mm !important;
+                font-size: 10px !important;
+            }
+
+            .receipt-container.mode-a4 {
+                width: 100% !important;
+                max-width: 100% !important;
+                font-size: 13px !important;
+            }
+
+            .receipt-total-line {
+                border-top: 1.5pt solid #000 !important;
+                border-bottom: 1.5pt solid #000 !important;
+            }
+
+            .receipt-divider {
+                border-top: 1pt dashed #000 !important;
+            }
+        }
+    </style>
 </head>
 <body>
+    <div id="appTopbar" class="d-print-none"></div>
+
     <main class="module-shell">
-        <section class="module-panel mx-auto mt-4" style="max-width: 520px;" id="receiptCard">
+        <div class="format-bar d-print-none">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Receipt Print Width">
+                <button type="button" class="btn btn-outline-secondary active" id="btn80mm">80mm Thermal</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn58mm">58mm Compact</button>
+                <button type="button" class="btn btn-outline-secondary" id="btnA4">A4 Full</button>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-primary" id="printReceiptBtn"><i class="bi bi-printer"></i> Print</button>
+                <a class="btn btn-sm btn-outline-primary" href="/modules/pos/pos_checkout.html"><i class="bi bi-arrow-left"></i> POS</a>
+            </div>
+        </div>
+
+        <section class="receipt-container mode-80mm" id="receiptCard">
             <div class="text-center py-4">
                 <div class="spinner-border text-primary" role="status"></div>
                 <div class="mt-2 text-muted">Loading receipt details...</div>
@@ -37,11 +204,30 @@
             const saleId = Number(params.get('sale_id') || 0);
             const receiptCard = document.getElementById('receiptCard');
 
+            // Format switchers
+            const btn80mm = document.getElementById('btn80mm');
+            const btn58mm = document.getElementById('btn58mm');
+            const btnA4 = document.getElementById('btnA4');
+            const printReceiptBtn = document.getElementById('printReceiptBtn');
+
+            function setMode(mode) {
+                receiptCard.className = `receipt-container mode-${mode}`;
+                [btn80mm, btn58mm, btnA4].forEach(b => b && b.classList.remove('active'));
+                if (mode === '80mm') btn80mm.classList.add('active');
+                if (mode === '58mm') btn58mm.classList.add('active');
+                if (mode === 'a4') btnA4.classList.add('active');
+            }
+
+            if (btn80mm) btn80mm.addEventListener('click', () => setMode('80mm'));
+            if (btn58mm) btn58mm.addEventListener('click', () => setMode('58mm'));
+            if (btnA4) btnA4.addEventListener('click', () => setMode('a4'));
+            if (printReceiptBtn) printReceiptBtn.addEventListener('click', () => window.print());
+
             if (saleId <= 0) {
                 receiptCard.innerHTML = `
                     <div class="alert alert-danger text-center mb-0">
                         <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>
-                        Receipt not found.
+                        Invalid sale identifier or ticket not found.
                     </div>
                 `;
                 return;
@@ -50,63 +236,91 @@
             try {
                 const data = await KaringApi.getReceiptData(saleId);
                 const s = data.sale;
+                const biz = data.business || {};
                 const items = data.items || [];
 
-                const itemsHtml = items.map((line) => `
-                    <tr>
-                        <td>
-                            ${KaringLayout.escapeHtml(line.name)}<br>
-                            <span class="text-muted">${KaringLayout.money(line.unit_price)}</span>
-                        </td>
-                        <td class="text-end">${Number(line.quantity)}</td>
-                        <td class="text-end">${KaringLayout.money(line.line_total)}</td>
-                    </tr>
-                `).join('');
+                const itemsHtml = items.map((line) => {
+                    const skuDisplay = line.sku ? `<small class="text-muted d-block font-monospace">SKU: ${KaringLayout.escapeHtml(line.sku)}</small>` : '';
+                    return `
+                        <tr>
+                            <td class="py-1">
+                                <div class="fw-semibold">${KaringLayout.escapeHtml(line.name)}</div>
+                                ${skuDisplay}
+                                <small class="text-muted">${Number(line.quantity)} &times; ${KaringLayout.money(line.unit_price)}</small>
+                            </td>
+                            <td class="text-end py-1 fw-bold align-bottom">${KaringLayout.money(line.line_total)}</td>
+                        </tr>
+                    `;
+                }).join('');
 
                 const mpesaHtml = s.payment_method === 'mpesa' ? `
-                    <div><strong>M-PESA Receipt:</strong> ${KaringLayout.escapeHtml(s.mpesa_receipt || 'Pending')}</div>
-                    <div><strong>M-PESA Phone:</strong> ${KaringLayout.escapeHtml(s.mpesa_phone || '-')}</div>
-                    <div><strong>Transaction Date:</strong> ${KaringLayout.escapeHtml(s.mpesa_date || '-')}</div>
+                    <div class="receipt-summary-line"><span>M-PESA Code:</span><strong>${KaringLayout.escapeHtml(s.mpesa_receipt || 'Pending')}</strong></div>
+                    <div class="receipt-summary-line"><span>M-PESA Phone:</span><span>${KaringLayout.escapeHtml(s.mpesa_phone || '-')}</span></div>
+                ` : '';
+
+                const kraHtml = biz.kra_pin ? `<div class="receipt-summary-line"><span>KRA PIN:</span><span>${KaringLayout.escapeHtml(biz.kra_pin)}</span></div>` : '';
+                const branchHtml = biz.branch ? `<div class="text-muted small">${KaringLayout.escapeHtml(biz.branch)}</div>` : '';
+                const contactHtml = (biz.phone || biz.email) ? `
+                    <div class="small text-muted mt-1">
+                        ${biz.phone ? `<div>Tel: ${KaringLayout.escapeHtml(biz.phone)}</div>` : ''}
+                        ${biz.email ? `<div>Email: ${KaringLayout.escapeHtml(biz.email)}</div>` : ''}
+                    </div>
                 ` : '';
 
                 receiptCard.innerHTML = `
-                    <div class="text-center mb-3">
-                        <h1 class="h4 mb-1">Karing Enterprise</h1>
-                        <p class="text-muted mb-0">Sales Receipt</p>
+                    <div class="text-center mb-2">
+                        <div class="receipt-logo-mark">KE</div>
+                        <h1 class="receipt-header-title">${KaringLayout.escapeHtml(biz.name || 'Karing Enterprise')}</h1>
+                        ${branchHtml}
+                        ${contactHtml}
                     </div>
 
-                    <div class="d-flex justify-content-between border-top border-bottom py-2 mb-3">
-                        <span>Receipt</span>
-                        <strong>${KaringLayout.escapeHtml(s.reference)}</strong>
-                    </div>
+                    <div class="receipt-divider"></div>
 
-                    <div class="small mb-3">
-                        <div><strong>Date:</strong> ${KaringLayout.escapeHtml(s.created_at)}</div>
-                        <div><strong>Cashier:</strong> ${KaringLayout.escapeHtml(s.cashier_name)}</div>
-                        <div><strong>Customer:</strong> ${KaringLayout.escapeHtml(s.customer_name)}</div>
-                        <div><strong>Payment Method:</strong> ${KaringLayout.escapeHtml(s.payment_method.toUpperCase())}</div>
-                        ${mpesaHtml}
+                    <div class="receipt-summary-line">
+                        <span>Ticket / Ref:</span>
+                        <strong class="font-monospace">${KaringLayout.escapeHtml(s.ticket_number || s.reference)}</strong>
                     </div>
+                    <div class="receipt-summary-line"><span>Date:</span><span>${KaringLayout.escapeHtml(new Date(s.created_at).toLocaleString('en-KE'))}</span></div>
+                    <div class="receipt-summary-line"><span>Cashier:</span><span>${KaringLayout.escapeHtml(s.cashier_name)}</span></div>
+                    <div class="receipt-summary-line"><span>Customer:</span><span>${KaringLayout.escapeHtml(s.customer_name)}</span></div>
+                    <div class="receipt-summary-line"><span>Payment:</span><strong>${KaringLayout.escapeHtml(s.payment_method.toUpperCase())} (${KaringLayout.escapeHtml(s.payment_status)})</strong></div>
+                    ${mpesaHtml}
+                    ${kraHtml}
 
-                    <table class="table table-sm">
-                        <thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Total</th></tr></thead>
+                    <div class="receipt-solid-divider"></div>
+
+                    <table class="table table-sm table-borderless mb-0">
+                        <thead>
+                            <tr class="border-bottom">
+                                <th class="text-start pb-1">Item Description</th>
+                                <th class="text-end pb-1">Amount</th>
+                            </tr>
+                        </thead>
                         <tbody>${itemsHtml}</tbody>
                     </table>
 
-                    <div class="border-top pt-3">
-                        <div class="summary-row"><span>Subtotal</span><strong>${KaringLayout.money(s.subtotal)}</strong></div>
-                        <div class="summary-row"><span>Discount</span><strong>${KaringLayout.money(s.discount)}</strong></div>
-                        <div class="summary-row"><span>Tax</span><strong>${KaringLayout.money(s.tax)}</strong></div>
-                        <div class="summary-row"><span class="summary-total">Total</span><strong class="summary-total">${KaringLayout.money(s.total)}</strong></div>
+                    <div class="receipt-solid-divider"></div>
+
+                    <div class="receipt-summary-line"><span>Subtotal</span><span>${KaringLayout.money(s.subtotal)}</span></div>
+                    ${s.discount > 0 ? `<div class="receipt-summary-line text-success"><span>Discount</span><span>-${KaringLayout.money(s.discount)}</span></div>` : ''}
+                    ${s.tax > 0 ? `<div class="receipt-summary-line"><span>Tax / VAT</span><span>${KaringLayout.money(s.tax)}</span></div>` : ''}
+                    
+                    <div class="receipt-total-line">
+                        <span>TOTAL</span>
+                        <span>${KaringLayout.money(s.total)}</span>
                     </div>
 
-                    <div class="d-print-none mt-3 d-flex gap-2">
-                        <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print Receipt</button>
-                        <a class="btn btn-outline-primary" href="/modules/pos/pos_checkout.html">Back to POS</a>
+                    <div class="receipt-footer-text">
+                        <div>${KaringLayout.escapeHtml(biz.footer_message || 'Goods once sold are not returnable.')}</div>
+                        <small class="d-block mt-1 font-monospace">System: Karing POS • Powered by Daraja</small>
                     </div>
                 `;
 
-                setTimeout(() => window.print(), 500);
+                // If launched with auto_print=1
+                if (params.get('auto_print') === '1') {
+                    setTimeout(() => window.print(), 400);
+                }
             } catch (err) {
                 receiptCard.innerHTML = `
                     <div class="alert alert-danger text-center mb-0">

@@ -192,15 +192,21 @@
             return;
         }
 
-        els.productGrid.innerHTML = state.products.map((product) => `
-            <button class="product-card text-start" type="button" data-product-id="${product.id}">
-                <span class="product-card-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
-                <div class="product-name">${escapeHtml(product.name)}</div>
-                <div class="product-code">SKU: ${escapeHtml(product.sku)}</div>
-                <div class="product-stock">Stock: ${Number(product.stock)}</div>
-                <div class="product-price">${money(product.price)}</div>
-            </button>
-        `).join('');
+        els.productGrid.innerHTML = state.products.map((product) => {
+            const imgHtml = product.image_url
+                ? `<span class="product-card-img-wrap" aria-hidden="true"><img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" class="product-card-thumb"></span>`
+                : `<span class="product-card-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>`;
+
+            return `
+                <button class="product-card text-start" type="button" data-product-id="${product.id}">
+                    ${imgHtml}
+                    <div class="product-name">${escapeHtml(product.name)}</div>
+                    <div class="product-code">SKU: ${escapeHtml(product.sku)}</div>
+                    <div class="product-stock">Stock: ${Number(product.stock)}</div>
+                    <div class="product-price">${money(product.price)}</div>
+                </button>
+            `;
+        }).join('');
     }
 
     function addToCart(productId) {
@@ -346,8 +352,28 @@
                 if (els.globalDiscount) els.globalDiscount.value = '0';
                 if (els.mpesaPhone) els.mpesaPhone.value = '';
                 renderCart();
+                
+                const ticketRef = data.ticket_number || data.sale_reference;
+                const saleMsg = `Sale completed! Ticket: ${ticketRef}.`;
+                showAlert('success', saleMsg);
+                if (els.checkoutAlert && data.sale_id) {
+                    els.checkoutAlert.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span><i class="bi bi-check-circle-fill me-1"></i> ${escapeHtml(saleMsg)}</span>
+                            <div class="d-flex gap-2">
+                                <a href="/modules/receipts/receipt.html?sale_id=${data.sale_id}&auto_print=1" target="_blank" class="btn btn-sm btn-dark">
+                                    <i class="bi bi-printer"></i> Print Receipt
+                                </a>
+                                <a href="/modules/receipts/receipt.html?sale_id=${data.sale_id}" target="_blank" class="btn btn-sm btn-outline-dark">
+                                    <i class="bi bi-file-earmark-text"></i> View Ticket
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                showAlert('info', data.message || `Sale ${data.sale_reference} created. Sending STK Push...`);
             }
-            showAlert(paymentMethod === 'mpesa' ? 'info' : 'success', data.message || `Sale ${data.sale_reference} completed successfully.`);
             return data;
         } catch (error) {
             showAlert('danger', error.message);

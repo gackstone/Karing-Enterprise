@@ -61,6 +61,7 @@
                         <table class="table table-hover">
                             <thead>
                                 <tr>
+                                    <th style="width: 50px;">Image</th>
                                     <th>SKU</th>
                                     <th>Name</th>
                                     <th>Category</th>
@@ -72,7 +73,7 @@
                                 </tr>
                             </thead>
                             <tbody id="tableBody">
-                                <tr><td colspan="8" class="text-center text-muted py-4">Loading products...</td></tr>
+                                <tr><td colspan="9" class="text-center text-muted py-4">Loading products...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -149,6 +150,18 @@
                                 <option value="1">Yes</option>
                                 <option value="0">No</option>
                             </select>
+                        </div>
+                        <div>
+                            <label for="productImage">Product Image</label>
+                            <input class="form-control" id="productImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+                            <input type="hidden" id="imageUrl" name="image_url" value="">
+                            <div id="imagePreviewContainer" class="mt-2 d-none">
+                                <div class="d-flex align-items-center gap-2">
+                                    <img id="imagePreview" src="" alt="Product preview" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--ui-border);">
+                                    <button class="btn btn-sm btn-outline-danger" type="button" id="removeImageBtn"><i class="bi bi-trash"></i> Remove</button>
+                                </div>
+                            </div>
+                            <small class="text-muted d-block mt-1">Formats: JPEG, PNG, WebP, GIF (Max 5 MB)</small>
                         </div>
                         <div class="d-flex gap-2 mt-2">
                             <button class="btn btn-primary" type="submit" id="saveBtn"><i class="bi bi-save"></i> Save</button>
@@ -245,8 +258,13 @@
                             } else if (qty <= reorder) {
                                 statusBadge = '<span class="badge bg-warning text-dark">LOW STOCK</span>';
                             }
+                            const imgThumb = row.image_url 
+                                ? `<img src="${KaringLayout.escapeHtml(row.image_url)}" alt="${KaringLayout.escapeHtml(row.name)}" style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--ui-border);">`
+                                : `<span style="width: 36px; height: 36px; border-radius: 6px; background: var(--ui-muted-bg); display: inline-flex; align-items: center; justify-content: center; color: var(--ui-muted-fg); font-size: 1.1rem;"><i class="bi bi-image"></i></span>`;
+
                             return `
                                 <tr>
+                                    <td>${imgThumb}</td>
                                     <td>${KaringLayout.escapeHtml(row.sku)}</td>
                                     <td><strong>${KaringLayout.escapeHtml(row.name)}</strong></td>
                                     <td>${KaringLayout.escapeHtml(row.category)}</td>
@@ -300,9 +318,68 @@
             document.getElementById('addNewBtn').addEventListener('click', resetForm);
             cancelBtn.addEventListener('click', resetForm);
 
+            const productImageInput = document.getElementById('productImage');
+            const imageUrlInput = document.getElementById('imageUrl');
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const imagePreview = document.getElementById('imagePreview');
+            const removeImageBtn = document.getElementById('removeImageBtn');
+
+            function setImagePreview(url) {
+                if (url) {
+                    imageUrlInput.value = url;
+                    imagePreview.src = url;
+                    imagePreviewContainer.classList.remove('d-none');
+                } else {
+                    imageUrlInput.value = '';
+                    imagePreview.src = '';
+                    imagePreviewContainer.classList.add('d-none');
+                }
+            }
+
+            productImageInput.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+                    showFlash('danger', 'Please choose a valid image (JPEG, PNG, WebP, or GIF).');
+                    productImageInput.value = '';
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    showFlash('danger', 'Image size exceeds maximum limit of 5 MB.');
+                    productImageInput.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = async () => {
+                    const base64Str = reader.result;
+                    setImagePreview(base64Str);
+                    try {
+                        const recId = Number(document.getElementById('recordId').value || 0);
+                        showFlash('info', 'Uploading product image...');
+                        const uploadRes = await KaringApi.uploadProductImage(base64Str, file.name, file.type, recId);
+                        if (uploadRes.image_url) {
+                            setImagePreview(uploadRes.image_url);
+                            showFlash('success', 'Image uploaded successfully. Save record to apply.');
+                        }
+                    } catch (uploadErr) {
+                        showFlash('warning', 'Image preview ready (will save directly if cloud bucket is pending).');
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+
+            removeImageBtn.addEventListener('click', () => {
+                setImagePreview('');
+                productImageInput.value = '';
+            });
+
             function resetForm() {
                 document.getElementById('recordId').value = '0';
                 entityForm.reset();
+                setImagePreview('');
                 document.getElementById('is_active').value = '1';
                 formTitle.textContent = 'Add Record';
                 cancelBtn.classList.add('d-none');
@@ -365,6 +442,7 @@
                             document.getElementById('unit').value = r.unit || 'pcs';
                             document.getElementById('reorder_level').value = r.reorder_level || 5;
                             document.getElementById('is_active').value = (r.is_active === undefined || r.is_active === null || r.is_active) ? '1' : '0';
+                            setImagePreview(r.image_url || '');
                             formTitle.textContent = 'Edit Record';
                             cancelBtn.classList.remove('d-none');
                             window.scrollTo({ top: entityForm.offsetTop - 80, behavior: 'smooth' });
@@ -404,6 +482,7 @@
                     stock_quantity: Number(document.getElementById('stock_quantity').value || 0),
                     unit: document.getElementById('unit').value,
                     reorder_level: Number(document.getElementById('reorder_level').value || 0),
+                    image_url: imageUrlInput.value.trim() || null,
                     is_active: Number(document.getElementById('is_active').value)
                 };
 

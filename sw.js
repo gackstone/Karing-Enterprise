@@ -10,11 +10,12 @@
 
 'use strict';
 
-const CACHE_VERSION = 'karing-pos-static-v1';
+const CACHE_VERSION = 'karing-pos-static-v2';
 
 const PRECACHE_URLS = [
   '/',
   '/index.html',
+  '/landing.html',
   '/login.html',
   '/manifest.webmanifest',
   '/assets/css/basics.css',

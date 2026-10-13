@@ -18,6 +18,17 @@
     <link href="/assets/css/basics.css" rel="stylesheet">
     <link href="/assets/css/modules.css" rel="stylesheet">
     <link href="/assets/css/pos.css" rel="stylesheet">
+    <script>
+        (function() {
+            try {
+                var token = localStorage.getItem('karing_pos_token') || sessionStorage.getItem('karing_pos_token');
+                var user = localStorage.getItem('karing_pos_user') || sessionStorage.getItem('karing_pos_user');
+                if (!token || !user) {
+                    window.location.replace('/landing.html');
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
     <div id="appTopbar"></div>
