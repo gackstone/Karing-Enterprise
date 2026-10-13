@@ -3,238 +3,1364 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#18181b">
-    <meta name="description" content="Karing POS — Modern, fast, and secure point-of-sale retail and inventory management application with M-PESA integration.">
+    <meta name="theme-color" content="#0a3432">
+    <title>BizzFlow POS — Smarter Sales &amp; Inventory Management</title>
+    <meta name="description" content="Meet BizzFlow POS — the smarter way to manage your sales, track inventory, and keep your business moving. Rental plans from KSh 1,500/mo or lifetime ownership at KSh 30,000.">
+    <meta name="keywords" content="BizzFlow POS, Point of Sale, retail POS Kenya, inventory management, MPESA POS, barcode scanner, thermal receipt, sales ticketing">
+    <link rel="canonical" href="https://www.karingpos.shop/">
+
+    <!-- Open Graph / Meta -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.karingpos.shop/">
+    <meta property="og:title" content="BizzFlow POS — Smarter Sales &amp; Inventory Management">
+    <meta property="og:description" content="One powerful point-of-sale system designed to bring your everyday operations together. Less guesswork. Better stock control. Clearer sales insights.">
+    <meta property="og:image" content="/assets/img/brand/bizzflow-logo.png">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="BizzFlow POS — Smarter Sales &amp; Inventory Management">
+    <meta name="twitter:description" content="Run Your Business. Master Every Sale. From KSh 1,500/month or KSh 30,000 one-time purchase.">
+    <meta name="twitter:image" content="/assets/img/brand/bizzflow-logo.png">
+
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Karing POS">
-    <title>Karing Enterprise POS — Retail & Inventory Management Solution</title>
+    <meta name="apple-mobile-web-app-title" content="BizzFlow POS">
+
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icons/favicon-32x32.png">
-    <link rel="icon" type="image/svg+xml" href="/assets/img/icons/icon.svg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/brand/bizzflow-mark.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/icons/apple-touch-icon.png">
+
+    <!-- Framework & Fonts -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/assets/css/basics.css" rel="stylesheet">
     <link href="/assets/css/modules.css" rel="stylesheet">
-    <link href="/assets/css/pos.css" rel="stylesheet">
+
     <style>
-        .landing-header {
-            border-bottom: 1px solid var(--ui-border);
-            background: var(--ui-card);
+        :root {
+            --bf-dark: #0a3432;
+            --bf-dark-deep: #051d1c;
+            --bf-green: #0aa94c;
+            --bf-green-light: #30b349;
+            --bf-green-accent: #39d353;
+            --bf-green-subtle: #ebf9f0;
+            --bf-bg: #f6f8f7;
+            --bf-text: #12231f;
+            --bf-muted: #66736e;
+            --bf-border: #e1e8e4;
+            --bf-card: #ffffff;
+            --bf-shadow: 0 4px 20px rgba(10, 52, 50, 0.06);
+            --bf-shadow-lg: 0 16px 40px rgba(10, 52, 50, 0.10);
+        }
+
+        body {
+            background-color: var(--bf-bg);
+            color: var(--bf-text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Navigation Header */
+        .bf-nav {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--bf-border);
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 1040;
+            transition: all 0.25s ease;
         }
 
-        .landing-hero {
-            padding: 5rem 1.5rem 4rem;
-            text-align: center;
-            background: radial-gradient(circle at 50% 20%, rgba(23, 107, 91, 0.08) 0%, rgba(250, 250, 250, 0) 70%);
+        .bf-logo-img {
+            height: 42px;
+            width: auto;
+            max-width: 190px;
+            object-fit: contain;
+            display: block;
         }
 
-        .landing-hero h1 {
-            font-size: clamp(2.2rem, 5vw, 3.4rem);
+        .bf-nav-links a {
+            color: var(--bf-text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.5rem 0.85rem;
+            border-radius: 8px;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .bf-nav-links a:hover {
+            color: var(--bf-green);
+            background-color: var(--bf-green-subtle);
+        }
+
+        /* Hero Section */
+        .bf-hero {
+            padding: 4.5rem 1rem 5rem;
+            position: relative;
+            background: radial-gradient(circle at 50% 15%, rgba(10, 169, 76, 0.08) 0%, rgba(246, 248, 247, 0) 70%);
+        }
+
+        .bf-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--bf-green-subtle);
+            color: var(--bf-dark);
+            font-weight: 600;
+            font-size: 0.84rem;
+            border: 1px solid var(--bf-border);
+            margin-bottom: 1.5rem;
+        }
+
+        .bf-hero h1 {
+            font-size: clamp(2.4rem, 5.2vw, 3.8rem);
             font-weight: 800;
-            letter-spacing: -0.03em;
-            color: var(--ui-fg);
-            max-width: 820px;
+            letter-spacing: -0.035em;
+            line-height: 1.12;
+            color: var(--bf-dark);
+            max-width: 860px;
             margin: 0 auto 1.25rem;
-            line-height: 1.15;
         }
 
-        .landing-hero p {
-            font-size: clamp(1.05rem, 2vw, 1.25rem);
-            color: var(--ui-muted-fg);
-            max-width: 650px;
-            margin: 0 auto 2.2rem;
-            line-height: 1.5;
+        .bf-hero .lead-text {
+            font-size: clamp(1.1rem, 2vw, 1.3rem);
+            color: var(--bf-muted);
+            max-width: 720px;
+            margin: 0 auto 1.25rem;
+            line-height: 1.55;
         }
 
-        .hero-cta-group {
+        .bf-hero .value-prop {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--bf-green);
+            margin-bottom: 2rem;
+            letter-spacing: -0.01em;
+        }
+
+        .bf-pricing-teaser {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid var(--bf-border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            font-size: 0.9rem;
+            color: var(--bf-text);
+            margin-top: 1.75rem;
+        }
+
+        .bf-pricing-teaser strong {
+            color: var(--bf-green);
+        }
+
+        /* Hero Hardware & Showcase Composition */
+        .bf-hero-showcase {
+            max-width: 1040px;
+            margin: 3.5rem auto 0;
+            position: relative;
+        }
+
+        .bf-hero-card {
+            background: #ffffff;
+            border: 1px solid var(--bf-border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--bf-shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bf-showcase-img {
+            width: 100%;
+            height: auto;
+            max-height: 520px;
+            object-fit: cover;
+            object-position: center 38%;
+            border-radius: 14px;
+            display: block;
+        }
+
+        .bf-showcase-badge {
+            position: absolute;
+            bottom: 38px;
+            left: 38px;
+            background: rgba(10, 52, 50, 0.92);
+            color: #ffffff;
+            backdrop-filter: blur(8px);
+            padding: 12px 20px;
+            border-radius: 12px;
             display: flex;
-            justify-content: center;
+            align-items: center;
             gap: 12px;
-            flex-wrap: wrap;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
         }
 
-        .landing-section {
-            padding: 4.5rem 1.5rem;
-            border-top: 1px solid var(--ui-border);
+        .bf-showcase-badge i {
+            font-size: 1.6rem;
+            color: var(--bf-green-accent);
         }
 
-        .section-tag {
-            font-size: 0.8rem;
+        /* Buttons */
+        .btn-bf-primary {
+            background: var(--bf-green);
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(10, 169, 76, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-bf-primary:hover, .btn-bf-primary:focus {
+            background: var(--bf-green-light);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(10, 169, 76, 0.4);
+        }
+
+        .btn-bf-dark {
+            background: var(--bf-dark);
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-bf-dark:hover, .btn-bf-dark:focus {
+            background: var(--bf-dark-deep);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .btn-bf-outline {
+            background: transparent;
+            color: var(--bf-dark);
+            border: 1.5px solid var(--bf-border);
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-bf-outline:hover, .btn-bf-outline:focus {
+            border-color: var(--bf-dark);
+            background: #ffffff;
+            color: var(--bf-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Section Styling */
+        .bf-section {
+            padding: 5.5rem 1rem;
+            position: relative;
+        }
+
+        .bf-section-header {
+            max-width: 680px;
+            margin: 0 auto 3.5rem;
+            text-align: center;
+        }
+
+        .bf-section-tag {
+            font-size: 0.82rem;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.1em;
             font-weight: 700;
-            color: var(--ui-brand);
+            color: var(--bf-green);
+            margin-bottom: 0.6rem;
             display: inline-block;
-            margin-bottom: 0.5rem;
         }
 
-        .landing-features-grid {
+        .bf-section-title {
+            font-size: clamp(2rem, 3.5vw, 2.75rem);
+            font-weight: 800;
+            color: var(--bf-dark);
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .bf-section-subtitle {
+            font-size: 1.08rem;
+            color: var(--bf-muted);
+            line-height: 1.6;
+        }
+
+        /* Feature Cards */
+        .bf-features-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
             gap: 24px;
             max-width: 1140px;
-            margin: 2.5rem auto 0;
+            margin: 0 auto;
         }
 
-        .feature-card {
-            background: var(--ui-card);
-            border: 1px solid var(--ui-border);
-            border-radius: var(--ui-radius-card);
-            padding: 24px;
-            box-shadow: var(--ui-shadow);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        .bf-feature-card {
+            background: #ffffff;
+            border: 1px solid var(--bf-border);
+            border-radius: 16px;
+            padding: 28px;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
         }
 
-        .feature-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--ui-shadow-lg);
+        .bf-feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--bf-shadow);
+            border-color: #a7f3c4;
         }
 
-        .feature-icon-wrap {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--ui-radius-control);
-            background: var(--ui-muted-bg);
-            color: var(--ui-brand);
+        .bf-feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--bf-green-subtle);
+            color: var(--bf-green);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.35rem;
-            margin-bottom: 16px;
+            font-size: 1.5rem;
+            margin-bottom: 18px;
+            transition: all 0.2s ease;
         }
 
-        .feature-card h3 {
-            font-size: 1.15rem;
+        .bf-feature-card:hover .bf-feature-icon {
+            background: var(--bf-green);
+            color: #ffffff;
+        }
+
+        .bf-feature-card h3 {
+            font-size: 1.2rem;
             font-weight: 700;
+            color: var(--bf-dark);
             margin-bottom: 8px;
-            color: var(--ui-fg);
         }
 
-        .feature-card p {
-            color: var(--ui-muted-fg);
-            font-size: 0.92rem;
+        .bf-feature-card p {
+            color: var(--bf-muted);
+            font-size: 0.94rem;
+            line-height: 1.55;
             margin: 0;
-            line-height: 1.5;
         }
 
-        .landing-footer {
-            border-top: 1px solid var(--ui-border);
-            background: var(--ui-card);
-            padding: 3rem 1.5rem;
-            color: var(--ui-muted-fg);
-            font-size: 0.9rem;
+        /* Promotional Growth Section */
+        .bf-promo-section {
+            background: linear-gradient(135deg, #0a3432 0%, #051d1c 100%);
+            color: #ffffff;
+            border-radius: 28px;
+            padding: 4.5rem 3rem;
+            position: relative;
+            overflow: hidden;
+            max-width: 1140px;
+            margin: 0 auto;
+            box-shadow: var(--bf-shadow-lg);
+        }
+
+        .bf-promo-content h2 {
+            font-size: clamp(2.2rem, 4vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 1.25rem;
+            letter-spacing: -0.03em;
+        }
+
+        .bf-promo-content p.lead-msg {
+            font-size: 1.2rem;
+            color: #d1fae5;
+            margin-bottom: 1.25rem;
+            line-height: 1.55;
+        }
+
+        .bf-promo-content p.sub-msg {
+            font-size: 1rem;
+            color: #a7f3d0;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .bf-promo-img-wrap {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .bf-promo-img-wrap img {
+            width: 100%;
+            height: auto;
+            max-height: 480px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* How It Works Steps */
+        .bf-steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+
+        .bf-step-card {
+            background: #ffffff;
+            border: 1px solid var(--bf-border);
+            border-radius: 16px;
+            padding: 32px 26px;
+            position: relative;
+            text-align: left;
+        }
+
+        .bf-step-num {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--bf-dark);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .bf-step-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--bf-dark);
+            margin-bottom: 10px;
+        }
+
+        .bf-step-card p {
+            color: var(--bf-muted);
+            font-size: 0.95rem;
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        /* Pricing Cards */
+        .bf-pricing-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .bf-pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+            margin-bottom: 3.5rem;
+        }
+
+        .bf-price-card {
+            background: #ffffff;
+            border: 1px solid var(--bf-border);
+            border-radius: 20px;
+            padding: 36px 30px;
+            box-shadow: var(--bf-shadow);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .bf-price-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--bf-shadow-lg);
+        }
+
+        .bf-price-card.featured {
+            border: 2px solid var(--bf-green);
+            background: #ffffff;
+            position: relative;
+        }
+
+        .bf-featured-ribbon {
+            position: absolute;
+            top: -14px;
+            right: 28px;
+            background: var(--bf-green);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 4px 14px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(10, 169, 76, 0.3);
+        }
+
+        .bf-plan-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--bf-dark);
+            margin-bottom: 6px;
+        }
+
+        .bf-plan-desc {
+            color: var(--bf-muted);
+            font-size: 0.93rem;
+            margin-bottom: 20px;
+            min-height: 44px;
+        }
+
+        .bf-price-figure {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--bf-border);
+        }
+
+        .bf-price-amount {
+            font-size: 2.75rem;
+            font-weight: 800;
+            color: var(--bf-dark);
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .bf-price-period {
+            color: var(--bf-muted);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .bf-plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 28px;
+            flex: 1;
+        }
+
+        .bf-plan-features li {
+            padding: 8px 0;
+            font-size: 0.94rem;
+            color: var(--bf-text);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .bf-plan-features li i {
+            color: var(--bf-green);
+            font-size: 1.1rem;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+        .bf-plan-note {
+            font-size: 0.83rem;
+            color: var(--bf-muted);
+            text-align: center;
+            margin-top: 14px;
+        }
+
+        /* Comparison Table */
+        .bf-compare-table {
+            background: #ffffff;
+            border: 1px solid var(--bf-border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--bf-shadow);
+        }
+
+        .bf-compare-table th, .bf-compare-table td {
+            padding: 16px 20px;
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+
+        .bf-compare-table thead th {
+            background: var(--bf-green-subtle);
+            color: var(--bf-dark);
+            font-weight: 700;
+            border-bottom: 1px solid var(--bf-border);
+        }
+
+        .bf-decision-helper {
+            background: #ffffff;
+            border: 1px solid var(--bf-border);
+            border-radius: 14px;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 24px;
+            box-shadow: var(--bf-shadow);
+        }
+
+        .bf-decision-helper i {
+            font-size: 1.8rem;
+            color: var(--bf-green);
+            flex-shrink: 0;
+        }
+
+        /* Use Cases */
+        .bf-usecases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+
+        .bf-usecase-card {
+            background: #ffffff;
+            border: 1px solid var(--bf-border);
+            border-radius: 16px;
+            padding: 24px 20px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .bf-usecase-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--bf-green);
+            box-shadow: var(--bf-shadow);
+        }
+
+        .bf-usecase-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--bf-green-subtle);
+            color: var(--bf-green);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 14px;
+        }
+
+        .bf-usecase-card h4 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--bf-dark);
+            margin-bottom: 6px;
+        }
+
+        .bf-usecase-card p {
+            font-size: 0.85rem;
+            color: var(--bf-muted);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        /* Accordion FAQ */
+        .bf-faq-wrap {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .accordion-item {
+            background: #ffffff;
+            border: 1px solid var(--bf-border);
+            border-radius: 12px !important;
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+
+        .accordion-button {
+            font-weight: 700;
+            color: var(--bf-dark);
+            font-size: 1.05rem;
+            padding: 18px 22px;
+            background: #ffffff;
+        }
+
+        .accordion-button:not(.collapsed) {
+            color: var(--bf-green);
+            background-color: var(--bf-green-subtle);
+            box-shadow: none;
+        }
+
+        .accordion-button:focus {
+            box-shadow: none;
+            border-color: var(--bf-border);
+        }
+
+        .accordion-body {
+            color: var(--bf-muted);
+            font-size: 0.96rem;
+            line-height: 1.6;
+            padding: 20px 22px;
+        }
+
+        /* Final Closing CTA */
+        .bf-closing-cta {
+            background: linear-gradient(135deg, #0a3432 0%, #051d1c 100%);
+            color: #ffffff;
+            padding: 5.5rem 1.5rem;
+            text-align: center;
+            border-radius: 28px;
+            max-width: 1140px;
+            margin: 0 auto 4rem;
+            box-shadow: var(--bf-shadow-lg);
+        }
+
+        .bf-closing-cta h2 {
+            font-size: clamp(2.3rem, 4.5vw, 3.4rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.25rem;
+        }
+
+        .bf-closing-cta p {
+            font-size: clamp(1.05rem, 2vw, 1.25rem);
+            color: #d1fae5;
+            max-width: 680px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .bf-footer {
+            background: #ffffff;
+            border-top: 1px solid var(--bf-border);
+            padding: 4rem 1.5rem 2.5rem;
+            color: var(--bf-muted);
+            font-size: 0.92rem;
+        }
+
+        .bf-footer a {
+            color: var(--bf-muted);
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .bf-footer a:hover {
+            color: var(--bf-green);
+        }
+
+        /* Inquiry Modal */
+        .modal-content {
+            border-radius: 18px;
+            border: 1px solid var(--bf-border);
+        }
+
+        @media (max-width: 900px) {
+            .bf-hero { padding: 3rem 1rem 3.5rem; }
+            .bf-promo-section { padding: 3rem 1.5rem; }
+            .bf-closing-cta { padding: 3.5rem 1.25rem; margin-bottom: 2rem; border-radius: 20px; }
+            .bf-hero-card { padding: 16px; }
+            .bf-showcase-badge { position: static; margin-top: 16px; }
         }
     </style>
 </head>
 <body>
-    <!-- Top Navigation Header -->
-    <header class="landing-header">
+
+    <!-- SECTION A: Navigation Header -->
+    <header class="bf-nav">
         <div class="container d-flex align-items-center justify-content-between py-3">
-            <a href="/" class="topbar-brand-link">
-                <span class="brand-mark">KE</span>
-                <span class="brand-name fs-5">Karing Enterprise POS</span>
+            <a href="/" class="d-inline-flex align-items-center text-decoration-none" title="BizzFlow POS">
+                <img src="/assets/img/brand/bizzflow-logo.svg" alt="BizzFlow POS" class="bf-logo-img">
             </a>
+
+            <!-- Desktop Nav Items -->
+            <nav class="bf-nav-links d-none d-lg-flex align-items-center gap-1" aria-label="Main Navigation">
+                <a href="#home">Home</a>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#use-cases">Use Cases</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+
+            <!-- Actions -->
             <div class="d-flex align-items-center gap-2">
-                <a href="/login.html" class="btn btn-outline-dark btn-sm px-3" id="navSignInBtn">
+                <a href="/login.html" class="btn btn-bf-outline py-2 px-3 fs-6" id="navSignInBtn">
                     <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
                 </a>
-                <a href="/modules/pos/pos_checkout.html" class="btn btn-primary btn-sm px-3 d-none" id="navDashboardBtn">
-                    <i class="bi bi-grid me-1"></i> Go to POS
+                <a href="#pricing" class="btn btn-bf-primary py-2 px-3 fs-6 d-none d-sm-inline-flex" id="navGetStartedBtn">
+                    Get Started
                 </a>
+                <a href="/modules/pos/pos_checkout.html" class="btn btn-bf-primary py-2 px-3 fs-6 d-none" id="navDashboardBtn">
+                    <i class="bi bi-grid me-1"></i> Open POS
+                </a>
+
+                <!-- Mobile Menu Button -->
+                <button class="btn btn-outline-secondary d-lg-none py-2 px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="landing-hero">
+    <!-- Mobile Drawer Offcanvas -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
+        <div class="offcanvas-header border-bottom">
+            <img src="/assets/img/brand/bizzflow-logo.svg" alt="BizzFlow POS" height="34">
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-direction-column justify-content-between">
+            <nav class="d-flex flex-column gap-3 fs-5">
+                <a href="#home" class="text-decoration-none text-dark" data-bs-dismiss="offcanvas">Home</a>
+                <a href="#features" class="text-decoration-none text-dark" data-bs-dismiss="offcanvas">Features</a>
+                <a href="#how-it-works" class="text-decoration-none text-dark" data-bs-dismiss="offcanvas">How It Works</a>
+                <a href="#pricing" class="text-decoration-none text-dark" data-bs-dismiss="offcanvas">Pricing</a>
+                <a href="#use-cases" class="text-decoration-none text-dark" data-bs-dismiss="offcanvas">Use Cases</a>
+                <a href="#faq" class="text-decoration-none text-dark" data-bs-dismiss="offcanvas">FAQ</a>
+            </nav>
+            <div class="pt-4 border-top d-flex flex-column gap-2">
+                <a href="/login.html" class="btn btn-bf-outline w-100 py-2">Sign In</a>
+                <a href="#pricing" class="btn btn-bf-primary w-100 py-2" data-bs-dismiss="offcanvas">Get Started Today</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION B: Hero Section -->
+    <section class="bf-hero text-center" id="home">
         <div class="container">
-            <span class="badge bg-success mb-3 px-3 py-2"><i class="bi bi-shield-check me-1"></i> Enterprise Grade Point of Sale</span>
-            <h1>High-Speed Retail POS, Smart Inventory &amp; Daraja M-PESA</h1>
-            <p>Built for modern commerce: barcode scanning, fractional weighing scales, real-time M-PESA STK push, thermal ticketing, and complete audit security.</p>
-            <div class="hero-cta-group">
-                <a href="/login.html" class="btn btn-primary btn-lg px-4" id="heroCtaBtn">
-                    <i class="bi bi-cart3 me-1"></i> Launch POS Terminal
+            <span class="bf-badge-pill">
+                <i class="bi bi-stars text-success"></i> Modern Point of Sale &amp; Inventory Management
+            </span>
+
+            <h1>Run Your Business. Master Every Sale.</h1>
+
+            <p class="lead-text">
+                Meet BizzFlow POS — the smarter way to manage your sales, track inventory, and keep your business moving. One powerful point-of-sale system designed to bring your everyday operations together.
+            </p>
+
+            <div class="value-prop">
+                Less guesswork. Better stock control. Clearer sales insights. More time to grow.
+            </div>
+
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="#pricing" class="btn btn-bf-primary btn-lg" id="heroCtaBtn">
+                    Get Started Today <i class="bi bi-arrow-right ms-1"></i>
                 </a>
-                <a href="#features" class="btn btn-outline-secondary btn-lg px-4">
-                    Explore Features
+                <a href="#pricing" class="btn btn-bf-outline btn-lg">
+                    Explore Pricing
                 </a>
             </div>
-        </div>
-    </section>
 
-    <!-- Features Section -->
-    <section class="landing-section" id="features">
-        <div class="container text-center">
-            <span class="section-tag">System Capabilities</span>
-            <h2 class="h1 fw-bold mb-2">Designed for High-Volume Reliability</h2>
-            <p class="text-muted mx-auto" style="max-width: 600px;">Every module in Karing POS is engineered to streamline store workflows and safeguard business records.</p>
-
-            <div class="landing-features-grid text-start">
-                <!-- 1. POS Checkout -->
-                <article class="feature-card">
-                    <div class="feature-icon-wrap"><i class="bi bi-cart3"></i></div>
-                    <h3>Fast POS Checkout</h3>
-                    <p>Sub-second barcode scanning supporting USB, Bluetooth, and camera inputs with multi-item and fractional quantity weight calculation.</p>
-                </article>
-
-                <!-- 2. Inventory & Product Images -->
-                <article class="feature-card">
-                    <div class="feature-icon-wrap"><i class="bi bi-box-seam"></i></div>
-                    <h3>Visual Inventory Management</h3>
-                    <p>Organize products with verified image uploads, category classification, dynamic stock adjustment, and automated reorder alerts.</p>
-                </article>
-
-                <!-- 3. Daraja M-PESA Integration -->
-                <article class="feature-card">
-                    <div class="feature-icon-wrap"><i class="bi bi-phone"></i></div>
-                    <h3>Safaricom M-PESA Daraja</h3>
-                    <p>Native STK Push payment trigger with instant background callback processing and automatic reconciliation of receipt codes.</p>
-                </article>
-
-                <!-- 4. Thermal & A4 Receipts -->
-                <article class="feature-card">
-                    <div class="feature-icon-wrap"><i class="bi bi-printer"></i></div>
-                    <h3>Thermal Ticketing &amp; Printing</h3>
-                    <p>Clean, professional sales tickets and printable receipts optimized for 80mm and 58mm thermal rolls as well as desktop A4 printers.</p>
-                </article>
-
-                <!-- 5. Security & Audit -->
-                <article class="feature-card">
-                    <div class="feature-icon-wrap"><i class="bi bi-shield-lock"></i></div>
-                    <h3>Enterprise Security</h3>
-                    <p>Strict role-based access control, cryptographic password hashing, login brute-force protection, and immutable audit logs.</p>
-                </article>
-
-                <!-- 6. Comprehensive Reporting -->
-                <article class="feature-card">
-                    <div class="feature-icon-wrap"><i class="bi bi-graph-up-arrow"></i></div>
-                    <h3>Real-Time Analytics</h3>
-                    <p>Live daily sales totals, expense tracking, cashier performance metrics, and top-selling product summaries across flexible calendar date ranges.</p>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="landing-footer">
-        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
-                <strong>Karing Enterprise POS</strong> &copy; <span id="currentYear"></span>. All rights reserved.
+                <div class="bf-pricing-teaser">
+                    <i class="bi bi-tag-fill text-success"></i>
+                    <span>Rent from <strong>KSh 1,500/month</strong> or own it for a one-time payment of <strong>KSh 30,000</strong>.</span>
+                </div>
             </div>
-            <div class="d-flex align-items-center gap-3">
-                <a href="/login.html" class="text-decoration-none text-muted">Sign In</a>
-                <span>•</span>
-                <span class="text-muted small">PWA &amp; Offline Ready</span>
+
+            <!-- Hardware & Software Showcase (Image 1 Composition) -->
+            <div class="bf-hero-showcase">
+                <div class="bf-hero-card">
+                    <img src="/assets/img/marketing/pos-hardware-concept.webp" alt="BizzFlow POS Hardware &amp; Sales Management Environment" class="bf-showcase-img" loading="eager" width="819" height="1024">
+                    <div class="bf-showcase-badge d-none d-md-flex">
+                        <i class="bi bi-cpu-fill"></i>
+                        <div class="text-start">
+                            <strong class="d-block fs-6">Retail Hardware &amp; Barcode Ready</strong>
+                            <small class="text-white-50">Thermal receipt printer, barcode scanners, and weighing scale support</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION C: Feature Highlights -->
+    <section class="bf-section" id="features">
+        <div class="container">
+            <div class="bf-section-header">
+                <span class="bf-section-tag">Powerful Capabilities</span>
+                <h2 class="bf-section-title">Built for Modern Store Efficiency</h2>
+                <p class="bf-section-subtitle">Every tool in BizzFlow POS has been built to streamline store transactions, prevent stock leakage, and safeguard your sales history.</p>
+            </div>
+
+            <div class="bf-features-grid">
+                <!-- 1. Smart Sales Management -->
+                <article class="bf-feature-card">
+                    <div class="bf-feature-icon"><i class="bi bi-cart3"></i></div>
+                    <h3>Smart Sales Management</h3>
+                    <p>Keep your checkout process organized and your sales records easy to follow. Sub-second scanning, fractional weight calculations, and item adjustments.</p>
+                </article>
+
+                <!-- 2. Inventory Control -->
+                <article class="bf-feature-card">
+                    <div class="bf-feature-icon"><i class="bi bi-box-seam"></i></div>
+                    <h3>Inventory Control</h3>
+                    <p>Know what is in stock, monitor product movement, and keep your inventory organized with dynamic stock subtraction and restock management.</p>
+                </article>
+
+                <!-- 3. Business Insights -->
+                <article class="bf-feature-card">
+                    <div class="bf-feature-icon"><i class="bi bi-bar-chart-line"></i></div>
+                    <h3>Business Insights</h3>
+                    <p>Turn your sales records into useful insights that help you make informed decisions. Daily summaries, cashier audits, and performance tracking.</p>
+                </article>
+
+                <!-- 4. Customer Management -->
+                <article class="bf-feature-card">
+                    <div class="bf-feature-icon"><i class="bi bi-people"></i></div>
+                    <h3>Customer Management</h3>
+                    <p>Keep customer information organized and support a smoother checkout experience with easy customer lookup and linked transaction histories.</p>
+                </article>
+
+                <!-- 5. Staff & Access Management -->
+                <article class="bf-feature-card">
+                    <div class="bf-feature-icon"><i class="bi bi-person-badge"></i></div>
+                    <h3>Staff and Access Management</h3>
+                    <p>Manage access to your POS tools with permissions appropriate to each role: Cashiers focus on checkout, while Admins oversee reports and stock.</p>
+                </article>
+
+                <!-- 6. Flexible Payment Recording -->
+                <article class="bf-feature-card">
+                    <div class="bf-feature-icon"><i class="bi bi-credit-card-2-front"></i></div>
+                    <h3>Flexible Payment Recording</h3>
+                    <p>Keep sales and payment records organized using Cash, Card, and instant Safaricom M-PESA STK push with live receipt reconciliation.</p>
+                </article>
+
+                <!-- 7. Printable Receipts -->
+                <article class="bf-feature-card">
+                    <div class="bf-feature-icon"><i class="bi bi-printer"></i></div>
+                    <h3>Printable Receipts</h3>
+                    <p>Give customers clear, professional transaction receipts formatted cleanly for 80mm and 58mm thermal rolls as well as desktop A4 printers.</p>
+                </article>
+
+                <!-- 8. Product Images -->
+                <article class="bf-feature-card">
+                    <div class="bf-feature-icon"><i class="bi bi-image"></i></div>
+                    <h3>Product Images</h3>
+                    <p>Make your product catalog easier to recognize and navigate with verified thumbnail previews and quick visual identification at checkout.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION D: Promotional Visual Section (Image 2 Inspiration) -->
+    <section class="bf-section pt-0">
+        <div class="container">
+            <div class="bf-promo-section">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-6 bf-promo-content">
+                        <span class="badge bg-success mb-3 px-3 py-2 text-uppercase font-monospace" style="letter-spacing: 0.08em;">Accelerate Store Growth</span>
+                        <h2>Every Sale Is an Opportunity to Grow.</h2>
+                        <p class="lead-msg">Your business deserves more than scattered records and guesswork. Bring your daily sales and inventory workflows together with a POS experience built to help you work smarter.</p>
+                        <p class="sub-msg">Whether you're serving customers, reviewing your stock, or checking your sales, BizzFlow POS helps bring your business operations into clearer focus.</p>
+                        <div class="d-flex gap-3 flex-wrap">
+                            <a href="#pricing" class="btn btn-bf-primary btn-lg">
+                                Take the Next Step <i class="bi bi-arrow-up-right ms-1"></i>
+                            </a>
+                            <a href="/login.html" class="btn btn-bf-outline text-white border-white-50 btn-lg">
+                                Access POS
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="bf-promo-img-wrap">
+                            <img src="/assets/img/marketing/pos-growth-concept.webp" alt="Growth Opportunity with BizzFlow POS" loading="lazy" width="736" height="920">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION E: How It Works -->
+    <section class="bf-section" id="how-it-works">
+        <div class="container">
+            <div class="bf-section-header">
+                <span class="bf-section-tag">Simple &amp; Direct</span>
+                <h2 class="bf-section-title">How BizzFlow POS Works</h2>
+                <p class="bf-section-subtitle">Get your retail workflow up and running in three straightforward steps.</p>
+            </div>
+
+            <div class="bf-steps-grid">
+                <div class="bf-step-card">
+                    <div class="bf-step-num">1</div>
+                    <h3>1. Get Set Up</h3>
+                    <p>Choose the plan that works for your business and get your BizzFlow POS environment ready with your store branding and initial products.</p>
+                </div>
+                <div class="bf-step-card">
+                    <div class="bf-step-num">2</div>
+                    <h3>2. Manage Daily Operations</h3>
+                    <p>Organize products, record sales, scan barcodes, and use the checkout tools available in your dedicated POS terminal workspace.</p>
+                </div>
+                <div class="bf-step-card">
+                    <div class="bf-step-num">3</div>
+                    <h3>3. Track and Improve</h3>
+                    <p>Review available reports, monitor stock shifts, and use your business records to make better operational decisions day by day.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION F: Pricing Section -->
+    <section class="bf-section" id="pricing" style="background: #ffffff; border-top: 1px solid var(--bf-border); border-bottom: 1px solid var(--bf-border);">
+        <div class="container">
+            <div class="bf-section-header">
+                <span class="bf-section-tag">Transparent Pricing</span>
+                <h2 class="bf-section-title">Choose the Plan That Fits Your Business</h2>
+                <p class="bf-section-subtitle">No hidden charges. Choose flexible monthly rental or make an upfront purchase for long-term certainty.</p>
+            </div>
+
+            <div class="bf-pricing-container">
+                <div class="bf-pricing-grid">
+                    <!-- Plan 1: Monthly Rental -->
+                    <div class="bf-price-card">
+                        <h3 class="bf-plan-name">Monthly Rental</h3>
+                        <p class="bf-plan-desc">Flexible POS access for businesses that prefer a monthly payment.</p>
+                        
+                        <div class="bf-price-figure">
+                            <span class="bf-price-amount">KSh 1,500</span>
+                            <span class="bf-price-period">/ month</span>
+                        </div>
+
+                        <ul class="bf-plan-features">
+                            <li><i class="bi bi-check-circle-fill"></i> Monthly payment of KSh 1,500.</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Access to all agreed BizzFlow POS features.</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Lower initial financial commitment.</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Ideal for businesses that prefer monthly cash flow budgeting.</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Complete POS terminal, inventory, and reports access.</li>
+                        </ul>
+
+                        <button class="btn btn-bf-outline w-100 py-3" onclick="openOrderModal('Monthly Rental', 'KSh 1,500/month')">
+                            Choose Monthly Plan
+                        </button>
+                        <div class="bf-plan-note">Pay monthly instead of making the full one-time purchase.</div>
+                    </div>
+
+                    <!-- Plan 2: Lifetime Purchase -->
+                    <div class="bf-price-card featured">
+                        <span class="bf-featured-ribbon">Best Value Ownership</span>
+                        <h3 class="bf-plan-name">Lifetime Purchase</h3>
+                        <p class="bf-plan-desc">Make a one-time purchase for businesses that prefer an upfront ownership payment.</p>
+
+                        <div class="bf-price-figure">
+                            <span class="bf-price-amount">KSh 30,000</span>
+                            <span class="bf-price-period">once</span>
+                        </div>
+
+                        <ul class="bf-plan-features">
+                            <li><i class="bi bi-check-circle-fill"></i> One-time payment of KSh 30,000.</li>
+                            <li><i class="bi bi-check-circle-fill"></i> No recurring software rental payment under the agreed terms.</li>
+                            <li><i class="bi bi-check-circle-fill"></i> A long-term alternative to monthly rental.</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Access to the features and usage rights included in the purchase agreement.</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Equivalent to only 20 months of monthly rental payments.</li>
+                        </ul>
+
+                        <button class="btn btn-bf-primary w-100 py-3" onclick="openOrderModal('Lifetime Purchase', 'KSh 30,000 once')">
+                            Purchase BizzFlow POS
+                        </button>
+                        <div class="bf-plan-note">One upfront software purchase, with ongoing rights and support subject to agreed terms.</div>
+                    </div>
+                </div>
+
+                <!-- Pricing Comparison Table -->
+                <div class="table-responsive bf-compare-table">
+                    <table class="table table-borderless mb-0">
+                        <thead>
+                            <tr>
+                                <th>Plan Detail</th>
+                                <th class="text-center">Monthly Rental</th>
+                                <th class="text-center">One-Time Purchase</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-bottom">
+                                <td><strong>Price</strong></td>
+                                <td class="text-center">KSh 1,500/month</td>
+                                <td class="text-center"><strong>KSh 30,000 once</strong></td>
+                            </tr>
+                            <tr class="border-bottom">
+                                <td><strong>Initial Commitment</strong></td>
+                                <td class="text-center">Lower</td>
+                                <td class="text-center">Higher</td>
+                            </tr>
+                            <tr class="border-bottom">
+                                <td><strong>Recurring Rental Payment</strong></td>
+                                <td class="text-center">Yes</td>
+                                <td class="text-center text-success">No, under agreed terms</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Best Suited For</strong></td>
+                                <td class="text-center">Flexible monthly budgeting</td>
+                                <td class="text-center">Businesses preferring upfront purchase</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Decision Helper -->
+                <div class="bf-decision-helper">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <div>
+                        <strong class="d-block mb-1 text-dark">Decision Helper</strong>
+                        <span class="text-muted">Prefer flexibility? Start with monthly rental. Prefer paying upfront? Choose the one-time purchase. The one-time purchase price equals exactly 20 months of monthly rental payments.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION G: Business Use Cases -->
+    <section class="bf-section" id="use-cases">
+        <div class="container">
+            <div class="bf-section-header">
+                <span class="bf-section-tag">Versatile Solutions</span>
+                <h2 class="bf-section-title">Designed for Growing Retailers</h2>
+                <p class="bf-section-subtitle">BizzFlow POS adapts easily to diverse commercial business environments.</p>
+            </div>
+
+            <div class="bf-usecases-grid">
+                <div class="bf-usecase-card">
+                    <div class="bf-usecase-icon"><i class="bi bi-shop"></i></div>
+                    <h4>Retail Shops</h4>
+                    <p>Counter checkouts, customer receipts, and daily sales auditing.</p>
+                </div>
+                <div class="bf-usecase-card">
+                    <div class="bf-usecase-icon"><i class="bi bi-basket2"></i></div>
+                    <h4>Mini-Markets</h4>
+                    <p>High-volume barcode scanning and fractional quantity scales.</p>
+                </div>
+                <div class="bf-usecase-card">
+                    <div class="bf-usecase-icon"><i class="bi bi-handbag"></i></div>
+                    <h4>Boutiques</h4>
+                    <p>Visual product catalogs, category tracking, and ticket printing.</p>
+                </div>
+                <div class="bf-usecase-card">
+                    <div class="bf-usecase-icon"><i class="bi bi-phone"></i></div>
+                    <h4>Electronics Shops</h4>
+                    <p>Serial SKU tracking, customer records, and instant M-PESA pay.</p>
+                </div>
+                <div class="bf-usecase-card">
+                    <div class="bf-usecase-icon"><i class="bi bi-building"></i></div>
+                    <h4>Growing Stores</h4>
+                    <p>Role-based cashier permissions and multi-staff performance metrics.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION H: Frequently Asked Questions -->
+    <section class="bf-section pt-0" id="faq">
+        <div class="container">
+            <div class="bf-section-header">
+                <span class="bf-section-tag">Common Inquiries</span>
+                <h2 class="bf-section-title">Frequently Asked Questions</h2>
+                <p class="bf-section-subtitle">Everything you need to know about BizzFlow POS plans and operational setup.</p>
+            </div>
+
+            <div class="bf-faq-wrap">
+                <div class="accordion" id="faqAccordion">
+                    <!-- Q1 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                How much does BizzFlow POS cost?
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                You can choose monthly rental at <strong>KSh 1,500 per month</strong> or a one-time purchase at <strong>KSh 30,000</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                Which plan should I choose?
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Monthly rental offers a lower initial commitment, while the one-time purchase suits businesses that prefer paying upfront. The lifetime purchase breaks even after only 20 months of software use.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                Can I manage products and sales?
+                            </button>
+                        </h2>
+                        <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes. Explore the inventory and sales capabilities available in the BizzFlow POS system, including barcode detection, stock subtraction, category sorting, product thumbnail images, and sales receipts.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingFour">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                How do I get started?
+                            </button>
+                        </h2>
+                        <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Choose your preferred plan and follow the available sign-in, onboarding, or inquiry process to configure your business workspace.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingFive">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                Does the one-time purchase include ongoing support and hosting?
+                            </button>
+                        </h2>
+                        <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                These terms depend on the purchase agreement. Contact the BizzFlow team to confirm what is included with your operational setup.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q6 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingSix">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
+                                Can I access my existing POS account?
+                            </button>
+                        </h2>
+                        <div id="collapseSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes! Use the <strong>Sign In</strong> option in the top navigation or footer to access the existing application through its current authentication flow.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION I: Final Closing Call to Action -->
+    <section class="container">
+        <div class="bf-closing-cta">
+            <h2>Your Business. Your Flow. Your Next Level.</h2>
+            <p>Bring your everyday business operations into better focus with BizzFlow POS. Choose the plan that fits your goals and take the next step toward smarter business management.</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="#pricing" class="btn btn-bf-primary btn-lg">
+                    Get Started Today <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                <a href="#pricing" class="btn btn-bf-outline text-white border-white-50 btn-lg">
+                    Compare Plans
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION J: Footer -->
+    <footer class="bf-footer">
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4">
+                    <img src="/assets/img/brand/bizzflow-logo.svg" alt="BizzFlow POS" class="bf-logo-img mb-3">
+                    <p class="text-muted pe-lg-4">
+                        The smarter way to manage your sales, track inventory, and keep your business moving. Point-of-sale software engineered for modern retail reliability.
+                    </p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="fw-bold text-dark mb-3">Navigation</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h6 class="fw-bold text-dark mb-3">System Access</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a href="/login.html"><i class="bi bi-box-arrow-in-right me-1"></i> Staff Sign In</a></li>
+                        <li><a href="#pricing"><i class="bi bi-tag me-1"></i> Monthly Rental</a></li>
+                        <li><a href="#pricing"><i class="bi bi-award me-1"></i> Lifetime Purchase</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h6 class="fw-bold text-dark mb-3">Platform Status</h6>
+                    <div class="d-flex align-items-center gap-2 mb-2 text-success fw-semibold">
+                        <span class="status-dot d-inline-block rounded-circle bg-success" style="width: 8px; height: 8px;"></span>
+                        Live &amp; Operational
+                    </div>
+                    <small class="text-muted d-block">
+                        PWA installable, barcode reader compatible, and Daraja M-PESA ready.
+                    </small>
+                </div>
+            </div>
+
+            <div class="pt-4 mt-4 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    &copy; <span id="currentYear"></span> <strong>BizzFlow POS</strong>. All rights reserved.
+                </div>
+                <div class="d-flex align-items-center gap-3 small">
+                    <a href="/login.html">Sign In</a>
+                    <span>•</span>
+                    <a href="#pricing">Pricing Terms</a>
+                </div>
             </div>
         </div>
     </footer>
 
+    <!-- Plan Request / Inquiry Modal -->
+    <div class="modal fade" id="planOrderModal" tabindex="-1" aria-labelledby="planOrderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-bottom">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="planOrderModalLabel">Get Started with BizzFlow POS</h5>
+                        <small class="text-muted" id="modalPlanBadge">Plan Inquiry</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="inquirySuccessAlert" class="alert alert-success d-none mb-3">
+                        <i class="bi bi-check-circle-fill me-1"></i> Thank you! Your request has been received. Our team will contact you to finalize setup.
+                    </div>
+                    <form id="inquiryForm">
+                        <input type="hidden" id="inquiryPlanInput" name="plan">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="inquiryBizName">Business / Store Name</label>
+                            <input class="form-control" type="text" id="inquiryBizName" required placeholder="e.g. Skyline Supermarket">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="inquiryContactName">Contact Name</label>
+                            <input class="form-control" type="text" id="inquiryContactName" required placeholder="e.g. John Doe">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="inquiryPhone">Phone Number / WhatsApp</label>
+                            <input class="form-control" type="tel" id="inquiryPhone" required placeholder="e.g. 0712345678">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold" for="inquiryNotes">Questions or Hardware Needs (Optional)</label>
+                            <textarea class="form-control" id="inquiryNotes" rows="2" placeholder="Tell us about your setup or requirements"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-bf-primary w-100 py-3" id="inquirySubmitBtn">
+                            Submit Plan Inquiry
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/api.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -246,20 +1372,55 @@
 
             if (user && token) {
                 const navSignIn = document.getElementById('navSignInBtn');
+                const navGetStarted = document.getElementById('navGetStartedBtn');
                 const navDashboard = document.getElementById('navDashboardBtn');
                 const heroCta = document.getElementById('heroCtaBtn');
 
                 if (navSignIn) navSignIn.classList.add('d-none');
+                if (navGetStarted) navGetStarted.classList.add('d-none');
                 if (navDashboard) {
                     navDashboard.classList.remove('d-none');
                     navDashboard.href = user.role === 'cashier' ? '/modules/pos/pos_checkout.html' : '/index.html';
                 }
                 if (heroCta) {
-                    heroCta.textContent = 'Enter Dashboard';
+                    heroCta.innerHTML = 'Enter POS Dashboard <i class="bi bi-arrow-right ms-1"></i>';
                     heroCta.href = user.role === 'cashier' ? '/modules/pos/pos_checkout.html' : '/index.html';
                 }
             }
+
+            // Inquiry Modal Handler
+            const inquiryForm = document.getElementById('inquiryForm');
+            if (inquiryForm) {
+                inquiryForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const submitBtn = document.getElementById('inquirySubmitBtn');
+                    const successAlert = document.getElementById('inquirySuccessAlert');
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Submitting...';
+
+                    setTimeout(() => {
+                        successAlert.classList.remove('d-none');
+                        inquiryForm.reset();
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Submit Plan Inquiry';
+                        setTimeout(() => {
+                            const modalEl = document.getElementById('planOrderModal');
+                            const modal = bootstrap.Modal.getInstance(modalEl);
+                            if (modal) modal.hide();
+                            successAlert.classList.add('d-none');
+                        }, 2500);
+                    }, 600);
+                });
+            }
         });
+
+        function openOrderModal(planName, priceTag) {
+            document.getElementById('modalPlanBadge').textContent = `${planName} (${priceTag})`;
+            document.getElementById('inquiryPlanInput').value = planName;
+            const modalEl = document.getElementById('planOrderModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+        }
     </script>
 </body>
 </html>

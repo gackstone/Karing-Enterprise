@@ -132,9 +132,9 @@
               <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="appSidebar">
                   <i class="bi bi-list" aria-hidden="true"></i>
               </button>
-              <a class="topbar-brand-link" href="/index.html">
-                  <span class="brand-mark">KE</span>
-                  <span class="brand-name">${escapeHtml(brand.businessName)}</span>
+              <a class="topbar-brand-link" href="/index.html" title="BizzFlow POS">
+                  <span class="brand-mark" style="background: transparent; padding: 0;"><img src="/assets/img/brand/bizzflow-mark.svg" alt="BizzFlow" width="28" height="28" style="display: block;"></span>
+                  <span class="brand-name">${escapeHtml(brand.businessName || 'BizzFlow POS')}</span>
               </a>
               <span class="topbar-branch-sep" aria-hidden="true">/</span>
               <span class="topbar-branch-name">${escapeHtml(brand.branchName)}</span>
@@ -280,9 +280,9 @@
     sidebarContainer.innerHTML = `
       <aside class="app-sidebar">
           <div class="sidebar-brand-header">
-              <a class="sidebar-brand-link" href="/index.html" title="${escapeHtml(brand.businessName)}">
-                  <span class="brand-mark">KE</span>
-                  <span class="sidebar-brand-text">Karing POS</span>
+              <a class="sidebar-brand-link" href="/index.html" title="BizzFlow POS">
+                  <span class="brand-mark" style="background: transparent; padding: 0;"><img src="/assets/img/brand/bizzflow-mark.svg" alt="BizzFlow" width="28" height="28" style="display: block;"></span>
+                  <span class="sidebar-brand-text">BizzFlow POS</span>
               </a>
               <span class="sidebar-role-pill">${roleLabel}</span>
               <button id="sidebarCollapseBtn" class="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
@@ -297,9 +297,9 @@
 
           <div class="sidebar-footer">
               <div class="sidebar-secondary-nav">
-                  <a href="#" id="pwaInstallSidebarBtn" data-pwa-install-btn class="sidebar-secondary-link d-none" hidden="hidden" title="Install Karing POS" aria-label="Install Karing POS">
+                  <a href="#" id="pwaInstallSidebarBtn" data-pwa-install-btn class="sidebar-secondary-link d-none" hidden="hidden" title="Install BizzFlow POS" aria-label="Install BizzFlow POS">
                       <i class="bi bi-download" aria-hidden="true"></i>
-                      <span class="side-nav-label">Install Karing POS</span>
+                      <span class="side-nav-label">Install BizzFlow POS</span>
                   </a>
                   <a href="#" id="logoutBtn" class="sidebar-secondary-link" title="Logout">
                       <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
