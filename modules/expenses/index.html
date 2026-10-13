@@ -3,15 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#18181b">
+    <meta name="theme-color" content="#0a3432">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Karing POS">
-    <title>Expense Management - Karing Enterprise</title>
+    <meta name="apple-mobile-web-app-title" content="BizzFlow POS">
+    <title>Expense Management - BizzFlow POS</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icons/favicon-32x32.png">
-    <link rel="icon" type="image/svg+xml" href="/assets/img/icons/icon.svg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/brand/bizzflow-mark.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/icons/apple-touch-icon.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -30,95 +30,107 @@
             <section class="module-hero">
                 <div>
                     <h1>Expense Management</h1>
-                    <p>Record operating costs and compare expenses against sales.</p>
+                    <p>Track store operational expenses, petty cash, utilities, and vendor costs.</p>
                 </div>
                 <div class="module-actions">
                     <a class="btn btn-outline-primary" href="/index.html"><i class="bi bi-house"></i> Dashboard</a>
-                    <button class="btn btn-primary" id="addNewBtn"><i class="bi bi-plus-lg"></i> Add New</button>
+                    <button class="btn btn-primary" id="openAddModalBtn"><i class="bi bi-plus-lg"></i> Add Record</button>
                 </div>
             </section>
 
             <section class="summary-strip">
-                <article class="summary-tile"><i class="bi bi-receipt"></i><div><small>Total Records</small><strong id="statTotal">0</strong></div></article>
+                <article class="summary-tile"><i class="bi bi-credit-card"></i><div><small>Total Records</small><strong id="statTotal">0</strong></div></article>
                 <article class="summary-tile"><i class="bi bi-search"></i><div><small>Search Results</small><strong id="statResults">0</strong></div></article>
                 <article class="summary-tile"><i class="bi bi-file-earmark-text"></i><div><small>Page</small><strong id="statPage">1 / 1</strong></div></article>
                 <article class="summary-tile"><i class="bi bi-shield-check"></i><div><small>Access</small><strong>Admin</strong></div></article>
             </section>
 
-            <section class="module-grid-2">
-                <div class="module-table-wrap">
-                    <div class="module-panel border-0 border-bottom rounded-0">
-                        <h2>Expense List</h2>
-                        <p>Search, edit, or delete expense records.</p>
-                        <form class="filter-bar" id="searchForm">
-                            <input class="form-control" type="search" id="searchInput" placeholder="Search expenses">
-                            <select class="form-select" disabled><option>All Records</option></select>
-                            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> Search</button>
-                        </form>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Category</th>
-                                    <th>Description</th>
-                                    <th>Amount</th>
-                                    <th>Paid By</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tableBody">
-                                <tr><td colspan="6" class="text-center text-muted py-4">Loading expenses...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="module-panel border-0 border-top rounded-0">
-                        <nav aria-label="Pagination">
-                            <ul class="pagination mb-0" id="pagination"></ul>
-                        </nav>
-                    </div>
+            <section class="module-table-wrap">
+                <div class="module-panel border-0 border-bottom rounded-0">
+                    <h2>Expense Records</h2>
+                    <p>Search, review, or record store outlays.</p>
+                    <form class="filter-bar" id="searchForm">
+                        <input class="form-control" type="search" id="searchInput" placeholder="Search expenses">
+                        <select class="form-select" disabled><option>All Records</option></select>
+                        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+                    </form>
                 </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Paid By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr><td colspan="6" class="text-center text-muted py-4">Loading expenses...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="module-panel border-0 border-top rounded-0">
+                    <nav aria-label="Pagination">
+                        <ul class="pagination mb-0" id="pagination"></ul>
+                    </nav>
+                </div>
+            </section>
+        </div>
+    </main>
 
-                <aside class="module-panel">
-                    <h2 id="formTitle">Add Record</h2>
-                    <p class="mb-3">Fields marked as required must be completed before saving.</p>
-                    <form class="quick-form" id="entityForm">
+    <!-- Standardized Add / Edit Expense Modal -->
+    <div class="modal fade" id="recordModal" tabindex="-1" aria-labelledby="formTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="formTitle">Add Expense</h5>
+                        <small class="text-muted" id="formSubtitle">Enter expense details and payment voucher.</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form class="quick-form" id="entityForm">
+                    <div class="modal-body">
                         <input type="hidden" id="recordId" value="0">
-                        <div>
-                            <label for="expense_date">Date</label>
+                        <div class="mb-3">
+                            <label for="expense_date" class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
                             <input class="form-control" id="expense_date" name="expense_date" type="date" required>
                         </div>
-                        <div>
-                            <label for="category">Category</label>
+                        <div class="mb-3">
+                            <label for="category" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
                             <input class="form-control" id="category" name="category" type="text" required placeholder="Rent, Utilities, Transport, Wages, etc.">
                         </div>
-                        <div>
-                            <label for="description">Description</label>
-                            <textarea class="form-control" id="description" name="description" rows="3" required placeholder="Details of expense..."></textarea>
+                        <div class="mb-3">
+                            <label for="description" class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="description" name="description" rows="2" required placeholder="Details of expense..."></textarea>
                         </div>
-                        <div>
-                            <label for="amount">Amount</label>
+                        <div class="mb-3">
+                            <label for="amount" class="form-label fw-semibold">Amount <span class="text-danger">*</span></label>
                             <input class="form-control" id="amount" name="amount" type="number" step="0.01" min="0.01" required value="0.00">
                         </div>
                         <div>
-                            <label for="payment_method">Paid By</label>
+                            <label for="payment_method" class="form-label fw-semibold">Paid By</label>
                             <select class="form-select" id="payment_method" name="payment_method">
                                 <option value="Cash">Cash</option>
                                 <option value="Mpesa">Mpesa</option>
                                 <option value="Bank">Bank</option>
                             </select>
                         </div>
-                        <div class="d-flex gap-2 mt-2">
-                            <button class="btn btn-primary" type="submit" id="saveBtn"><i class="bi bi-save"></i> Save</button>
-                            <button class="btn btn-outline-secondary d-none" type="button" id="cancelBtn">Cancel Edit</button>
-                        </div>
-                    </form>
-                </aside>
-            </section>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-primary" type="submit" id="saveBtn"><i class="bi bi-save me-1"></i> Save Expense</button>
+                    </div>
+                </form>
+            </div>
         </div>
-    </main>
+    </div>
 
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/api.js"></script>
     <script src="/assets/js/layout.js"></script>
     <script>
@@ -135,10 +147,11 @@
             const searchInput = document.getElementById('searchInput');
             const entityForm = document.getElementById('entityForm');
             const formTitle = document.getElementById('formTitle');
-            const cancelBtn = document.getElementById('cancelBtn');
+            const formSubtitle = document.getElementById('formSubtitle');
+            const saveBtn = document.getElementById('saveBtn');
             const flashAlert = document.getElementById('flashAlert');
-
-            document.getElementById('expense_date').value = new Date().toISOString().slice(0, 10);
+            const recordModalEl = document.getElementById('recordModal');
+            const recordModal = new bootstrap.Modal(recordModalEl);
 
             function showFlash(type, msg) {
                 flashAlert.className = `alert alert-${type} mb-3`;
@@ -163,10 +176,10 @@
                         tableBody.innerHTML = res.rows.map((row) => `
                             <tr>
                                 <td>${KaringLayout.escapeHtml(row.expense_date)}</td>
-                                <td><strong>${KaringLayout.escapeHtml(row.category)}</strong></td>
+                                <td><span class="badge-soft info">${KaringLayout.escapeHtml(row.category)}</span></td>
                                 <td>${KaringLayout.escapeHtml(row.description)}</td>
-                                <td>${KaringLayout.money(row.amount)}</td>
-                                <td><span class="badge-soft success">${KaringLayout.escapeHtml(row.payment_method)}</span></td>
+                                <td><strong>${KaringLayout.money(row.amount)}</strong></td>
+                                <td>${KaringLayout.escapeHtml(row.payment_method)}</td>
                                 <td>
                                     <div class="d-flex gap-2">
                                         <button class="btn btn-sm btn-outline-primary edit-btn" data-id="${row.id}">Edit</button>
@@ -208,16 +221,20 @@
                 loadRecords(1, searchInput.value.trim());
             });
 
-            document.getElementById('addNewBtn').addEventListener('click', resetForm);
-            cancelBtn.addEventListener('click', resetForm);
+            document.getElementById('openAddModalBtn').addEventListener('click', () => {
+                resetForm();
+                recordModal.show();
+            });
 
             function resetForm() {
                 document.getElementById('recordId').value = '0';
                 entityForm.reset();
-                document.getElementById('expense_date').value = new Date().toISOString().slice(0, 10);
+                document.getElementById('expense_date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('amount').value = '0.00';
                 document.getElementById('payment_method').value = 'Cash';
-                formTitle.textContent = 'Add Record';
-                cancelBtn.classList.add('d-none');
+                formTitle.textContent = 'Add Expense';
+                formSubtitle.textContent = 'Enter expense details and payment voucher.';
+                saveBtn.innerHTML = '<i class="bi bi-save me-1"></i> Save Expense';
             }
 
             tableBody.addEventListener('click', async (e) => {
@@ -231,14 +248,15 @@
                         if (res.record) {
                             const r = res.record;
                             document.getElementById('recordId').value = r.id;
-                            document.getElementById('expense_date').value = r.expense_date || new Date().toISOString().slice(0, 10);
+                            document.getElementById('expense_date').value = r.expense_date || '';
                             document.getElementById('category').value = r.category || '';
                             document.getElementById('description').value = r.description || '';
                             document.getElementById('amount').value = r.amount || 0;
                             document.getElementById('payment_method').value = r.payment_method || 'Cash';
-                            formTitle.textContent = 'Edit Record';
-                            cancelBtn.classList.remove('d-none');
-                            window.scrollTo({ top: entityForm.offsetTop - 80, behavior: 'smooth' });
+                            formTitle.textContent = 'Edit Expense';
+                            formSubtitle.textContent = `Update expense voucher #${r.id}.`;
+                            saveBtn.innerHTML = '<i class="bi bi-save me-1"></i> Update Expense';
+                            recordModal.show();
                         }
                     } catch (err) {
                         showFlash('danger', err.message);
@@ -261,7 +279,6 @@
 
             entityForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const saveBtn = document.getElementById('saveBtn');
                 saveBtn.disabled = true;
 
                 const payload = {
@@ -275,16 +292,18 @@
 
                 try {
                     const res = await KaringApi.saveEntityRecord(entity, payload);
+                    recordModal.hide();
                     showFlash('success', res.message || 'Saved successfully.');
                     resetForm();
                     loadRecords(currentPage, currentSearch);
                 } catch (err) {
-                    showFlash('danger', err.message);
+                    alert(err.message || 'Error saving expense.');
                 } finally {
                     saveBtn.disabled = false;
                 }
             });
 
+            resetForm();
             loadRecords();
         });
     </script>
