@@ -21,6 +21,10 @@
     <script>
         (function() {
             try {
+                var theme = localStorage.getItem('bizzflow_theme_mode') || 'light';
+                if (theme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
                 var token = localStorage.getItem('karing_pos_token') || sessionStorage.getItem('karing_pos_token');
                 var user = localStorage.getItem('karing_pos_user') || sessionStorage.getItem('karing_pos_user');
                 if (!token || !user) {

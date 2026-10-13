@@ -78,6 +78,165 @@
     --bs-border-radius-lg: var(--ui-radius-card);
 }
 
+/* ==========================================================================
+   COMPLETE PROFESSIONAL DARK THEME SYSTEM
+   ========================================================================== */
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Dark Theme Surface & Text Tokens */
+    --ui-bg: #101714;
+    --ui-fg: #f3f7f4;
+    --ui-card: #19251e;
+    --ui-border: #34443a;
+    --ui-muted-bg: #202d25;
+    --ui-muted-fg: #b5c2b9;
+
+    --ui-primary: #0aa94c;
+    --ui-primary-fg: #ffffff;
+    --ui-primary-dark: #088a3e;
+
+    --ui-brand: #0aa94c;
+    --ui-brand-dark: #073822;
+    --ui-brand-light: #39d353;
+    --ui-brand-accent: #4ade80;
+    --ui-brand-subtle: #123020;
+
+    --ui-success: #34d399;
+    --ui-success-bg: #0e2e1e;
+    --ui-success-border: #1d5c3d;
+
+    --ui-warning: #fbbf24;
+    --ui-warning-bg: #30220a;
+    --ui-warning-border: #634310;
+
+    --ui-danger: #f87171;
+    --ui-danger-bg: #3b1414;
+    --ui-danger-border: #732626;
+
+    --ui-info: #60a5fa;
+    --ui-info-bg: #0f2744;
+    --ui-info-border: #1e4775;
+
+    --ui-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --ui-shadow-lg: 0 14px 34px rgba(0, 0, 0, 0.6);
+    --ui-focus-ring: 0 0 0 3px rgba(10, 169, 76, 0.35);
+
+    /* Legacy tokens sync */
+    --bg: var(--ui-bg);
+    --surface: var(--ui-card);
+    --surface-soft: var(--ui-muted-bg);
+    --line: var(--ui-border);
+    --text: var(--ui-fg);
+    --muted: var(--ui-muted-fg);
+    --primary: var(--ui-primary);
+    --primary-dark: var(--ui-primary-dark);
+    --accent: var(--ui-success);
+    --danger: var(--ui-danger);
+    --info: var(--ui-info);
+    --shadow: var(--ui-shadow);
+
+    --ke-bg: var(--ui-bg);
+    --ke-surface: var(--ui-card);
+    --ke-line: var(--ui-border);
+    --ke-text: var(--ui-fg);
+    --ke-muted: var(--ui-muted-fg);
+    --ke-primary: var(--ui-brand);
+    --ke-primary-dark: var(--ui-primary-dark);
+    --ke-accent: var(--ui-success);
+    --ke-danger: var(--ui-danger);
+
+    /* Bootstrap 5.3 Overrides */
+    --bs-body-bg: var(--ui-bg);
+    --bs-body-color: var(--ui-fg);
+    --bs-border-color: var(--ui-border);
+    --bs-secondary-color: var(--ui-muted-fg);
+    --bs-tertiary-color: var(--ui-muted-fg);
+    --bs-tertiary-bg: var(--ui-muted-bg);
+    --bs-emphasis-color: var(--ui-fg);
+
+    /* Modal Dark Overrides */
+    --bs-modal-bg: var(--ui-card);
+    --bs-modal-color: var(--ui-fg);
+    --bs-modal-border-color: var(--ui-border);
+    --bs-modal-header-border-color: var(--ui-border);
+    --bs-modal-footer-border-color: var(--ui-border);
+}
+
+[data-theme="dark"] .modal-content {
+    background-color: var(--ui-card);
+    color: var(--ui-fg);
+    border-color: var(--ui-border);
+}
+
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+    background-color: var(--ui-card);
+    border-color: var(--ui-border);
+}
+
+[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+    background-color: var(--ui-card);
+    border-color: var(--ui-border);
+    color: var(--ui-fg);
+}
+
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus {
+    background-color: var(--ui-card);
+    border-color: var(--ui-brand);
+    color: var(--ui-fg);
+}
+
+[data-theme="dark"] .input-group-text {
+    background-color: var(--ui-muted-bg);
+    border-color: var(--ui-border);
+    color: var(--ui-muted-fg);
+}
+
+[data-theme="dark"] .bg-light {
+    background-color: var(--ui-muted-bg) !important;
+    color: var(--ui-fg) !important;
+}
+
+[data-theme="dark"] .border {
+    border-color: var(--ui-border) !important;
+}
+
+[data-theme="dark"] .border-bottom {
+    border-bottom-color: var(--ui-border) !important;
+}
+
+[data-theme="dark"] .border-top {
+    border-top-color: var(--ui-border) !important;
+}
+
+[data-theme="dark"] .text-muted,
+[data-theme="dark"] .text-secondary {
+    color: var(--ui-muted-fg) !important;
+}
+
+[data-theme="dark"] .text-dark {
+    color: var(--ui-fg) !important;
+}
+
+[data-theme="dark"] .card {
+    background-color: var(--ui-card);
+    border-color: var(--ui-border);
+    color: var(--ui-fg);
+}
+
+[data-theme="dark"] .list-group-item {
+    background-color: var(--ui-card);
+    border-color: var(--ui-border);
+    color: var(--ui-fg);
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -588,7 +747,7 @@ textarea:focus-visible,
     min-height: 40px;
     padding: 8px 12px;
     border-radius: var(--ui-radius-control);
-    color: #52525b;
+    color: var(--ui-muted-fg);
     font-size: .88rem;
     font-weight: 500;
     white-space: nowrap;
@@ -1108,6 +1267,69 @@ textarea:focus-visible,
     height: 1px;
     background: var(--ui-border);
     margin: 4px 0;
+}
+
+/* Appearance / Theme Segmented Control in Dropdown */
+.topbar-dropdown-theme-section {
+    padding: 6px 10px 8px;
+}
+
+.topbar-theme-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--ui-muted-fg);
+    margin-bottom: 6px;
+}
+
+.topbar-theme-control {
+    display: flex;
+    align-items: center;
+    background: var(--ui-muted-bg);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-control);
+    padding: 2px;
+    gap: 2px;
+}
+
+.theme-toggle-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--ui-muted-fg);
+    background: transparent;
+    cursor: pointer;
+    transition: all .15s ease;
+}
+
+.theme-toggle-btn i {
+    font-size: .85rem;
+}
+
+.theme-toggle-btn:hover {
+    color: var(--ui-fg);
+}
+
+.theme-toggle-btn.active {
+    background: var(--ui-card);
+    color: var(--ui-fg);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+
+[data-theme="dark"] .theme-toggle-btn.active {
+    background: var(--ui-border);
+    color: var(--ui-fg);
 }
 
 .mobile-menu-btn {

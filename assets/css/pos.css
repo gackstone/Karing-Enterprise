@@ -26,7 +26,7 @@
     height: 34px;
     margin-right: 10px;
     color: #ffffff;
-    background: var(--ui-brand, #176b5b);
+    background: var(--ui-brand);
     border-radius: var(--ui-radius-control);
     font-weight: 700;
     font-size: .85rem;
@@ -160,8 +160,8 @@
 .product-card:hover,
 .product-card:focus-visible {
     outline: 0;
-    border-color: #a7f3c4;
-    box-shadow: 0 8px 24px rgba(10, 52, 50, 0.08);
+    border-color: var(--ui-brand);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     transform: translateY(-2px);
 }
 

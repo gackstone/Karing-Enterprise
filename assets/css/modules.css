@@ -200,7 +200,7 @@
     --bs-table-color: var(--ui-fg);
     --bs-table-bg: var(--ui-card);
     --bs-table-border-color: var(--ui-border);
-    --bs-table-hover-bg: #f8faf9;
+    --bs-table-hover-bg: var(--ui-muted-bg);
     --bs-table-hover-color: var(--ui-fg);
     font-size: .88rem;
 }
@@ -300,8 +300,8 @@
 }
 
 .report-card:hover {
-    border-color: #a7f3c4;
-    box-shadow: 0 10px 28px rgba(10, 52, 50, 0.08);
+    border-color: var(--ui-brand);
+    box-shadow: var(--ui-shadow-lg);
     transform: translateY(-2px);
 }
 
@@ -380,7 +380,7 @@
     border: 1px solid transparent;
     border-radius: var(--ui-radius-control);
     background: transparent;
-    color: #52525b;
+    color: var(--ui-muted-fg);
     font-size: .88rem;
     font-weight: 500;
     text-align: left;

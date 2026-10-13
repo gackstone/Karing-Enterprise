@@ -2,9 +2,50 @@
   'use strict';
 
   const SIDEBAR_COLLAPSED_KEY = 'ke_sidebar_collapsed';
+  const THEME_STORAGE_KEY = 'bizzflow_theme_mode';
   let activeTooltipEl = null;
   let hoverExpandTimer = null;
   let hoverCollapseTimer = null;
+
+  function getTheme() {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch (e) {}
+    return 'light'; // Standard default
+  }
+
+  function setTheme(theme) {
+    const nextTheme = theme === 'dark' ? 'dark' : 'light';
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch (e) {}
+
+    if (document.documentElement) {
+      document.documentElement.setAttribute('data-theme', nextTheme);
+    }
+    if (document.body) {
+      document.body.setAttribute('data-theme', nextTheme);
+    }
+
+    // Sync segmented theme buttons in topbar dropdown if present
+    const lightBtn = document.getElementById('themeLightBtn');
+    const darkBtn = document.getElementById('themeDarkBtn');
+    if (lightBtn && darkBtn) {
+      lightBtn.classList.toggle('active', nextTheme === 'light');
+      lightBtn.setAttribute('aria-pressed', nextTheme === 'light' ? 'true' : 'false');
+      darkBtn.classList.toggle('active', nextTheme === 'dark');
+      darkBtn.setAttribute('aria-pressed', nextTheme === 'dark' ? 'true' : 'false');
+    }
+  }
+
+  // Immediate early application
+  (function applyThemeImmediately() {
+    const currentTheme = getTheme();
+    if (document.documentElement) {
+      document.documentElement.setAttribute('data-theme', currentTheme);
+    }
+  })();
 
   function readSidebarCollapsed() {
     try {
@@ -174,6 +215,21 @@
                           <div class="topbar-dropdown-username">${userName}</div>
                           <span class="topbar-dropdown-role">${roleLabel}</span>
                       </div>
+
+                      <div class="topbar-dropdown-theme-section">
+                          <div class="topbar-theme-label"><i class="bi bi-circle-half"></i> Appearance</div>
+                          <div class="topbar-theme-control" role="group" aria-label="Theme mode switcher">
+                              <button type="button" class="theme-toggle-btn ${getTheme() === 'light' ? 'active' : ''}" id="themeLightBtn" aria-pressed="${getTheme() === 'light' ? 'true' : 'false'}" title="Switch to Light Theme">
+                                  <i class="bi bi-sun-fill text-warning"></i> Light
+                              </button>
+                              <button type="button" class="theme-toggle-btn ${getTheme() === 'dark' ? 'active' : ''}" id="themeDarkBtn" aria-pressed="${getTheme() === 'dark' ? 'true' : 'false'}" title="Switch to Dark Theme">
+                                  <i class="bi bi-moon-stars-fill text-info"></i> Dark
+                              </button>
+                          </div>
+                      </div>
+
+                      <div class="topbar-dropdown-divider"></div>
+
                       ${role ? `
                       <a href="/modules/settings/index.html" class="topbar-dropdown-item" role="menuitem">
                           <i class="bi bi-gear"></i> Store Settings
@@ -224,6 +280,22 @@
         btn.setAttribute('aria-expanded', 'false');
       }
     });
+
+    const lightBtn = document.getElementById('themeLightBtn');
+    if (lightBtn) {
+      lightBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setTheme('light');
+      });
+    }
+
+    const darkBtn = document.getElementById('themeDarkBtn');
+    if (darkBtn) {
+      darkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setTheme('dark');
+      });
+    }
 
     const logoutBtn = document.getElementById('topbarLogoutBtn');
     if (logoutBtn) {
@@ -530,6 +602,8 @@
 
   window.KaringLayout = {
     init: initLayout,
+    getTheme,
+    setTheme,
     escapeHtml,
     money
   };
