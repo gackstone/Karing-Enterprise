@@ -7,8 +7,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Karing POS">
-    <title>POS & Business Settings - Karing Enterprise</title>
+    <meta name="apple-mobile-web-app-title" content="BizzFlow POS">
+    <title>POS & Business Settings - BizzFlow POS</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icons/favicon-32x32.png">
     <link rel="icon" type="image/svg+xml" href="/assets/img/icons/icon.svg">
@@ -101,15 +101,15 @@
                         <div class="settings-section-grid quick-form">
                             <div>
                                 <label for="s_business_name">Business Name</label>
-                                <input class="form-control" id="s_business_name" type="text" value="Karing Enterprise">
+                                <input class="form-control" id="s_business_name" type="text" placeholder="Enter your business name">
                             </div>
                             <div>
                                 <label for="s_trading_name">Trading Name</label>
-                                <input class="form-control" id="s_trading_name" type="text" value="Karing Enterprise POS">
+                                <input class="form-control" id="s_trading_name" type="text" placeholder="Trading / store name">
                             </div>
                             <div>
                                 <label for="s_registration_no">Business Registration No.</label>
-                                <input class="form-control" id="s_registration_no" type="text" placeholder="e.g. BN-2026-KE">
+                                <input class="form-control" id="s_registration_no" type="text" placeholder="e.g. BN-2026-001">
                             </div>
                             <div>
                                 <label for="s_branch_name">Store / Branch Name</label>
@@ -137,18 +137,18 @@
                             </div>
                             <div>
                                 <label for="s_email">Business Email</label>
-                                <input class="form-control" id="s_email" type="email" placeholder="info@karingpos.shop">
+                                <input class="form-control" id="s_email" type="email" placeholder="store@example.com">
                             </div>
                             <div>
                                 <label for="s_website">Website</label>
-                                <input class="form-control" id="s_website" type="url" value="https://www.karingpos.shop">
+                                <input class="form-control" id="s_website" type="url" placeholder="https://example.com">
                             </div>
                             <div class="col-12 border p-3 rounded-3" style="background: var(--ui-muted-bg);">
                                 <label class="form-label fw-bold mb-1">Business Logo &amp; Receipt Branding</label>
                                 <p class="text-muted small mb-2">Upload your store or company logo (PNG, JPEG, WebP, max 2MB). This logo will appear in your dashboard sidebar, topbar, and printable thermal receipts.</p>
                                 <div class="d-flex align-items-center gap-3 flex-wrap">
                                     <div id="logoPreviewContainer" style="width: 64px; height: 64px; border: 2px dashed var(--ui-border); border-radius: 8px; display: grid; place-items: center; background: var(--ui-card); overflow: hidden; flex-shrink: 0;">
-                                        <span id="logoPreviewPlaceholder" class="text-muted small fw-bold">KE</span>
+                                        <span id="logoPreviewPlaceholder" class="text-muted small fw-bold">BP</span>
                                         <img id="logoPreviewImg" src="" alt="Store Logo" class="d-none" style="width: 100%; height: 100%; object-fit: contain;">
                                     </div>
                                     <div class="d-flex flex-column gap-1 flex-grow-1" style="min-width: 220px;">
@@ -298,7 +298,7 @@
                         <div class="settings-section-grid quick-form mb-3">
                             <div>
                                 <label for="s_receipt_header">Receipt Header Title</label>
-                                <input class="form-control" id="s_receipt_header" type="text" value="Karing Enterprise">
+                                <input class="form-control" id="s_receipt_header" type="text" placeholder="Store / Receipt header title">
                             </div>
                             <div>
                                 <label for="s_receipt_paper_size">Receipt Paper Width</label>
@@ -677,7 +677,7 @@
                                 <tbody>
                                     <tr>
                                         <th>Application</th>
-                                        <td>Karing Enterprise POS (`v1.2.0`)</td>
+                                        <td>BizzFlow POS (`v1.2.0`)</td>
                                     </tr>
                                     <tr>
                                         <th>Environment / Host</th>
@@ -738,8 +738,8 @@
             }
 
             const DEFAULT_SETTINGS = {
-                business_name: 'Karing Enterprise',
-                trading_name: 'Karing Enterprise POS',
+                business_name: 'BizzFlow POS',
+                trading_name: 'BizzFlow POS',
                 registration_no: '',
                 branch_name: 'Main Branch',
                 address: '',
@@ -749,14 +749,14 @@
                 whatsapp: '',
                 email: '',
                 website: 'https://www.karingpos.shop',
-                logo_url: 'KE',
+                logo_url: 'BP',
                 kra_pin: '',
                 default_tax_rate: 0,
                 business_desc: 'Retail & Wholesale General Merchandise',
-                receipt_footer_profile: 'Thank you for shopping at Karing Enterprise!',
+                receipt_footer_profile: 'Thank you for shopping with us!',
                 pos_default_payment: 'cash',
                 pos_max_discount: 0,
-                pos_sale_prefix: 'KE-',
+                pos_sale_prefix: 'BF-',
                 pos_default_receipt_action: 'prompt',
                 pos_enable_cash: true,
                 pos_enable_card: true,
@@ -769,7 +769,7 @@
                 tax_mode: 'inclusive',
                 tax_enabled: false,
                 tax_show_on_receipt: true,
-                receipt_header: 'Karing Enterprise',
+                receipt_header: 'BizzFlow POS',
                 receipt_paper_size: '80mm',
                 receipt_footer: 'Goods once sold are not returnable. Thank you!',
                 receipt_show_contact: true,
@@ -822,9 +822,9 @@
 
             function updateLogoPreview(logoUrl, bizName) {
                 const hiddenInput = document.getElementById('s_logo_url');
-                if (hiddenInput) hiddenInput.value = logoUrl || 'KE';
+                if (hiddenInput) hiddenInput.value = logoUrl || 'BP';
 
-                if (logoUrl && logoUrl !== 'KE' && logoUrl !== 'default') {
+                if (logoUrl && logoUrl !== 'KE' && logoUrl !== 'BP' && logoUrl !== 'default') {
                     logoPreviewImg.src = logoUrl;
                     logoPreviewImg.classList.remove('d-none');
                     logoPreviewPlaceholder.classList.add('d-none');
@@ -832,7 +832,7 @@
                 } else {
                     logoPreviewImg.src = '';
                     logoPreviewImg.classList.add('d-none');
-                    logoPreviewPlaceholder.textContent = (bizName || 'KE').slice(0, 2).toUpperCase();
+                    logoPreviewPlaceholder.textContent = (bizName || 'BP').slice(0, 2).toUpperCase();
                     logoPreviewPlaceholder.classList.remove('d-none');
                     if (removeLogoBtn) removeLogoBtn.classList.add('d-none');
                 }
@@ -893,7 +893,7 @@
 
             if (removeLogoBtn) {
                 removeLogoBtn.addEventListener('click', () => {
-                    updateLogoPreview('KE', document.getElementById('s_business_name').value);
+                    updateLogoPreview('BP', document.getElementById('s_business_name').value);
                     logoFileNotice.textContent = 'Logo reset to default. Click "Save Settings" to persist.';
                 });
             }

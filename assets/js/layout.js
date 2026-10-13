@@ -116,7 +116,7 @@
 
   function getInitials(name) {
     const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return 'KE';
+    if (parts.length === 0) return 'BP';
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
@@ -165,12 +165,12 @@
     const userName = user ? escapeHtml(user.name) : 'Staff Member';
     const role = user ? user.role : '';
     const roleLabel = escapeHtml(getRoleLabel(role));
-    const initials = escapeHtml(getInitials(user ? user.name : 'KE'));
+    const initials = escapeHtml(getInitials(user ? user.name : 'BP'));
     const isDemo = Boolean(user && (user.is_demo || user.email === 'demo@bizzflowpos.com' || user.id === 999999));
 
     // Logo / Brand Mark for authenticated topbar
     let brandMarkHtml = '';
-    if (brand.logoUrl && brand.logoUrl !== 'KE' && brand.logoUrl !== 'default') {
+    if (brand.logoUrl && brand.logoUrl !== 'KE' && brand.logoUrl !== 'BP' && brand.logoUrl !== 'default') {
       brandMarkHtml = `<span class="brand-mark" style="background: transparent; padding: 0; overflow: hidden;"><img src="${escapeHtml(brand.logoUrl)}" alt="${escapeHtml(brand.businessName)}" width="28" height="28" style="display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 4px;"></span>`;
     } else {
       brandMarkHtml = `<span class="brand-mark" style="background: var(--ui-brand); color: #ffffff; font-weight: 700; border-radius: 6px;">${escapeHtml(getInitials(brand.businessName))}</span>`;
@@ -426,7 +426,7 @@
 
     // Logo / Brand Mark for authenticated sidebar
     let sidebarBrandMarkHtml = '';
-    if (brand.logoUrl && brand.logoUrl !== 'KE' && brand.logoUrl !== 'default') {
+    if (brand.logoUrl && brand.logoUrl !== 'KE' && brand.logoUrl !== 'BP' && brand.logoUrl !== 'default') {
       sidebarBrandMarkHtml = `<span class="brand-mark" style="background: transparent; padding: 0; overflow: hidden;"><img src="${escapeHtml(brand.logoUrl)}" alt="${escapeHtml(brand.businessName)}" width="28" height="28" style="display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 4px;"></span>`;
     } else {
       sidebarBrandMarkHtml = `<span class="brand-mark" style="background: var(--ui-brand); color: #ffffff; font-weight: 700; border-radius: 6px;">${escapeHtml(getInitials(brand.businessName))}</span>`;

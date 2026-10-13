@@ -7,8 +7,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Karing POS">
-    <title>Sales Receipt & Ticket - Karing Enterprise</title>
+    <meta name="apple-mobile-web-app-title" content="BizzFlow POS">
+    <title>Sales Receipt & Ticket - BizzFlow POS</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icons/favicon-32x32.png">
     <link rel="icon" type="image/svg+xml" href="/assets/img/icons/icon.svg">
@@ -267,9 +267,9 @@
                     </div>
                 ` : '';
 
-                const logoHtml = (biz.logo_url && biz.logo_url !== 'KE' && biz.logo_url !== 'default')
+                const logoHtml = (biz.logo_url && biz.logo_url !== 'KE' && biz.logo_url !== 'BP' && biz.logo_url !== 'default')
                     ? `<div class="mb-2"><img src="${KaringLayout.escapeHtml(biz.logo_url)}" alt="${KaringLayout.escapeHtml(biz.name || 'Store Logo')}" style="max-height: 48px; max-width: 140px; object-fit: contain;"></div>`
-                    : `<div class="receipt-logo-mark">${KaringLayout.escapeHtml((biz.name || 'KE').slice(0, 2).toUpperCase())}</div>`;
+                    : `<div class="receipt-logo-mark">${KaringLayout.escapeHtml((biz.name || 'BP').slice(0, 2).toUpperCase())}</div>`;
 
                 receiptCard.innerHTML = `
                     <div class="text-center mb-2">
