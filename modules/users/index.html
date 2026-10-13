@@ -32,75 +32,91 @@
                     <h1>User Management</h1>
                     <p>Create users, assign roles, reset passwords, and disable accounts.</p>
                 </div>
-                <button class="btn btn-primary" id="addNewBtn"><i class="bi bi-person-plus"></i> Add User</button>
+                <div class="module-actions">
+                    <a class="btn btn-outline-primary" href="/index.html"><i class="bi bi-house"></i> Dashboard</a>
+                    <button class="btn btn-primary" id="openAddModalBtn"><i class="bi bi-person-plus"></i> Add Record</button>
+                </div>
             </section>
 
-            <section class="module-grid-2">
-                <div class="module-table-wrap">
-                    <div class="module-panel border-0 border-bottom rounded-0">
-                        <h2>System Users</h2>
-                        <p>Only Super Admins can manage login accounts.</p>
-                        <form class="filter-bar" id="searchForm">
-                            <input class="form-control" type="search" id="searchInput" placeholder="Search users">
-                            <select class="form-select" disabled><option>All Roles</option></select>
-                            <button class="btn btn-outline-primary" type="submit">Search</button>
-                        </form>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
-                            <tbody id="tableBody">
-                                <tr><td colspan="6" class="text-center text-muted py-4">Loading users...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="module-panel border-0 border-top rounded-0">
-                        <ul class="pagination mb-0" id="pagination"></ul>
-                    </div>
+            <section class="module-table-wrap">
+                <div class="module-panel border-0 border-bottom rounded-0">
+                    <h2>System Users</h2>
+                    <p>Only Super Admins can manage login accounts.</p>
+                    <form class="filter-bar" id="searchForm">
+                        <input class="form-control" type="search" id="searchInput" placeholder="Search users">
+                        <select class="form-select" disabled><option>All Roles</option></select>
+                        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+                    </form>
                 </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+                        <tbody id="tableBody">
+                            <tr><td colspan="6" class="text-center text-muted py-4">Loading users...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="module-panel border-0 border-top rounded-0">
+                    <ul class="pagination mb-0" id="pagination"></ul>
+                </div>
+            </section>
+        </div>
+    </main>
 
-                <aside class="module-panel">
-                    <h2 id="formTitle">Create User</h2>
-                    <p class="mb-3">Use strong passwords and disable accounts instead of deleting audit history.</p>
-                    <form class="quick-form" id="userForm">
+    <!-- Standardized Add / Edit Record Modal -->
+    <div class="modal fade" id="recordModal" tabindex="-1" aria-labelledby="formTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="formTitle">Create User</h5>
+                        <small class="text-muted" id="formSubtitle">Set up account access and role permissions.</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form class="quick-form" id="userForm">
+                    <div class="modal-body">
                         <input type="hidden" id="userId" value="0">
-                        <div>
-                            <label for="name">Name</label>
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-semibold">Name <span class="text-danger">*</span></label>
                             <input class="form-control" id="name" name="name" type="text" required placeholder="User full name">
                         </div>
-                        <div>
-                            <label for="email">Email</label>
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
                             <input class="form-control" id="email" name="email" type="email" required placeholder="user@example.com">
                         </div>
-                        <div>
-                            <label for="role">Role</label>
+                        <div class="mb-3">
+                            <label for="role" class="form-label fw-semibold">Role <span class="text-danger">*</span></label>
                             <select class="form-select" id="role" name="role" required>
                                 <option value="super_admin">Super Admin</option>
                                 <option value="admin">Admin</option>
                                 <option value="cashier">Cashier</option>
                             </select>
                         </div>
-                        <div>
-                            <label for="password" id="passwordLabel">Password</label>
+                        <div class="mb-3">
+                            <label for="password" id="passwordLabel" class="form-label fw-semibold">Password</label>
                             <input class="form-control" id="password" name="password" type="password" minlength="8" placeholder="••••••••">
+                            <small class="text-muted d-block mt-1">Minimum 8 characters.</small>
                         </div>
                         <div>
-                            <label for="is_active">Status</label>
+                            <label for="is_active" class="form-label fw-semibold">Status</label>
                             <select class="form-select" id="is_active" name="is_active">
                                 <option value="1">Active</option>
                                 <option value="0">Disabled</option>
                             </select>
                         </div>
-                        <div class="d-flex gap-2 mt-2">
-                            <button class="btn btn-primary" type="submit" id="saveBtn"><i class="bi bi-save"></i> Save User</button>
-                            <button class="btn btn-outline-secondary d-none" type="button" id="cancelBtn">Cancel Edit</button>
-                        </div>
-                    </form>
-                </aside>
-            </section>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-primary" type="submit" id="saveBtn"><i class="bi bi-save me-1"></i> Save User</button>
+                    </div>
+                </form>
+            </div>
         </div>
-    </main>
+    </div>
 
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/api.js"></script>
     <script src="/assets/js/layout.js"></script>
     <script>
@@ -116,10 +132,13 @@
             const searchInput = document.getElementById('searchInput');
             const userForm = document.getElementById('userForm');
             const formTitle = document.getElementById('formTitle');
+            const formSubtitle = document.getElementById('formSubtitle');
             const passwordLabel = document.getElementById('passwordLabel');
             const passwordInput = document.getElementById('password');
-            const cancelBtn = document.getElementById('cancelBtn');
+            const saveBtn = document.getElementById('saveBtn');
             const flashAlert = document.getElementById('flashAlert');
+            const recordModalEl = document.getElementById('recordModal');
+            const recordModal = new bootstrap.Modal(recordModalEl);
 
             function showFlash(type, msg) {
                 flashAlert.className = `alert alert-${type} mb-3`;
@@ -182,8 +201,10 @@
                 loadUsers(1, searchInput.value.trim());
             });
 
-            document.getElementById('addNewBtn').addEventListener('click', resetForm);
-            cancelBtn.addEventListener('click', resetForm);
+            document.getElementById('openAddModalBtn').addEventListener('click', () => {
+                resetForm();
+                recordModal.show();
+            });
 
             function resetForm() {
                 document.getElementById('userId').value = '0';
@@ -193,7 +214,8 @@
                 passwordInput.required = true;
                 passwordLabel.textContent = 'Password';
                 formTitle.textContent = 'Create User';
-                cancelBtn.classList.add('d-none');
+                formSubtitle.textContent = 'Set up account access and role permissions.';
+                saveBtn.innerHTML = '<i class="bi bi-save me-1"></i> Save User';
             }
 
             tableBody.addEventListener('click', async (e) => {
@@ -213,8 +235,9 @@
                             passwordInput.required = false;
                             passwordLabel.textContent = 'New Password (leave blank to keep)';
                             formTitle.textContent = 'Edit User';
-                            cancelBtn.classList.remove('d-none');
-                            window.scrollTo({ top: userForm.offsetTop - 80, behavior: 'smooth' });
+                            formSubtitle.textContent = `Update credentials and access for ${u.name || 'user'}.`;
+                            saveBtn.innerHTML = '<i class="bi bi-save me-1"></i> Update User';
+                            recordModal.show();
                         }
                     } catch (err) {
                         showFlash('danger', err.message);
@@ -224,7 +247,6 @@
 
             userForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const saveBtn = document.getElementById('saveBtn');
                 saveBtn.disabled = true;
 
                 const payload = {
@@ -238,11 +260,12 @@
 
                 try {
                     const res = await KaringApi.saveUser(payload);
+                    recordModal.hide();
                     showFlash('success', res.message || 'Saved user successfully.');
                     resetForm();
                     loadUsers(currentPage, currentSearch);
                 } catch (err) {
-                    showFlash('danger', err.message);
+                    alert(err.message || 'Error saving user.');
                 } finally {
                     saveBtn.disabled = false;
                 }

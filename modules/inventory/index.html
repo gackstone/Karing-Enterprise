@@ -35,7 +35,7 @@
                 </div>
                 <div class="module-actions">
                     <a class="btn btn-outline-primary" href="/index.html"><i class="bi bi-house"></i> Dashboard</a>
-                    <button class="btn btn-primary" id="addNewBtn"><i class="bi bi-plus-lg"></i> Add New</button>
+                    <button class="btn btn-primary" id="openAddModalBtn"><i class="bi bi-plus-lg"></i> Add Record</button>
                 </div>
             </section>
 
@@ -46,133 +46,147 @@
                 <article class="summary-tile"><i class="bi bi-shield-check"></i><div><small>Access</small><strong>Admin</strong></div></article>
             </section>
 
-            <section class="module-grid-2">
-                <div class="module-table-wrap">
-                    <div class="module-panel border-0 border-bottom rounded-0">
-                        <h2>Product & Inventory List</h2>
-                        <p>Search, edit, or delete existing records.</p>
-                        <form class="filter-bar" id="searchForm">
-                            <input class="form-control" type="search" id="searchInput" placeholder="Search records">
-                            <select class="form-select" disabled><option>All Records</option></select>
-                            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> Search</button>
-                        </form>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th style="width: 50px;">Image</th>
-                                    <th>SKU</th>
-                                    <th>Name</th>
-                                    <th>Category</th>
-                                    <th>Selling Price</th>
-                                    <th>Stock</th>
-                                    <th>Reorder Level</th>
-                                    <th>Active</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tableBody">
-                                <tr><td colspan="9" class="text-center text-muted py-4">Loading products...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="module-panel border-0 border-top rounded-0">
-                        <nav aria-label="Pagination">
-                            <ul class="pagination mb-0" id="pagination"></ul>
-                        </nav>
-                    </div>
-                </div>
-
-                <aside class="module-panel">
-                    <h2 id="formTitle">Add Record</h2>
-                    <p class="mb-3">Fields marked as required must be completed before saving.</p>
-                    <form class="quick-form" id="entityForm">
-                        <input type="hidden" id="recordId" value="0">
-                        <div>
-                            <label for="sku">SKU</label>
-                            <input class="form-control" id="sku" name="sku" type="text" required placeholder="e.g. KE-PROD-001">
-                        </div>
-                        <div>
-                            <label for="barcode">Barcode</label>
-                            <div class="input-group">
-                                <input class="form-control" id="barcode" name="barcode" type="text" placeholder="Optional barcode">
-                                <button class="btn btn-outline-secondary" type="button" id="scanInventoryBarcodeBtn" title="Scan barcode" aria-label="Scan barcode">
-                                    <i class="bi bi-upc-scan" aria-hidden="true"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div>
-                            <label for="name">Product Name</label>
-                            <input class="form-control" id="name" name="name" type="text" required placeholder="Full product title">
-                        </div>
-                        <div>
-                            <label for="category">Category</label>
-                            <input class="form-control" id="category" name="category" type="text" required placeholder="Grocery, Beverages, etc.">
-                        </div>
-                        <div>
-                            <label for="cost_price">Cost Price</label>
-                            <input class="form-control" id="cost_price" name="cost_price" type="number" step="0.01" min="0" required value="0">
-                        </div>
-                        <div>
-                            <label for="selling_price">Selling Price</label>
-                            <input class="form-control" id="selling_price" name="selling_price" type="number" step="0.01" min="0" required value="0">
-                        </div>
-                        <div>
-                            <label for="stock_quantity">Stock</label>
-                            <input class="form-control" id="stock_quantity" name="stock_quantity" type="number" step="any" min="0" required value="0">
-                        </div>
-                        <div>
-                            <label for="unit">Unit</label>
-                            <select class="form-select" id="unit" name="unit" required>
-                                <option value="pcs">Piece (pcs)</option>
-                                <option value="kg">Kilogram (kg)</option>
-                                <option value="g">Gram (g)</option>
-                                <option value="L">Litre (L)</option>
-                                <option value="ml">Millilitre (ml)</option>
-                                <option value="bottle">Bottle</option>
-                                <option value="packet">Packet</option>
-                                <option value="box">Box</option>
-                                <option value="tray">Tray</option>
-                                <option value="dozen">Dozen</option>
-                                <option value="loaf">Loaf</option>
-                                <option value="carton">Carton</option>
-                                <option value="sack">Sack</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="reorder_level">Reorder Level</label>
-                            <input class="form-control" id="reorder_level" name="reorder_level" type="number" step="any" min="0" required value="5">
-                        </div>
-                        <div>
-                            <label for="is_active">Active</label>
-                            <select class="form-select" id="is_active" name="is_active">
-                                <option value="1">Yes</option>
-                                <option value="0">No</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="productImage">Product Image</label>
-                            <input class="form-control" id="productImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-                            <input type="hidden" id="imageUrl" name="image_url" value="">
-                            <div id="imagePreviewContainer" class="mt-2 d-none">
-                                <div class="d-flex align-items-center gap-2">
-                                    <img id="imagePreview" src="" alt="Product preview" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--ui-border);">
-                                    <button class="btn btn-sm btn-outline-danger" type="button" id="removeImageBtn"><i class="bi bi-trash"></i> Remove</button>
-                                </div>
-                            </div>
-                            <small class="text-muted d-block mt-1">Formats: JPEG, PNG, WebP, GIF (Max 5 MB)</small>
-                        </div>
-                        <div class="d-flex gap-2 mt-2">
-                            <button class="btn btn-primary" type="submit" id="saveBtn"><i class="bi bi-save"></i> Save</button>
-                            <button class="btn btn-outline-secondary d-none" type="button" id="cancelBtn">Cancel Edit</button>
-                        </div>
+            <section class="module-table-wrap">
+                <div class="module-panel border-0 border-bottom rounded-0">
+                    <h2>Product & Inventory List</h2>
+                    <p>Search, edit, or delete existing records.</p>
+                    <form class="filter-bar" id="searchForm">
+                        <input class="form-control" type="search" id="searchInput" placeholder="Search records">
+                        <select class="form-select" disabled><option>All Records</option></select>
+                        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> Search</button>
                     </form>
-                </aside>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">Image</th>
+                                <th>SKU</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Selling Price</th>
+                                <th>Stock</th>
+                                <th>Reorder Level</th>
+                                <th>Active</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr><td colspan="9" class="text-center text-muted py-4">Loading products...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="module-panel border-0 border-top rounded-0">
+                    <nav aria-label="Pagination">
+                        <ul class="pagination mb-0" id="pagination"></ul>
+                    </nav>
+                </div>
             </section>
         </div>
     </main>
 
+    <!-- Standardized Add / Edit Record Modal -->
+    <div class="modal fade" id="recordModal" tabindex="-1" aria-labelledby="formTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="formTitle">Add Product</h5>
+                        <small class="text-muted" id="formSubtitle">Complete product details and stock settings to save record.</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form class="quick-form" id="entityForm">
+                    <div class="modal-body">
+                        <input type="hidden" id="recordId" value="0">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="sku" class="form-label fw-semibold">SKU <span class="text-danger">*</span></label>
+                                <input class="form-control" id="sku" name="sku" type="text" required placeholder="e.g. KE-PROD-001">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="barcode" class="form-label fw-semibold">Barcode</label>
+                                <div class="input-group">
+                                    <input class="form-control" id="barcode" name="barcode" type="text" placeholder="Optional barcode">
+                                    <button class="btn btn-outline-secondary" type="button" id="scanInventoryBarcodeBtn" title="Scan barcode" aria-label="Scan barcode">
+                                        <i class="bi bi-upc-scan" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label for="name" class="form-label fw-semibold">Product Name <span class="text-danger">*</span></label>
+                                <input class="form-control" id="name" name="name" type="text" required placeholder="Full product title">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="category" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                                <input class="form-control" id="category" name="category" type="text" required placeholder="Grocery, Beverages, etc.">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="unit" class="form-label fw-semibold">Unit <span class="text-danger">*</span></label>
+                                <select class="form-select" id="unit" name="unit" required>
+                                    <option value="pcs">Piece (pcs)</option>
+                                    <option value="kg">Kilogram (kg)</option>
+                                    <option value="g">Gram (g)</option>
+                                    <option value="L">Litre (L)</option>
+                                    <option value="ml">Millilitre (ml)</option>
+                                    <option value="bottle">Bottle</option>
+                                    <option value="packet">Packet</option>
+                                    <option value="box">Box</option>
+                                    <option value="tray">Tray</option>
+                                    <option value="dozen">Dozen</option>
+                                    <option value="loaf">Loaf</option>
+                                    <option value="carton">Carton</option>
+                                    <option value="sack">Sack</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="cost_price" class="form-label fw-semibold">Cost Price <span class="text-danger">*</span></label>
+                                <input class="form-control" id="cost_price" name="cost_price" type="number" step="0.01" min="0" required value="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="selling_price" class="form-label fw-semibold">Selling Price <span class="text-danger">*</span></label>
+                                <input class="form-control" id="selling_price" name="selling_price" type="number" step="0.01" min="0" required value="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="stock_quantity" class="form-label fw-semibold">Initial Stock <span class="text-danger">*</span></label>
+                                <input class="form-control" id="stock_quantity" name="stock_quantity" type="number" step="any" min="0" required value="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="reorder_level" class="form-label fw-semibold">Reorder Level <span class="text-danger">*</span></label>
+                                <input class="form-control" id="reorder_level" name="reorder_level" type="number" step="any" min="0" required value="5">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="is_active" class="form-label fw-semibold">Status</label>
+                                <select class="form-select" id="is_active" name="is_active">
+                                    <option value="1">Active</option>
+                                    <option value="0">Disabled</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="productImage" class="form-label fw-semibold">Product Image</label>
+                                <input class="form-control" id="productImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+                                <input type="hidden" id="imageUrl" name="image_url" value="">
+                                <div id="imagePreviewContainer" class="mt-2 d-none">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img id="imagePreview" src="" alt="Product preview" style="width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--ui-border);">
+                                        <button class="btn btn-sm btn-outline-danger" type="button" id="removeImageBtn"><i class="bi bi-trash"></i> Remove</button>
+                                    </div>
+                                </div>
+                                <small class="text-muted d-block mt-1">Formats: JPEG, PNG, WebP, GIF (Max 5 MB)</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-primary" type="submit" id="saveBtn"><i class="bi bi-save me-1"></i> Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/api.js"></script>
     <script src="/assets/js/layout.js"></script>
     <script src="/assets/js/scanner.js"></script>
@@ -226,8 +240,11 @@
             const searchInput = document.getElementById('searchInput');
             const entityForm = document.getElementById('entityForm');
             const formTitle = document.getElementById('formTitle');
-            const cancelBtn = document.getElementById('cancelBtn');
+            const formSubtitle = document.getElementById('formSubtitle');
+            const saveBtn = document.getElementById('saveBtn');
             const flashAlert = document.getElementById('flashAlert');
+            const recordModalEl = document.getElementById('recordModal');
+            const recordModal = new bootstrap.Modal(recordModalEl);
 
             function showFlash(type, msg) {
                 flashAlert.className = `alert alert-${type} mb-3`;
@@ -238,7 +255,7 @@
             async function loadRecords(page = 1, q = '') {
                 currentPage = page;
                 currentSearch = q;
-                tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Loading...</td></tr>';
+                tableBody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Loading...</td></tr>';
 
                 try {
                     const res = await KaringApi.getEntityList(entity, q, page, 10);
@@ -247,7 +264,7 @@
                     document.getElementById('statPage').textContent = `${res.page} / ${res.pages}`;
 
                     if (!res.rows || res.rows.length === 0) {
-                        tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">No records found.</td></tr>';
+                        tableBody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">No records found.</td></tr>';
                     } else {
                         tableBody.innerHTML = res.rows.map((row) => {
                             const qty = Number(row.stock_quantity);
@@ -315,8 +332,10 @@
                 loadRecords(1, searchInput.value.trim());
             });
 
-            document.getElementById('addNewBtn').addEventListener('click', resetForm);
-            cancelBtn.addEventListener('click', resetForm);
+            document.getElementById('openAddModalBtn').addEventListener('click', () => {
+                resetForm();
+                recordModal.show();
+            });
 
             const productImageInput = document.getElementById('productImage');
             const imageUrlInput = document.getElementById('imageUrl');
@@ -380,9 +399,11 @@
                 document.getElementById('recordId').value = '0';
                 entityForm.reset();
                 setImagePreview('');
+                document.getElementById('unit').value = 'pcs';
                 document.getElementById('is_active').value = '1';
-                formTitle.textContent = 'Add Record';
-                cancelBtn.classList.add('d-none');
+                formTitle.textContent = 'Add Product';
+                formSubtitle.textContent = 'Complete product details and stock settings to save record.';
+                saveBtn.innerHTML = '<i class="bi bi-save me-1"></i> Save Product';
             }
 
             tableBody.addEventListener('click', async (e) => {
@@ -443,9 +464,10 @@
                             document.getElementById('reorder_level').value = r.reorder_level || 5;
                             document.getElementById('is_active').value = (r.is_active === undefined || r.is_active === null || r.is_active) ? '1' : '0';
                             setImagePreview(r.image_url || '');
-                            formTitle.textContent = 'Edit Record';
-                            cancelBtn.classList.remove('d-none');
-                            window.scrollTo({ top: entityForm.offsetTop - 80, behavior: 'smooth' });
+                            formTitle.textContent = 'Edit Product';
+                            formSubtitle.textContent = `Update details for ${r.name || 'product'}.`;
+                            saveBtn.innerHTML = '<i class="bi bi-save me-1"></i> Update Product';
+                            recordModal.show();
                         }
                     } catch (err) {
                         showFlash('danger', err.message);
@@ -468,7 +490,6 @@
 
             entityForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const saveBtn = document.getElementById('saveBtn');
                 saveBtn.disabled = true;
 
                 const payload = {
@@ -488,11 +509,12 @@
 
                 try {
                     const res = await KaringApi.saveEntityRecord(entity, payload);
+                    recordModal.hide();
                     showFlash('success', res.message || 'Saved successfully.');
                     resetForm();
                     loadRecords(currentPage, currentSearch);
                 } catch (err) {
-                    showFlash('danger', err.message);
+                    alert(err.message || 'Error saving product.');
                 } finally {
                     saveBtn.disabled = false;
                 }
