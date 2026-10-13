@@ -594,10 +594,8 @@
   }
 
   function money(amount) {
-    return new Intl.NumberFormat('en-KE', {
-      style: 'currency',
-      currency: 'KES'
-    }).format(Number(amount || 0));
+    const num = Number(amount || 0);
+    return `Ksh ${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 
   window.KaringLayout = {

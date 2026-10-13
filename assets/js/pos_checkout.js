@@ -193,16 +193,15 @@
         }
 
         els.productGrid.innerHTML = state.products.map((product) => {
-            const imgHtml = product.image_url
-                ? `<span class="product-card-img-wrap" aria-hidden="true"><img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" class="product-card-thumb"></span>`
-                : `<span class="product-card-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>`;
+            const hasImage = Boolean(product.image_url && String(product.image_url).trim());
+            const imgHtml = hasImage
+                ? `<div class="product-card-img-wrap" aria-hidden="true"><img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" class="product-card-thumb" loading="lazy" onerror="this.onerror=null; this.closest('.product-card-img-wrap').classList.add('is-fallback'); this.closest('.product-card-img-wrap').innerHTML='<i class=\\\'bi bi-box-seam\\\'></i>';"></div>`
+                : `<div class="product-card-img-wrap is-fallback" aria-hidden="true"><i class="bi bi-box-seam"></i></div>`;
 
             return `
-                <button class="product-card text-start" type="button" data-product-id="${product.id}">
+                <button class="product-card text-start" type="button" data-product-id="${product.id}" title="${escapeHtml(product.name)}">
                     ${imgHtml}
                     <div class="product-name">${escapeHtml(product.name)}</div>
-                    <div class="product-code">SKU: ${escapeHtml(product.sku)}</div>
-                    <div class="product-stock">Stock: ${Number(product.stock)}</div>
                     <div class="product-price">${money(product.price)}</div>
                 </button>
             `;
