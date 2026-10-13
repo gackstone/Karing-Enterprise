@@ -267,10 +267,14 @@
                     </div>
                 ` : '';
 
+                const logoHtml = (biz.logo_url && biz.logo_url !== 'KE' && biz.logo_url !== 'default')
+                    ? `<div class="mb-2"><img src="${KaringLayout.escapeHtml(biz.logo_url)}" alt="${KaringLayout.escapeHtml(biz.name || 'Store Logo')}" style="max-height: 48px; max-width: 140px; object-fit: contain;"></div>`
+                    : `<div class="receipt-logo-mark">${KaringLayout.escapeHtml((biz.name || 'KE').slice(0, 2).toUpperCase())}</div>`;
+
                 receiptCard.innerHTML = `
                     <div class="text-center mb-2">
-                        <div class="receipt-logo-mark">KE</div>
-                        <h1 class="receipt-header-title">${KaringLayout.escapeHtml(biz.name || 'Karing Enterprise')}</h1>
+                        ${logoHtml}
+                        <h1 class="receipt-header-title">${KaringLayout.escapeHtml(biz.name || 'BizzFlow POS')}</h1>
                         ${branchHtml}
                         ${contactHtml}
                     </div>

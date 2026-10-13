@@ -84,10 +84,10 @@
     const settings = (window.KaringApi && typeof window.KaringApi.getStoredSettings === 'function')
       ? (window.KaringApi.getStoredSettings() || {})
       : {};
-    return {
-      businessName: String(settings.biz_name || 'Karing Enterprise').trim() || 'Karing Enterprise',
-      branchName: String(settings.biz_branch || 'Main Branch').trim() || 'Main Branch'
-    };
+    const businessName = String(settings.business_name || settings.biz_name || 'BizzFlow POS').trim() || 'BizzFlow POS';
+    const branchName = String(settings.branch_name || settings.biz_branch || 'Main Branch').trim() || 'Main Branch';
+    const logoUrl = String(settings.logo_url || settings.biz_logo_url || '').trim();
+    return { businessName, branchName, logoUrl };
   }
 
   function initLayout(options = {}) {
@@ -110,58 +110,37 @@
       }
     }
 
-    renderDemoBanner(user);
     renderTopbar(user);
     renderSidebar(user);
     applySidebarCollapsed(readSidebarCollapsed());
-    setupOnlineStatusListeners();
     startClock();
-  }
-
-  function renderDemoBanner(user) {
-    if (!user || (!user.is_demo && user.email !== 'demo@bizzflowpos.com' && user.id !== 999999)) {
-      return;
-    }
-
-    if (document.getElementById('bizzflowDemoBanner')) return;
-
-    const banner = document.createElement('div');
-    banner.id = 'bizzflowDemoBanner';
-    banner.className = 'demo-mode-top-banner';
-    banner.setAttribute('role', 'alert');
-    banner.innerHTML = `
-      <div class="demo-banner-content">
-        <div class="demo-banner-text">
-          <span class="demo-badge">LIVE DEMO MODE</span>
-          <span>You are exploring <strong>BizzFlow POS Interactive Demo</strong> with sample Kenyan business data. Real records are protected.</span>
-        </div>
-        <div class="demo-banner-actions">
-          <a href="/modules/pos/pos_checkout.html" class="demo-banner-btn demo-banner-btn-secondary"><i class="bi bi-cart3"></i> Try POS Checkout</a>
-          <button type="button" id="exitDemoBtn" class="demo-banner-btn demo-banner-btn-exit"><i class="bi bi-box-arrow-right"></i> Exit Demo</button>
-        </div>
-      </div>
-    `;
-
-    document.body.insertBefore(banner, document.body.firstChild);
-    document.body.classList.add('has-demo-banner');
-
-    const exitBtn = document.getElementById('exitDemoBtn');
-    if (exitBtn) {
-      exitBtn.addEventListener('click', () => {
-        window.KaringApi.clearSession();
-        window.location.href = '/landing.html';
-      });
-    }
   }
 
   function renderTopbar(user) {
     const topbarContainer = document.getElementById('appTopbar');
     if (!topbarContainer) return;
 
-    const isOnline = typeof navigator !== 'undefined' && navigator.onLine !== false;
-    const statusClass = isOnline ? 'is-online' : 'is-offline';
-    const statusText = isOnline ? 'Online' : 'Offline';
     const brand = getStoreBranding();
+    const userName = user ? escapeHtml(user.name) : 'Staff Member';
+    const role = user ? user.role : '';
+    const roleLabel = escapeHtml(getRoleLabel(role));
+    const initials = escapeHtml(getInitials(user ? user.name : 'KE'));
+    const isDemo = Boolean(user && (user.is_demo || user.email === 'demo@bizzflowpos.com' || user.id === 999999));
+
+    // Logo / Brand Mark for authenticated topbar
+    let brandMarkHtml = '';
+    if (brand.logoUrl && brand.logoUrl !== 'KE' && brand.logoUrl !== 'default') {
+      brandMarkHtml = `<span class="brand-mark" style="background: transparent; padding: 0; overflow: hidden;"><img src="${escapeHtml(brand.logoUrl)}" alt="${escapeHtml(brand.businessName)}" width="28" height="28" style="display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 4px;"></span>`;
+    } else {
+      brandMarkHtml = `<span class="brand-mark" style="background: var(--ui-brand); color: #ffffff; font-weight: 700; border-radius: 6px;">${escapeHtml(getInitials(brand.businessName))}</span>`;
+    }
+
+    const demoActionHtml = isDemo ? `
+      <div class="topbar-dropdown-divider"></div>
+      <button type="button" id="topbarExitDemoBtn" class="topbar-dropdown-item text-warning fw-semibold">
+          <i class="bi bi-box-arrow-right text-warning"></i> Exit Demo Mode
+      </button>
+    ` : '';
 
     const topbarHtml = `
       <nav class="pos-topbar">
@@ -169,40 +148,99 @@
               <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="appSidebar">
                   <i class="bi bi-list" aria-hidden="true"></i>
               </button>
-              <a class="topbar-brand-link" href="/index.html" title="BizzFlow POS">
-                  <span class="brand-mark" style="background: transparent; padding: 0;"><img src="/assets/img/brand/bizzflow-mark.svg" alt="BizzFlow" width="28" height="28" style="display: block;"></span>
-                  <span class="brand-name">${escapeHtml(brand.businessName || 'BizzFlow POS')}</span>
+              <a class="topbar-brand-link" href="/index.html" title="${escapeHtml(brand.businessName)}">
+                  ${brandMarkHtml}
+                  <span class="brand-name">${escapeHtml(brand.businessName)}</span>
               </a>
               <span class="topbar-branch-sep" aria-hidden="true">/</span>
               <span class="topbar-branch-name">${escapeHtml(brand.branchName)}</span>
           </div>
           <div class="topbar-meta">
-              <span id="networkStatusPill" class="topbar-status-pill ${statusClass}" role="status" aria-live="polite">
-                  <span class="status-dot" aria-hidden="true"></span>
-                  <span id="networkStatusText">${statusText}</span>
-              </span>
-              <span id="posClock" class="topbar-clock"></span>
+              <span id="posClock" class="topbar-clock d-none d-sm-inline-block"></span>
+
+              <div class="topbar-account-wrap" id="topbarAccountWrap">
+                  <button type="button" class="topbar-account-btn" id="topbarAccountBtn" aria-expanded="false" aria-haspopup="true" title="Account settings & profile">
+                      <span class="topbar-account-avatar">${initials}</span>
+                      <span class="topbar-account-label d-none d-md-flex">
+                          <span class="topbar-account-name">${userName}</span>
+                          <span class="topbar-account-biz">${escapeHtml(brand.businessName)}</span>
+                      </span>
+                      <i class="bi bi-chevron-down ms-1" style="font-size: 0.75rem; color: var(--ui-muted-fg);"></i>
+                  </button>
+
+                  <div class="topbar-account-dropdown" id="topbarAccountDropdown" role="menu">
+                      <div class="topbar-dropdown-header">
+                          <div class="topbar-dropdown-bizname">${escapeHtml(brand.businessName)}</div>
+                          <div class="topbar-dropdown-username">${userName}</div>
+                          <span class="topbar-dropdown-role">${roleLabel}</span>
+                      </div>
+                      ${role ? `
+                      <a href="/modules/settings/index.html" class="topbar-dropdown-item" role="menuitem">
+                          <i class="bi bi-gear"></i> Store Settings
+                      </a>
+                      ` : ''}
+                      <a href="/modules/pos/pos_checkout.html" class="topbar-dropdown-item" role="menuitem">
+                          <i class="bi bi-cart3"></i> POS Terminal
+                      </a>
+                      ${demoActionHtml}
+                      <div class="topbar-dropdown-divider"></div>
+                      <button type="button" id="topbarLogoutBtn" class="topbar-dropdown-item text-danger" role="menuitem">
+                          <i class="bi bi-box-arrow-right"></i> Sign Out
+                      </button>
+                  </div>
+              </div>
           </div>
       </nav>
     `;
 
     topbarContainer.innerHTML = topbarHtml;
     setupMobileMenuToggle();
+    setupAccountDropdown();
   }
 
-  function setupOnlineStatusListeners() {
-    function updateOnlineStatus() {
-      const pill = document.getElementById('networkStatusPill');
-      const text = document.getElementById('networkStatusText');
-      if (!pill || !text) return;
-      const online = typeof navigator !== 'undefined' && navigator.onLine !== false;
-      pill.classList.toggle('is-online', online);
-      pill.classList.toggle('is-offline', !online);
-      text.textContent = online ? 'Online' : 'Offline';
+  function setupAccountDropdown() {
+    const btn = document.getElementById('topbarAccountBtn');
+    const dropdown = document.getElementById('topbarAccountDropdown');
+    const wrap = document.getElementById('topbarAccountWrap');
+    if (!btn || !dropdown) return;
+
+    function toggle(e) {
+      if (e) e.stopPropagation();
+      const isOpen = dropdown.classList.contains('show');
+      if (isOpen) {
+        dropdown.classList.remove('show');
+        btn.setAttribute('aria-expanded', 'false');
+      } else {
+        dropdown.classList.add('show');
+        btn.setAttribute('aria-expanded', 'true');
+      }
     }
 
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
+    btn.addEventListener('click', toggle);
+
+    document.addEventListener('click', (e) => {
+      if (wrap && !wrap.contains(e.target)) {
+        dropdown.classList.remove('show');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    const logoutBtn = document.getElementById('topbarLogoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.KaringApi.logout();
+      });
+    }
+
+    const exitDemoBtn = document.getElementById('topbarExitDemoBtn');
+    if (exitDemoBtn) {
+      exitDemoBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.KaringApi.clearSession();
+        window.location.href = '/landing.html';
+      });
+    }
   }
 
   function setupMobileMenuToggle() {
@@ -314,14 +352,21 @@
       </div>
     ` : '';
 
+    // Logo / Brand Mark for authenticated sidebar
+    let sidebarBrandMarkHtml = '';
+    if (brand.logoUrl && brand.logoUrl !== 'KE' && brand.logoUrl !== 'default') {
+      sidebarBrandMarkHtml = `<span class="brand-mark" style="background: transparent; padding: 0; overflow: hidden;"><img src="${escapeHtml(brand.logoUrl)}" alt="${escapeHtml(brand.businessName)}" width="28" height="28" style="display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 4px;"></span>`;
+    } else {
+      sidebarBrandMarkHtml = `<span class="brand-mark" style="background: var(--ui-brand); color: #ffffff; font-weight: 700; border-radius: 6px;">${escapeHtml(getInitials(brand.businessName))}</span>`;
+    }
+
     sidebarContainer.innerHTML = `
       <aside class="app-sidebar">
           <div class="sidebar-brand-header">
-              <a class="sidebar-brand-link" href="/index.html" title="BizzFlow POS">
-                  <span class="brand-mark" style="background: transparent; padding: 0;"><img src="/assets/img/brand/bizzflow-mark.svg" alt="BizzFlow" width="28" height="28" style="display: block;"></span>
-                  <span class="sidebar-brand-text">BizzFlow POS</span>
+              <a class="sidebar-brand-link" href="/index.html" title="${escapeHtml(brand.businessName)}">
+                  ${sidebarBrandMarkHtml}
+                  <span class="sidebar-brand-text">${escapeHtml(brand.businessName)}</span>
               </a>
-              <span class="sidebar-role-pill">${roleLabel}</span>
               <button id="sidebarCollapseBtn" class="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
                   <i class="bi bi-chevron-left" aria-hidden="true"></i>
               </button>
@@ -336,20 +381,12 @@
               <div class="sidebar-secondary-nav">
                   <a href="#" id="pwaInstallSidebarBtn" data-pwa-install-btn class="sidebar-secondary-link d-none" hidden="hidden" title="Install BizzFlow POS" aria-label="Install BizzFlow POS">
                       <i class="bi bi-download" aria-hidden="true"></i>
-                      <span class="side-nav-label">Install BizzFlow POS</span>
+                      <span class="side-nav-label">Install App</span>
                   </a>
                   <a href="#" id="logoutBtn" class="sidebar-secondary-link" title="Logout">
                       <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                       <span class="side-nav-label">Logout</span>
                   </a>
-              </div>
-
-              <div class="sidebar-user-card" title="${userName} (${roleLabel})">
-                  <span class="sidebar-user-avatar" aria-hidden="true">${initials}</span>
-                  <div class="sidebar-user-info">
-                      <div class="sidebar-user-name">${userName}</div>
-                      <div class="sidebar-user-sub">${escapeHtml(brand.businessName)}</div>
-                  </div>
               </div>
           </div>
       </aside>

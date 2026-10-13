@@ -143,9 +143,28 @@
                                 <label for="s_website">Website</label>
                                 <input class="form-control" id="s_website" type="url" value="https://www.karingpos.shop">
                             </div>
-                            <div>
-                                <label for="s_logo_url">Business Logo URL / Mark</label>
-                                <input class="form-control" id="s_logo_url" type="text" placeholder="KE (Default brand mark)">
+                            <div class="col-12 border p-3 rounded-3 bg-light">
+                                <label class="form-label fw-bold mb-1">Business Logo &amp; Receipt Branding</label>
+                                <p class="text-muted small mb-2">Upload your store or company logo (PNG, JPEG, WebP, max 2MB). This logo will appear in your dashboard sidebar, topbar, and printable thermal receipts.</p>
+                                <div class="d-flex align-items-center gap-3 flex-wrap">
+                                    <div id="logoPreviewContainer" style="width: 64px; height: 64px; border: 2px dashed var(--ui-border); border-radius: 8px; display: grid; place-items: center; background: #ffffff; overflow: hidden; flex-shrink: 0;">
+                                        <span id="logoPreviewPlaceholder" class="text-muted small fw-bold">KE</span>
+                                        <img id="logoPreviewImg" src="" alt="Store Logo" class="d-none" style="width: 100%; height: 100%; object-fit: contain;">
+                                    </div>
+                                    <div class="d-flex flex-column gap-1 flex-grow-1" style="min-width: 220px;">
+                                        <div class="d-flex gap-2">
+                                            <input type="file" id="logoFileInput" accept="image/png, image/jpeg, image/webp" class="d-none">
+                                            <button type="button" class="btn btn-outline-primary btn-sm" id="selectLogoBtn">
+                                                <i class="bi bi-upload"></i> Choose Logo
+                                            </button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm d-none" id="removeLogoBtn">
+                                                <i class="bi bi-trash"></i> Remove
+                                            </button>
+                                        </div>
+                                        <span class="text-muted" style="font-size: 0.75rem;" id="logoFileNotice">Accepted formats: PNG, JPG, WebP (up to 2MB).</span>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="s_logo_url" value="KE">
                             </div>
                             <div>
                                 <label for="s_kra_pin">Tax / VAT Registration (KRA PIN)</label>
@@ -794,6 +813,91 @@
                 flashAlert.classList.remove('d-none');
             }
 
+            const logoPreviewImg = document.getElementById('logoPreviewImg');
+            const logoPreviewPlaceholder = document.getElementById('logoPreviewPlaceholder');
+            const removeLogoBtn = document.getElementById('removeLogoBtn');
+            const logoFileInput = document.getElementById('logoFileInput');
+            const selectLogoBtn = document.getElementById('selectLogoBtn');
+            const logoFileNotice = document.getElementById('logoFileNotice');
+
+            function updateLogoPreview(logoUrl, bizName) {
+                const hiddenInput = document.getElementById('s_logo_url');
+                if (hiddenInput) hiddenInput.value = logoUrl || 'KE';
+
+                if (logoUrl && logoUrl !== 'KE' && logoUrl !== 'default') {
+                    logoPreviewImg.src = logoUrl;
+                    logoPreviewImg.classList.remove('d-none');
+                    logoPreviewPlaceholder.classList.add('d-none');
+                    if (removeLogoBtn) removeLogoBtn.classList.remove('d-none');
+                } else {
+                    logoPreviewImg.src = '';
+                    logoPreviewImg.classList.add('d-none');
+                    logoPreviewPlaceholder.textContent = (bizName || 'KE').slice(0, 2).toUpperCase();
+                    logoPreviewPlaceholder.classList.remove('d-none');
+                    if (removeLogoBtn) removeLogoBtn.classList.add('d-none');
+                }
+            }
+
+            if (selectLogoBtn && logoFileInput) {
+                selectLogoBtn.addEventListener('click', () => logoFileInput.click());
+                logoFileInput.addEventListener('change', async (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+
+                    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+                        alert('Please choose a valid PNG, JPEG, or WebP image file.');
+                        logoFileInput.value = '';
+                        return;
+                    }
+
+                    if (file.size > 2 * 1024 * 1024) {
+                        alert('Image size exceeds 2 MB limit. Please select a smaller image.');
+                        logoFileInput.value = '';
+                        return;
+                    }
+
+                    selectLogoBtn.disabled = true;
+                    selectLogoBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Uploading...';
+                    logoFileNotice.textContent = 'Processing and uploading logo...';
+
+                    const reader = new FileReader();
+                    reader.onload = async () => {
+                        const base64Data = reader.result;
+                        try {
+                            const res = await KaringApi.uploadBusinessLogo(base64Data, file.name, file.type);
+                            if (res && res.image_url) {
+                                updateLogoPreview(res.image_url, document.getElementById('s_business_name').value);
+                                logoFileNotice.textContent = 'Logo uploaded! Click "Save Settings" below to persist.';
+                                showFlash('success', 'Logo uploaded successfully. Remember to save settings.');
+                            } else {
+                                throw new Error(res.message || 'Upload failed');
+                            }
+                        } catch (err) {
+                            showFlash('danger', 'Failed to upload logo: ' + err.message);
+                            logoFileNotice.textContent = 'Upload failed. You can retry with a different image.';
+                        } finally {
+                            selectLogoBtn.disabled = false;
+                            selectLogoBtn.innerHTML = '<i class="bi bi-upload"></i> Choose Logo';
+                            logoFileInput.value = '';
+                        }
+                    };
+                    reader.onerror = () => {
+                        selectLogoBtn.disabled = false;
+                        selectLogoBtn.innerHTML = '<i class="bi bi-upload"></i> Choose Logo';
+                        logoFileInput.value = '';
+                        alert('Failed to read selected image file.');
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            if (removeLogoBtn) {
+                removeLogoBtn.addEventListener('click', () => {
+                    updateLogoPreview('KE', document.getElementById('s_business_name').value);
+                    logoFileNotice.textContent = 'Logo reset to default. Click "Save Settings" to persist.';
+                });
+            }
+
             function populateForm(settingsObj) {
                 const merged = { ...DEFAULT_SETTINGS, ...(settingsObj || {}) };
                 FIELD_KEYS.forEach((key) => {
@@ -808,6 +912,8 @@
                         el.disabled = true;
                     }
                 });
+
+                updateLogoPreview(merged.logo_url, merged.business_name);
 
                 document.getElementById('statBranchName').textContent = merged.branch_name || 'Main Branch';
                 document.getElementById('statScannerStatus').textContent = merged.scan_enabled ? 'Enabled' : 'Disabled';

@@ -43,39 +43,6 @@
             justify-content: center;
             z-index: 5;
         }
-        .demo-divider {
-            display: flex;
-            align-items: center;
-            text-align: center;
-            margin: 1.5rem 0;
-            color: var(--ui-muted-fg);
-            font-size: 0.85rem;
-        }
-        .demo-divider::before,
-        .demo-divider::after {
-            content: '';
-            flex: 1;
-            border-bottom: 1px solid var(--ui-border);
-        }
-        .demo-divider span {
-            padding: 0 0.75rem;
-        }
-        .btn-demo-action {
-            background-color: #fffbeb;
-            border: 1px solid #fde68a;
-            color: #b45309;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-        }
-        .btn-demo-action:hover {
-            background-color: #fef3c7;
-            color: #92400e;
-            border-color: #fcd34d;
-        }
         .form-hint {
             font-size: 0.75rem;
             color: var(--ui-muted-fg);
@@ -151,14 +118,6 @@
                     Create Merchant Account
                 </button>
             </form>
-
-            <div class="demo-divider">
-                <span>or test without registration</span>
-            </div>
-
-            <button type="button" class="btn btn-demo-action w-100 py-2" id="startDemoBtn">
-                <i class="bi bi-play-circle-fill"></i> Explore Live Demo (Kenyan Products)
-            </button>
 
             <div class="text-center mt-4 pt-2 border-top">
                 <p class="small text-muted mb-0">
@@ -238,22 +197,6 @@
                     registerAlert.classList.remove('d-none');
                     submitBtn.disabled = false;
                     submitBtn.textContent = 'Create Merchant Account';
-                }
-            });
-
-            // Demo Session Handler
-            const startDemoBtn = document.getElementById('startDemoBtn');
-            startDemoBtn.addEventListener('click', async () => {
-                startDemoBtn.disabled = true;
-                startDemoBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Launching Demo...';
-                try {
-                    await KaringApi.startDemoSession();
-                    window.location.href = '/index.html';
-                } catch (err) {
-                    registerAlert.textContent = 'Could not initialize demo session: ' + err.message;
-                    registerAlert.classList.remove('d-none');
-                    startDemoBtn.disabled = false;
-                    startDemoBtn.innerHTML = '<i class="bi bi-play-circle-fill"></i> Explore Live Demo (Kenyan Products)';
                 }
             });
         });

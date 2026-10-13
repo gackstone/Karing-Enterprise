@@ -195,6 +195,18 @@
       });
     },
 
+    async uploadBusinessLogo(fileOrBase64, fileName = '', mimeType = '') {
+      return request('/upload', {
+        method: 'POST',
+        body: JSON.stringify({
+          image: fileOrBase64,
+          fileName,
+          mimeType,
+          type: 'logo'
+        })
+      });
+    },
+
     async deleteEntityRecord(entity, id) {
       return request('/entities', {
         method: 'POST',
