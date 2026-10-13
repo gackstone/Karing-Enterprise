@@ -165,7 +165,7 @@
 
         /* Hero Hardware & Showcase Composition */
         .bf-hero-showcase {
-            max-width: 1040px;
+            max-width: 820px;
             margin: 3.5rem auto 0;
             position: relative;
         }
@@ -173,41 +173,54 @@
         .bf-hero-card {
             background: #ffffff;
             border: 1px solid var(--bf-border);
-            border-radius: 20px;
-            padding: 24px;
-            box-shadow: var(--bf-shadow-lg);
+            border-radius: 24px;
+            padding: 16px;
+            box-shadow: 0 20px 48px -12px rgba(10, 52, 50, 0.16);
             position: relative;
-            overflow: hidden;
+            overflow: visible;
+            transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                        box-shadow 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                        border-color 320ms ease;
+        }
+
+        .bf-hero-card:hover {
+            transform: translateY(-4px) scale(1.015);
+            box-shadow: 0 28px 60px -10px rgba(10, 169, 76, 0.22), 0 12px 28px -6px rgba(10, 52, 50, 0.14);
+            border-color: rgba(10, 169, 76, 0.35);
         }
 
         .bf-showcase-img {
             width: 100%;
             height: auto;
-            max-height: 520px;
-            object-fit: cover;
-            object-position: center 38%;
-            border-radius: 14px;
+            aspect-ratio: 817 / 1024;
+            object-fit: contain;
+            object-position: center;
+            border-radius: 16px;
             display: block;
+            transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        .bf-showcase-badge {
-            position: absolute;
-            bottom: 38px;
-            left: 38px;
-            background: rgba(10, 52, 50, 0.92);
-            color: #ffffff;
-            backdrop-filter: blur(8px);
-            padding: 12px 20px;
-            border-radius: 12px;
-            display: flex;
+        .bf-hero-card:hover .bf-showcase-img {
+            transform: scale(1.008);
+        }
+
+        .bf-showcase-caption {
+            margin-top: 1.25rem;
+            display: inline-flex;
             align-items: center;
-            gap: 12px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            gap: 10px;
+            background: #ffffff;
+            border: 1px solid var(--bf-border);
+            padding: 10px 22px;
+            border-radius: 999px;
+            box-shadow: var(--bf-shadow-sm);
+            color: var(--bf-dark);
+            font-size: 0.92rem;
         }
 
-        .bf-showcase-badge i {
-            font-size: 1.6rem;
-            color: var(--bf-green-accent);
+        .bf-showcase-caption i {
+            color: var(--bf-green);
+            font-size: 1.25rem;
         }
 
         /* Buttons */
@@ -395,18 +408,36 @@
 
         .bf-promo-img-wrap {
             position: relative;
-            border-radius: 20px;
+            border-radius: 22px;
             overflow: hidden;
-            border: 2px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+            background: rgba(5, 29, 28, 0.45);
+            max-width: 520px;
+            margin: 0 auto;
+            transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                        box-shadow 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                        border-color 320ms ease;
+        }
+
+        .bf-promo-img-wrap:hover {
+            transform: translateY(-4px) scale(1.018);
+            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.5), 0 0 30px rgba(10, 169, 76, 0.35);
+            border-color: rgba(10, 169, 76, 0.6);
         }
 
         .bf-promo-img-wrap img {
             width: 100%;
             height: auto;
-            max-height: 480px;
-            object-fit: cover;
+            aspect-ratio: 819 / 1024;
+            object-fit: contain;
+            object-position: center;
             display: block;
+            transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .bf-promo-img-wrap:hover img {
+            transform: scale(1.01);
         }
 
         /* How It Works Steps */
@@ -758,10 +789,32 @@
 
         @media (max-width: 900px) {
             .bf-hero { padding: 3rem 1rem 3.5rem; }
-            .bf-promo-section { padding: 3rem 1.5rem; }
+            .bf-promo-section { padding: 2.75rem 1.5rem; }
             .bf-closing-cta { padding: 3.5rem 1.25rem; margin-bottom: 2rem; border-radius: 20px; }
-            .bf-hero-card { padding: 16px; }
-            .bf-showcase-badge { position: static; margin-top: 16px; }
+            .bf-hero-card { padding: 12px; border-radius: 20px; }
+            .bf-hero-showcase { max-width: 100%; }
+            .bf-promo-img-wrap { max-width: 100%; border-radius: 18px; }
+        }
+
+        @media (max-width: 480px) {
+            .bf-hero-card { padding: 8px; border-radius: 16px; }
+            .bf-showcase-img { border-radius: 12px; }
+            .bf-promo-img-wrap { border-radius: 14px; }
+            .bf-showcase-caption { font-size: 0.8rem; padding: 8px 14px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bf-hero-card,
+            .bf-hero-card:hover,
+            .bf-showcase-img,
+            .bf-hero-card:hover .bf-showcase-img,
+            .bf-promo-img-wrap,
+            .bf-promo-img-wrap:hover,
+            .bf-promo-img-wrap img,
+            .bf-promo-img-wrap:hover img {
+                transform: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
@@ -862,14 +915,14 @@
             <!-- Hardware & Software Showcase (Image 1 Composition) -->
             <div class="bf-hero-showcase">
                 <div class="bf-hero-card">
-                    <img src="/assets/img/marketing/pos-hardware-concept.webp" alt="BizzFlow POS Hardware &amp; Sales Management Environment" class="bf-showcase-img" loading="eager" width="819" height="1024">
-                    <div class="bf-showcase-badge d-none d-md-flex">
-                        <i class="bi bi-cpu-fill"></i>
-                        <div class="text-start">
-                            <strong class="d-block fs-6">Retail Hardware &amp; Barcode Ready</strong>
-                            <small class="text-white-50">Thermal receipt printer, barcode scanners, and weighing scale support</small>
-                        </div>
-                    </div>
+                    <picture>
+                        <source srcset="/assets/img/marketing/bizzflow-hardware-promo.webp" type="image/webp">
+                        <img src="/assets/img/marketing/bizzflow-hardware-promo.png" alt="Run Your Business with BizzFlow POS — All in One Solution" class="bf-showcase-img" loading="eager" fetchpriority="high" width="817" height="1024">
+                    </picture>
+                </div>
+                <div class="bf-showcase-caption">
+                    <i class="bi bi-cpu-fill"></i>
+                    <span><strong>Retail Hardware &amp; Barcode Ready:</strong> Touch POS terminal, barcode scanners, cash drawers &amp; receipts</span>
                 </div>
             </div>
         </div>
@@ -965,7 +1018,10 @@
                     </div>
                     <div class="col-lg-6">
                         <div class="bf-promo-img-wrap">
-                            <img src="/assets/img/marketing/pos-growth-concept.webp" alt="Growth Opportunity with BizzFlow POS" loading="lazy" width="736" height="920">
+                            <picture>
+                                <source srcset="/assets/img/marketing/bizzflow-growth-promo.webp" type="image/webp">
+                                <img src="/assets/img/marketing/bizzflow-growth-promo.jpg" alt="BizzFlow POS — Big Growth, Smarter Sales. Turn Every Sale Into Better Business" loading="lazy" width="819" height="1024">
+                            </picture>
                         </div>
                     </div>
                 </div>
