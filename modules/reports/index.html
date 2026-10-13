@@ -78,11 +78,12 @@
                                 <th>Date</th>
                                 <th>Time</th>
                                 <th>Cashier</th>
-                                <th>Sale Ref</th>
+                                <th>Ticket / Ref</th>
+                                <th>Receipt</th>
                             </tr>
                         </thead>
                         <tbody id="soldProductsBody">
-                            <tr><td colspan="8" class="text-center text-muted py-4">Loading sold products...</td></tr>
+                            <tr><td colspan="9" class="text-center text-muted py-4">Loading sold products...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -214,7 +215,12 @@
                                     <td>${KaringLayout.escapeHtml(p.date)}</td>
                                     <td>${KaringLayout.escapeHtml(p.time)}</td>
                                     <td>${KaringLayout.escapeHtml(p.cashier_name || '-')}</td>
-                                    <td><span class="text-muted small">${KaringLayout.escapeHtml(p.sale_reference || '-')}</span></td>
+                                    <td><span class="text-muted small font-monospace">${KaringLayout.escapeHtml(p.ticket_number || p.sale_reference || '-')}</span></td>
+                                    <td>
+                                        <a href="/modules/receipts/receipt.html?sale_id=${p.sale_id}" target="_blank" class="btn btn-sm btn-outline-secondary" title="View or print receipt">
+                                            <i class="bi bi-printer"></i>
+                                        </a>
+                                    </td>
                                 </tr>
                             `;
                         }).join('');

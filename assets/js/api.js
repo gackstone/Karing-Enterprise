@@ -107,7 +107,7 @@
         await request('/auth/logout', { method: 'POST' });
       } catch (e) {}
       clearSession();
-      window.location.href = '/login.html';
+      window.location.href = '/';
     },
 
     async getCurrentUser() {
@@ -146,6 +146,18 @@
       return request('/entities', {
         method: 'POST',
         body: JSON.stringify({ entity, ...payload })
+      });
+    },
+
+    async uploadProductImage(fileOrBase64, fileName = '', mimeType = '', productId = 0) {
+      return request('/upload', {
+        method: 'POST',
+        body: JSON.stringify({
+          image: fileOrBase64,
+          fileName,
+          mimeType,
+          productId
+        })
       });
     },
 
