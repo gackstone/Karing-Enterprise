@@ -431,8 +431,28 @@
 
                     if (data.status === 'success') {
                         clearInterval(timer);
-                        showAlert('success', `Payment Successful. Receipt: ${data.receipt_number || 'M-PESA confirmed'}`);
-                        window.open(`/modules/receipts/receipt.html?sale_id=${saleId}`, '_blank');
+                        const msg = `Payment Successful. Receipt: ${data.receipt_number || 'M-PESA confirmed'}`;
+                        showAlert('success', msg);
+                        if (els.checkoutAlert) {
+                            els.checkoutAlert.innerHTML = `
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <span><i class="bi bi-check-circle-fill me-1"></i> ${escapeHtml(msg)}</span>
+                                    <div class="d-flex gap-2">
+                                        <a href="/modules/receipts/receipt.html?sale_id=${saleId}&auto_print=1" target="_blank" class="btn btn-sm btn-dark">
+                                            <i class="bi bi-printer"></i> Print Receipt
+                                        </a>
+                                        <a href="/modules/receipts/receipt.html?sale_id=${saleId}" target="_blank" class="btn btn-sm btn-outline-dark">
+                                            <i class="bi bi-file-earmark-text"></i> View Ticket
+                                        </a>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        try {
+                            window.open(`/modules/receipts/receipt.html?sale_id=${saleId}`, '_blank');
+                        } catch (e) {
+                            // Popup blocked by browser; buttons are available in alert
+                        }
                         resolve(data);
                     } else if (data.status === 'cancelled') {
                         clearInterval(timer);

@@ -239,8 +239,21 @@
       return request(`/reports?${params.toString()}`, { method: 'GET' });
     },
 
-    async getReceiptData(saleId) {
-      const params = new URLSearchParams({ sale_id: saleId });
+    async getReceiptData(identifier) {
+      let params;
+      if (typeof identifier === 'object' && identifier !== null) {
+        params = new URLSearchParams(identifier);
+      } else {
+        const idStr = String(identifier || '').trim();
+        const queryObj = { sale_id: idStr };
+        if (idStr && isNaN(Number(idStr))) {
+          queryObj.ticket_number = idStr;
+          queryObj.reference = idStr;
+        } else if (idStr) {
+          queryObj.id = idStr;
+        }
+        params = new URLSearchParams(queryObj);
+      }
       return request(`/receipts?${params.toString()}`, { method: 'GET' });
     },
 

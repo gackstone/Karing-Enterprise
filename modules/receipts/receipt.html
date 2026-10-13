@@ -131,6 +131,9 @@
             .d-print-none,
             #appTopbar,
             #appSidebar,
+            #mobileBottomNav,
+            .mobile-bottom-nav,
+            .mobile-nav-bar,
             .mobile-menu-btn {
                 display: none !important;
             }
@@ -200,8 +203,22 @@
     <script src="/assets/js/layout.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
+            if (window.KaringLayout && typeof window.KaringLayout.init === 'function') {
+                window.KaringLayout.init({ requireAuth: false });
+            }
+
             const params = new URLSearchParams(window.location.search);
-            const saleId = Number(params.get('sale_id') || 0);
+            const identifier = (
+                params.get('sale_id') ||
+                params.get('id') ||
+                params.get('saleId') ||
+                params.get('ticket_number') ||
+                params.get('ticket') ||
+                params.get('reference') ||
+                params.get('ref') ||
+                ''
+            ).trim();
+
             const receiptCard = document.getElementById('receiptCard');
 
             // Format switchers
@@ -223,58 +240,121 @@
             if (btnA4) btnA4.addEventListener('click', () => setMode('a4'));
             if (printReceiptBtn) printReceiptBtn.addEventListener('click', () => window.print());
 
-            if (saleId <= 0) {
+            if (!identifier || identifier === '0') {
                 receiptCard.innerHTML = `
-                    <div class="alert alert-danger text-center mb-0">
-                        <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>
-                        Invalid sale identifier or ticket not found.
+                    <div class="alert alert-warning text-center mb-0 p-4">
+                        <i class="bi bi-receipt fs-1 d-block mb-2 text-secondary"></i>
+                        <h5 class="fw-bold mb-1">No Sale Selected</h5>
+                        <p class="text-muted small mb-3">Please specify a sale identifier to view or print its receipt.</p>
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="/modules/pos/pos_checkout.html" class="btn btn-sm btn-primary"><i class="bi bi-cart me-1"></i> Go to POS</a>
+                            <a href="/modules/reports/index.html" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i> Sales History</a>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const token = window.KaringApi.getToken();
+            const storedUser = window.KaringApi.getStoredUser();
+            if (!token && !storedUser && !window.KaringApi.isDemo()) {
+                receiptCard.innerHTML = `
+                    <div class="alert alert-info text-center mb-0 p-4">
+                        <i class="bi bi-shield-lock fs-1 d-block mb-2 text-primary"></i>
+                        <h5 class="fw-bold mb-1">Sign In Required</h5>
+                        <p class="text-muted small mb-3">Please sign in to your POS account to access transaction receipts.</p>
+                        <a href="/login.html" class="btn btn-sm btn-primary"><i class="bi bi-box-arrow-in-right me-1"></i> Sign In to POS</a>
                     </div>
                 `;
                 return;
             }
 
             try {
-                const data = await KaringApi.getReceiptData(saleId);
-                const s = data.sale;
-                const biz = data.business || {};
-                const items = data.items || [];
+                const data = await window.KaringApi.getReceiptData(identifier);
+                if (!data || data.success === false) {
+                    throw new Error(data && data.message ? data.message : 'Receipt not found.');
+                }
+
+                const s = data.sale || (data.receipt ? {
+                    id: data.receipt.sale_id,
+                    reference: data.receipt.reference,
+                    ticket_number: data.receipt.ticket_number,
+                    created_at: data.receipt.created_at,
+                    cashier_name: data.receipt.cashier_name,
+                    customer_name: data.receipt.customer_name,
+                    payment_method: data.receipt.payment_method,
+                    payment_status: data.receipt.payment_status || 'completed',
+                    subtotal: data.receipt.subtotal,
+                    discount: data.receipt.discount || 0,
+                    tax: data.receipt.tax || 0,
+                    total: data.receipt.total,
+                    mpesa_receipt: data.receipt.mpesa_receipt || null,
+                    mpesa_phone: data.receipt.mpesa_phone || null,
+                    mpesa_date: data.receipt.mpesa_date || null
+                } : null);
+
+                if (!s) {
+                    throw new Error('Transaction receipt record is missing or could not be decoded.');
+                }
+
+                const biz = data.business || (data.receipt && data.receipt.store) || {};
+                const items = data.items || (data.receipt && data.receipt.items) || [];
 
                 const itemsHtml = items.map((line) => {
-                    const skuDisplay = line.sku ? `<small class="text-muted d-block font-monospace">SKU: ${KaringLayout.escapeHtml(line.sku)}</small>` : '';
+                    const skuDisplay = line.sku ? `<small class="text-muted d-block font-monospace">SKU: ${window.KaringLayout.escapeHtml(line.sku)}</small>` : '';
+                    const lineName = line.product_name || line.name || 'Retail Item';
+                    const qty = Number(line.quantity || 1);
+                    const price = Number(line.unit_price || 0);
+                    const total = Number(line.line_total !== undefined ? line.line_total : (line.subtotal !== undefined ? line.subtotal : (qty * price)));
+
                     return `
                         <tr>
                             <td class="py-1">
-                                <div class="fw-semibold">${KaringLayout.escapeHtml(line.name)}</div>
+                                <div class="fw-semibold">${window.KaringLayout.escapeHtml(lineName)}</div>
                                 ${skuDisplay}
-                                <small class="text-muted">${Number(line.quantity)} &times; ${KaringLayout.money(line.unit_price)}</small>
+                                <small class="text-muted">${qty} &times; ${window.KaringLayout.money(price)}</small>
                             </td>
-                            <td class="text-end py-1 fw-bold align-bottom">${KaringLayout.money(line.line_total)}</td>
+                            <td class="text-end py-1 fw-bold align-bottom">${window.KaringLayout.money(total)}</td>
                         </tr>
                     `;
                 }).join('');
 
-                const mpesaHtml = s.payment_method === 'mpesa' ? `
-                    <div class="receipt-summary-line"><span>M-PESA Code:</span><strong>${KaringLayout.escapeHtml(s.mpesa_receipt || 'Pending')}</strong></div>
-                    <div class="receipt-summary-line"><span>M-PESA Phone:</span><span>${KaringLayout.escapeHtml(s.mpesa_phone || '-')}</span></div>
+                const paymentMethod = String(s.payment_method || 'CASH').toUpperCase();
+                const paymentStatus = String(s.payment_status || 'PAID').toUpperCase();
+
+                const mpesaHtml = paymentMethod.includes('MPESA') || paymentMethod.includes('M-PESA') ? `
+                    <div class="receipt-summary-line"><span>M-PESA Code:</span><strong>${window.KaringLayout.escapeHtml(s.mpesa_receipt || 'Confirmed')}</strong></div>
+                    ${s.mpesa_phone ? `<div class="receipt-summary-line"><span>M-PESA Phone:</span><span>${window.KaringLayout.escapeHtml(s.mpesa_phone)}</span></div>` : ''}
                 ` : '';
 
-                const kraHtml = biz.kra_pin ? `<div class="receipt-summary-line"><span>KRA PIN:</span><span>${KaringLayout.escapeHtml(biz.kra_pin)}</span></div>` : '';
-                const branchHtml = biz.branch ? `<div class="text-muted small">${KaringLayout.escapeHtml(biz.branch)}</div>` : '';
+                const kraHtml = biz.kra_pin ? `<div class="receipt-summary-line"><span>KRA PIN:</span><span>${window.KaringLayout.escapeHtml(biz.kra_pin)}</span></div>` : '';
+                const branchHtml = biz.branch ? `<div class="text-muted small">${window.KaringLayout.escapeHtml(biz.branch)}</div>` : '';
                 const contactHtml = (biz.phone || biz.email) ? `
                     <div class="small text-muted mt-1">
-                        ${biz.phone ? `<div>Tel: ${KaringLayout.escapeHtml(biz.phone)}</div>` : ''}
-                        ${biz.email ? `<div>Email: ${KaringLayout.escapeHtml(biz.email)}</div>` : ''}
+                        ${biz.phone ? `<div>Tel: ${window.KaringLayout.escapeHtml(biz.phone)}</div>` : ''}
+                        ${biz.email ? `<div>Email: ${window.KaringLayout.escapeHtml(biz.email)}</div>` : ''}
                     </div>
                 ` : '';
 
                 const logoHtml = (biz.logo_url && biz.logo_url !== 'KE' && biz.logo_url !== 'BP' && biz.logo_url !== 'default')
-                    ? `<div class="mb-2"><img src="${KaringLayout.escapeHtml(biz.logo_url)}" alt="${KaringLayout.escapeHtml(biz.name || 'Store Logo')}" style="max-height: 48px; max-width: 140px; object-fit: contain;"></div>`
-                    : `<div class="receipt-logo-mark">${KaringLayout.escapeHtml((biz.name || 'BP').slice(0, 2).toUpperCase())}</div>`;
+                    ? `<div class="mb-2"><img src="${window.KaringLayout.escapeHtml(biz.logo_url)}" alt="${window.KaringLayout.escapeHtml(biz.name || 'Store Logo')}" style="max-height: 48px; max-width: 140px; object-fit: contain;"></div>`
+                    : `<div class="receipt-logo-mark">${window.KaringLayout.escapeHtml((biz.name || 'BP').slice(0, 2).toUpperCase())}</div>`;
+
+                const ticketCode = s.ticket_number || s.reference || ('#' + s.id);
+                let formattedDate = 'Recently';
+                try {
+                    formattedDate = s.created_at ? new Date(s.created_at).toLocaleString('en-KE') : new Date().toLocaleString('en-KE');
+                } catch (e) {}
+
+                const subtotalVal = Number(s.subtotal !== undefined ? s.subtotal : (s.total || 0));
+                const discountVal = Number(s.discount || 0);
+                const taxVal = Number(s.tax || 0);
+                const totalVal = Number(s.total || 0);
 
                 receiptCard.innerHTML = `
                     <div class="text-center mb-2">
                         ${logoHtml}
-                        <h1 class="receipt-header-title">${KaringLayout.escapeHtml(biz.name || 'BizzFlow POS')}</h1>
+                        <h1 class="receipt-header-title">${window.KaringLayout.escapeHtml(biz.name || 'BizzFlow POS')}</h1>
                         ${branchHtml}
                         ${contactHtml}
                     </div>
@@ -283,12 +363,12 @@
 
                     <div class="receipt-summary-line">
                         <span>Ticket / Ref:</span>
-                        <strong class="font-monospace">${KaringLayout.escapeHtml(s.ticket_number || s.reference)}</strong>
+                        <strong class="font-monospace">${window.KaringLayout.escapeHtml(ticketCode)}</strong>
                     </div>
-                    <div class="receipt-summary-line"><span>Date:</span><span>${KaringLayout.escapeHtml(new Date(s.created_at).toLocaleString('en-KE'))}</span></div>
-                    <div class="receipt-summary-line"><span>Cashier:</span><span>${KaringLayout.escapeHtml(s.cashier_name)}</span></div>
-                    <div class="receipt-summary-line"><span>Customer:</span><span>${KaringLayout.escapeHtml(s.customer_name)}</span></div>
-                    <div class="receipt-summary-line"><span>Payment:</span><strong>${KaringLayout.escapeHtml(s.payment_method.toUpperCase())} (${KaringLayout.escapeHtml(s.payment_status)})</strong></div>
+                    <div class="receipt-summary-line"><span>Date:</span><span>${window.KaringLayout.escapeHtml(formattedDate)}</span></div>
+                    <div class="receipt-summary-line"><span>Cashier:</span><span>${window.KaringLayout.escapeHtml(s.cashier_name || 'Cashier')}</span></div>
+                    <div class="receipt-summary-line"><span>Customer:</span><span>${window.KaringLayout.escapeHtml(s.customer_name || 'Walk-in customer')}</span></div>
+                    <div class="receipt-summary-line"><span>Payment:</span><strong>${window.KaringLayout.escapeHtml(paymentMethod)} (${window.KaringLayout.escapeHtml(paymentStatus)})</strong></div>
                     ${mpesaHtml}
                     ${kraHtml}
 
@@ -301,22 +381,22 @@
                                 <th class="text-end pb-1">Amount</th>
                             </tr>
                         </thead>
-                        <tbody>${itemsHtml}</tbody>
+                        <tbody>${itemsHtml || '<tr><td colspan="2" class="text-muted text-center py-2">Sale items completed</td></tr>'}</tbody>
                     </table>
 
                     <div class="receipt-solid-divider"></div>
 
-                    <div class="receipt-summary-line"><span>Subtotal</span><span>${KaringLayout.money(s.subtotal)}</span></div>
-                    ${s.discount > 0 ? `<div class="receipt-summary-line text-success"><span>Discount</span><span>-${KaringLayout.money(s.discount)}</span></div>` : ''}
-                    ${s.tax > 0 ? `<div class="receipt-summary-line"><span>Tax / VAT</span><span>${KaringLayout.money(s.tax)}</span></div>` : ''}
+                    <div class="receipt-summary-line"><span>Subtotal</span><span>${window.KaringLayout.money(subtotalVal)}</span></div>
+                    ${discountVal > 0 ? `<div class="receipt-summary-line text-success"><span>Discount</span><span>-${window.KaringLayout.money(discountVal)}</span></div>` : ''}
+                    ${taxVal > 0 ? `<div class="receipt-summary-line"><span>Tax / VAT</span><span>${window.KaringLayout.money(taxVal)}</span></div>` : ''}
                     
                     <div class="receipt-total-line">
                         <span>TOTAL</span>
-                        <span>${KaringLayout.money(s.total)}</span>
+                        <span>${window.KaringLayout.money(totalVal)}</span>
                     </div>
 
                     <div class="receipt-footer-text">
-                        <div>${KaringLayout.escapeHtml(biz.footer_message || 'Goods once sold are not returnable.')}</div>
+                        <div>${window.KaringLayout.escapeHtml(biz.footer_message || biz.footer || 'Goods once sold are not returnable.')}</div>
                         <small class="d-block mt-1 font-monospace">System: BizzFlow POS • Powered by Daraja</small>
                     </div>
                 `;
@@ -327,9 +407,14 @@
                 }
             } catch (err) {
                 receiptCard.innerHTML = `
-                    <div class="alert alert-danger text-center mb-0">
-                        <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>
-                        ${KaringLayout.escapeHtml(err.message || 'Error loading receipt.')}
+                    <div class="alert alert-danger text-center mb-0 p-4">
+                        <i class="bi bi-exclamation-triangle fs-1 d-block mb-2 text-danger"></i>
+                        <h5 class="fw-bold mb-1">Receipt Unavailable</h5>
+                        <p class="text-muted small mb-3">${window.KaringLayout ? window.KaringLayout.escapeHtml(err.message || 'Error loading receipt details.') : err.message}</p>
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="/modules/pos/pos_checkout.html" class="btn btn-sm btn-outline-secondary"><i class="bi bi-cart me-1"></i> Return to POS</a>
+                            <a href="/index.html" class="btn btn-sm btn-outline-secondary"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
+                        </div>
                     </div>
                 `;
             }
