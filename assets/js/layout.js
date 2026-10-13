@@ -2,6 +2,9 @@
   'use strict';
 
   const SIDEBAR_COLLAPSED_KEY = 'ke_sidebar_collapsed';
+  let activeTooltipEl = null;
+  let hoverExpandTimer = null;
+  let hoverCollapseTimer = null;
 
   function readSidebarCollapsed() {
     try {
@@ -19,12 +22,47 @@
 
   function applySidebarCollapsed(collapsed) {
     document.body.classList.toggle('sidebar-collapsed', Boolean(collapsed));
+    const sidebar = document.querySelector('.app-sidebar');
+    if (sidebar) {
+      sidebar.classList.remove('sidebar-hover-expanded');
+    }
+    hideNavTooltip();
+
     const btn = document.getElementById('sidebarCollapseBtn');
     if (btn) {
       btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-      btn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
-      btn.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      btn.setAttribute('aria-label', collapsed ? 'Expand sidebar ([)' : 'Collapse sidebar ([)');
+      btn.setAttribute('title', collapsed ? 'Expand sidebar (Shortcut: [)' : 'Collapse sidebar (Shortcut: [)');
       btn.innerHTML = `<i class="bi ${collapsed ? 'bi-chevron-right' : 'bi-chevron-left'}" aria-hidden="true"></i>`;
+    }
+  }
+
+  function showNavTooltip(targetEl, text) {
+    if (!text || window.innerWidth <= 900) return;
+    if (!document.body.classList.contains('sidebar-collapsed')) return;
+    const sidebar = document.querySelector('.app-sidebar');
+    if (sidebar && sidebar.classList.contains('sidebar-hover-expanded')) return;
+
+    if (!activeTooltipEl) {
+      activeTooltipEl = document.createElement('div');
+      activeTooltipEl.className = 'sidebar-nav-tooltip';
+      activeTooltipEl.setAttribute('role', 'tooltip');
+      document.body.appendChild(activeTooltipEl);
+    }
+
+    activeTooltipEl.textContent = text;
+    const rect = targetEl.getBoundingClientRect();
+    const top = rect.top + (rect.height / 2) - 14;
+    const left = rect.right + 10;
+
+    activeTooltipEl.style.top = `${Math.max(8, top)}px`;
+    activeTooltipEl.style.left = `${left}px`;
+    activeTooltipEl.classList.add('is-visible');
+  }
+
+  function hideNavTooltip() {
+    if (activeTooltipEl) {
+      activeTooltipEl.classList.remove('is-visible');
     }
   }
 
@@ -304,10 +342,83 @@
 
     const collapseBtn = document.getElementById('sidebarCollapseBtn');
     if (collapseBtn) {
-      collapseBtn.addEventListener('click', () => {
+      collapseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         const nextCollapsed = !document.body.classList.contains('sidebar-collapsed');
         writeSidebarCollapsed(nextCollapsed);
         applySidebarCollapsed(nextCollapsed);
+      });
+    }
+
+    const aside = sidebarContainer.querySelector('.app-sidebar');
+    if (aside) {
+      // Hover-to-expand behavior for collapsed desktop state
+      aside.addEventListener('mouseenter', () => {
+        if (window.innerWidth <= 900) return;
+        if (!document.body.classList.contains('sidebar-collapsed')) return;
+
+        clearTimeout(hoverCollapseTimer);
+        hoverExpandTimer = setTimeout(() => {
+          aside.classList.add('sidebar-hover-expanded');
+          hideNavTooltip();
+        }, 110);
+      });
+
+      aside.addEventListener('mouseleave', () => {
+        if (window.innerWidth <= 900) return;
+        clearTimeout(hoverExpandTimer);
+        hoverCollapseTimer = setTimeout(() => {
+          aside.classList.remove('sidebar-hover-expanded');
+          hideNavTooltip();
+        }, 140);
+      });
+
+      // Tooltips for collapsed state
+      const navLinks = aside.querySelectorAll('nav.side-nav a, .side-nav-bottom a, .sidebar-secondary-link');
+      navLinks.forEach((link) => {
+        const text = link.getAttribute('title') || (link.querySelector('.side-nav-label') ? link.querySelector('.side-nav-label').textContent.trim() : '');
+        if (text) {
+          link.setAttribute('data-tooltip', text);
+          link.removeAttribute('title'); // Prevent native browser tooltip collision
+        }
+
+        link.addEventListener('mouseenter', () => {
+          const tipText = link.getAttribute('data-tooltip');
+          if (tipText) {
+            showNavTooltip(link, tipText);
+          }
+        });
+
+        link.addEventListener('mouseleave', () => {
+          hideNavTooltip();
+        });
+
+        link.addEventListener('focus', () => {
+          const tipText = link.getAttribute('data-tooltip');
+          if (tipText) {
+            showNavTooltip(link, tipText);
+          }
+        });
+
+        link.addEventListener('blur', () => {
+          hideNavTooltip();
+        });
+      });
+    }
+
+    // Keyboard shortcut '[' to toggle sidebar (similar to Supabase / GitHub)
+    if (!window._sidebarKeyboardBound) {
+      window._sidebarKeyboardBound = true;
+      document.addEventListener('keydown', (e) => {
+        const target = e.target;
+        const isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable || target.tagName === 'SELECT');
+        if (isInput) return;
+
+        if (e.key === '[' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const nextCollapsed = !document.body.classList.contains('sidebar-collapsed');
+          writeSidebarCollapsed(nextCollapsed);
+          applySidebarCollapsed(nextCollapsed);
+        }
       });
     }
   }
