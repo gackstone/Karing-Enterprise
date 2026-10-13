@@ -1115,8 +1115,8 @@ textarea:focus-visible,
 .topbar-account-btn {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
-    padding: 4px 10px 4px 5px;
+    gap: 7px;
+    padding: 3px 8px 3px 3px;
     border: 1px solid var(--ui-border);
     border-radius: 999px;
     background: var(--ui-card);
@@ -1134,12 +1134,12 @@ textarea:focus-visible,
 }
 
 .topbar-account-avatar {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: 999px;
-    background: var(--ui-brand);
+    background: #059669;
     color: #ffffff;
-    font-size: .75rem;
+    font-size: .82rem;
     font-weight: 700;
     display: inline-grid;
     place-items: center;

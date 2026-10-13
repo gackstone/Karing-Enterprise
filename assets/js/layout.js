@@ -125,7 +125,7 @@
     const settings = (window.KaringApi && typeof window.KaringApi.getStoredSettings === 'function')
       ? (window.KaringApi.getStoredSettings() || {})
       : {};
-    const businessName = String(settings.business_name || settings.biz_name || 'BizzFlow POS').trim() || 'BizzFlow POS';
+    const businessName = String(settings.business_name || settings.biz_name || 'Karing Enterprise').trim() || 'Karing Enterprise';
     const branchName = String(settings.branch_name || settings.biz_branch || 'Main Branch').trim() || 'Main Branch';
     const logoUrl = String(settings.logo_url || settings.biz_logo_url || '').trim();
     return { businessName, branchName, logoUrl };
@@ -153,8 +153,51 @@
 
     renderTopbar(user);
     renderSidebar(user);
+    renderBottomNav();
     applySidebarCollapsed(readSidebarCollapsed());
     startClock();
+  }
+
+  function renderBottomNav() {
+    let navContainer = document.getElementById('mobileBottomNav');
+    if (!navContainer) {
+      navContainer = document.createElement('nav');
+      navContainer.id = 'mobileBottomNav';
+      navContainer.className = 'mobile-bottom-nav';
+      navContainer.setAttribute('aria-label', 'Mobile navigation bar');
+      document.body.appendChild(navContainer);
+    }
+
+    const currentPath = window.location.pathname;
+    const isDashboard = currentPath === '/' || currentPath === '/index.html' || currentPath.endsWith('/index.html');
+    const isSales = currentPath.includes('/modules/pos/') || currentPath.includes('pos_checkout');
+    const isProducts = currentPath.includes('/modules/inventory/');
+    const isReports = currentPath.includes('/modules/reports/');
+
+    navContainer.innerHTML = `
+      <div class="bottom-nav-inner">
+          <a href="/index.html" class="bottom-nav-item ${isDashboard ? 'active' : ''}" ${isDashboard ? 'aria-current="page"' : ''}>
+              <div class="bottom-nav-icon"><i class="bi ${isDashboard ? 'bi-house-door-fill' : 'bi-house-door'}"></i></div>
+              <span class="bottom-nav-label">Dashboard</span>
+              ${isDashboard ? '<span class="bottom-nav-pill"></span>' : ''}
+          </a>
+          <a href="/modules/pos/pos_checkout.html" class="bottom-nav-item ${isSales ? 'active' : ''}" ${isSales ? 'aria-current="page"' : ''}>
+              <div class="bottom-nav-icon"><i class="bi ${isSales ? 'bi-bar-chart-line-fill' : 'bi-bar-chart-line'}"></i></div>
+              <span class="bottom-nav-label">Sales</span>
+              ${isSales ? '<span class="bottom-nav-pill"></span>' : ''}
+          </a>
+          <a href="/modules/inventory/index.html" class="bottom-nav-item ${isProducts ? 'active' : ''}" ${isProducts ? 'aria-current="page"' : ''}>
+              <div class="bottom-nav-icon"><i class="bi ${isProducts ? 'bi-box-seam-fill' : 'bi-box-seam'}"></i></div>
+              <span class="bottom-nav-label">Products</span>
+              ${isProducts ? '<span class="bottom-nav-pill"></span>' : ''}
+          </a>
+          <a href="/modules/reports/index.html" class="bottom-nav-item ${isReports ? 'active' : ''}" ${isReports ? 'aria-current="page"' : ''}>
+              <div class="bottom-nav-icon"><i class="bi ${isReports ? 'bi-file-earmark-bar-graph-fill' : 'bi-file-earmark-bar-graph'}"></i></div>
+              <span class="bottom-nav-label">Reports</span>
+              ${isReports ? '<span class="bottom-nav-pill"></span>' : ''}
+          </a>
+      </div>
+    `;
   }
 
   function renderTopbar(user) {
@@ -173,7 +216,7 @@
     if (brand.logoUrl && brand.logoUrl !== 'KE' && brand.logoUrl !== 'BP' && brand.logoUrl !== 'default') {
       brandMarkHtml = `<span class="brand-mark" style="background: transparent; padding: 0; overflow: hidden;"><img src="${escapeHtml(brand.logoUrl)}" alt="${escapeHtml(brand.businessName)}" width="28" height="28" style="display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 4px;"></span>`;
     } else {
-      brandMarkHtml = `<span class="brand-mark" style="background: var(--ui-brand); color: #ffffff; font-weight: 700; border-radius: 6px;">${escapeHtml(getInitials(brand.businessName))}</span>`;
+      brandMarkHtml = `<span class="brand-mark" style="background: transparent; padding: 0; display: inline-flex; align-items: center; justify-content: center;"><img src="/assets/img/icons/icon.svg" alt="Brand Logo" width="28" height="28" style="display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 6px;"></span>`;
     }
 
     const demoActionHtml = isDemo ? `
@@ -429,7 +472,7 @@
     if (brand.logoUrl && brand.logoUrl !== 'KE' && brand.logoUrl !== 'BP' && brand.logoUrl !== 'default') {
       sidebarBrandMarkHtml = `<span class="brand-mark" style="background: transparent; padding: 0; overflow: hidden;"><img src="${escapeHtml(brand.logoUrl)}" alt="${escapeHtml(brand.businessName)}" width="28" height="28" style="display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 4px;"></span>`;
     } else {
-      sidebarBrandMarkHtml = `<span class="brand-mark" style="background: var(--ui-brand); color: #ffffff; font-weight: 700; border-radius: 6px;">${escapeHtml(getInitials(brand.businessName))}</span>`;
+      sidebarBrandMarkHtml = `<span class="brand-mark" style="background: transparent; padding: 0; display: inline-flex; align-items: center; justify-content: center;"><img src="/assets/img/icons/icon.svg" alt="Brand Logo" width="28" height="28" style="display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 6px;"></span>`;
     }
 
     sidebarContainer.innerHTML = `

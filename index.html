@@ -7,8 +7,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="BizzFlow POS">
-    <title>BizzFlow POS — Dashboard</title>
+    <meta name="apple-mobile-web-app-title" content="Karing POS">
+    <title>Dashboard — Karing POS</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icons/favicon-32x32.png">
     <link rel="icon" type="image/svg+xml" href="/assets/img/brand/bizzflow-mark.svg">
@@ -40,57 +40,127 @@
 
     <main class="module-shell has-sidebar">
         <div class="module-page">
-            <section class="module-hero">
-                <div>
-                    <h1>Dashboard</h1>
-                    <p>Overview of your business performance</p>
+            <!-- Dashboard Hero Section -->
+            <section class="module-hero dashboard-hero">
+                <div class="dashboard-hero-text">
+                    <h1 class="dashboard-title">Dashboard</h1>
+                    <p class="dashboard-subtitle">Your business at a glance</p>
                 </div>
-                <div class="module-actions">
-                    <a class="btn btn-primary" href="/modules/pos/pos_checkout.html"><i class="bi bi-cart3"></i> Open POS</a>
+                <div class="module-actions dashboard-actions">
+                    <a class="btn-open-pos" href="/modules/pos/pos_checkout.html" id="openPosBtn" title="Open POS Terminal">
+                        <i class="bi bi-cart3 btn-pos-icon"></i>
+                        <span class="btn-pos-divider" aria-hidden="true"></span>
+                        <span class="btn-pos-text">Open POS</span>
+                    </a>
                 </div>
             </section>
 
-            <section class="summary-strip">
-                <article class="summary-tile">
-                    <i class="bi bi-currency-dollar"></i>
-                    <div>
-                        <small>Today's Sales</small>
-                        <strong id="salesToday">KES 0.00</strong>
-                        <span class="kpi-trend">Live daily revenue</span>
+            <!-- Dashboard 4 KPI Summary Cards (2x2 Grid on Mobile) -->
+            <section class="dashboard-kpi-grid" aria-label="Key Performance Indicators">
+                <article class="kpi-card" id="kpiSalesToday">
+                    <div class="kpi-card-header">
+                        <span class="kpi-label">Today's Sales</span>
+                        <div class="kpi-icon-wrap" aria-hidden="true">
+                            <i class="bi bi-currency-dollar"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card-body">
+                        <strong class="kpi-value" id="salesToday">KES 0.00</strong>
+                    </div>
+                    <div class="kpi-card-footer">
+                        <span class="kpi-dot" aria-hidden="true">●</span>
+                        <span class="kpi-subtext">Live daily revenue</span>
                     </div>
                 </article>
-                <article class="summary-tile">
-                    <i class="bi bi-cart3"></i>
-                    <div>
-                        <small>Transactions</small>
-                        <strong id="transactions">0 Sales</strong>
-                        <span class="kpi-trend">Completed today</span>
+
+                <article class="kpi-card" id="kpiTransactions">
+                    <div class="kpi-card-header">
+                        <span class="kpi-label">Transactions</span>
+                        <div class="kpi-icon-wrap" aria-hidden="true">
+                            <i class="bi bi-cart3"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card-body">
+                        <strong class="kpi-value" id="transactions">0</strong>
+                    </div>
+                    <div class="kpi-card-footer">
+                        <span class="kpi-dot" aria-hidden="true">●</span>
+                        <span class="kpi-subtext">Completed today</span>
                     </div>
                 </article>
-                <article class="summary-tile">
-                    <i class="bi bi-box-seam"></i>
-                    <div>
-                        <small>Low Stock</small>
-                        <strong id="lowStock">0 Items</strong>
-                        <span class="kpi-trend muted">Reorder threshold alert</span>
+
+                <article class="kpi-card" id="kpiLowStock">
+                    <div class="kpi-card-header">
+                        <span class="kpi-label">Low Stock</span>
+                        <div class="kpi-icon-wrap" aria-hidden="true">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card-body">
+                        <strong class="kpi-value" id="lowStock">0 Items</strong>
+                    </div>
+                    <div class="kpi-card-footer">
+                        <span class="kpi-dot" aria-hidden="true">●</span>
+                        <span class="kpi-subtext">Reorder alerts</span>
                     </div>
                 </article>
-                <article class="summary-tile">
-                    <i class="bi bi-credit-card"></i>
-                    <div>
-                        <small>Expenses</small>
-                        <strong id="expenses">KES 0.00</strong>
-                        <span class="kpi-trend muted">Recorded today</span>
+
+                <article class="kpi-card" id="kpiExpenses">
+                    <div class="kpi-card-header">
+                        <span class="kpi-label">Expenses</span>
+                        <div class="kpi-icon-wrap" aria-hidden="true">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card-body">
+                        <strong class="kpi-value" id="expenses">KES 0.00</strong>
+                    </div>
+                    <div class="kpi-card-footer">
+                        <span class="kpi-dot" aria-hidden="true">●</span>
+                        <span class="kpi-subtext">Recorded today</span>
                     </div>
                 </article>
             </section>
 
-            <section class="module-panel">
+            <!-- Recent Activity Section -->
+            <section class="recent-activity-card" aria-label="Recent Activity">
+                <div class="recent-activity-header">
+                    <h2 class="recent-activity-title">Recent Activity</h2>
+                    <a href="/modules/reports/index.html" class="recent-activity-link d-none" id="recentActivityViewAll">View All</a>
+                </div>
+
+                <!-- Empty State (Faithful replica of reference design) -->
+                <div class="recent-activity-empty" id="recentActivityEmpty">
+                    <div class="empty-badge-wrap">
+                        <div class="empty-badge-circle">
+                            <svg class="empty-receipt-svg" width="44" height="52" viewBox="0 0 44 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect x="2" y="2" width="40" height="48" rx="8" stroke="#10b981" stroke-width="3" fill="#ffffff" />
+                                <line x1="12" y1="16" x2="30" y2="16" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
+                                <line x1="12" y1="26" x2="34" y2="26" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
+                                <line x1="12" y1="36" x2="24" y2="36" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
+                            </svg>
+                            <div class="empty-cart-dot" aria-hidden="true">
+                                <i class="bi bi-cart3"></i>
+                            </div>
+                        </div>
+                        <div class="empty-sparkle sparkle-1" aria-hidden="true"></div>
+                        <div class="empty-sparkle sparkle-2" aria-hidden="true"></div>
+                    </div>
+                    <h3 class="empty-title">No transactions yet</h3>
+                    <p class="empty-desc">Your sales will appear here.</p>
+                </div>
+
+                <!-- Populated State (When Sales Exist) -->
+                <div class="recent-activity-list d-none" id="recentActivityList"></div>
+            </section>
+
+            <!-- Operations & Modules Quick Access Section -->
+            <section class="module-panel operations-panel">
                 <div class="mb-3">
-                    <h2>Operations & Modules</h2>
-                    <p>Manage inventory, customers, suppliers, staff, expenses, and analytics.</p>
+                    <h2 class="operations-title">Operations &amp; Modules</h2>
+                    <p class="operations-desc">Manage inventory, customers, suppliers, staff, expenses, and analytics.</p>
                 </div>
-                <div class="report-grid">
+                <div class="report-grid operations-grid">
                     <a class="report-card" href="/modules/inventory/index.html">
                         <i class="bi bi-box-seam"></i>
                         <h3>Inventory</h3>
@@ -129,16 +199,84 @@
     <script src="/assets/js/api.js"></script>
     <script src="/assets/js/layout.js"></script>
     <script>
+        function formatKES(val) {
+            const n = Number(val || 0);
+            return `KES ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function renderRecentActivity(salesList) {
+            const emptyEl = document.getElementById('recentActivityEmpty');
+            const listEl = document.getElementById('recentActivityList');
+            const viewAllEl = document.getElementById('recentActivityViewAll');
+            if (!emptyEl || !listEl) return;
+
+            if (!Array.isArray(salesList) || salesList.length === 0) {
+                emptyEl.classList.remove('d-none');
+                listEl.classList.add('d-none');
+                if (viewAllEl) viewAllEl.classList.add('d-none');
+                return;
+            }
+
+            emptyEl.classList.add('d-none');
+            listEl.classList.remove('d-none');
+            if (viewAllEl) viewAllEl.classList.remove('d-none');
+
+            listEl.innerHTML = salesList.map(sale => {
+                const ref = sale.ticket_number || sale.reference || `#SALE-${sale.id}`;
+                const customer = sale.customer_name || 'Walk-in Customer';
+                const total = formatKES(sale.total);
+                const method = String(sale.payment_method || 'Cash').toUpperCase();
+                
+                let timeStr = 'Today';
+                if (sale.created_at) {
+                    try {
+                        const d = new Date(sale.created_at);
+                        timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+                    } catch (e) {}
+                }
+
+                return `
+                    <div class="tx-row">
+                        <div class="tx-left">
+                            <span class="tx-ref">${KaringLayout.escapeHtml(ref)}</span>
+                            <span class="tx-customer">${KaringLayout.escapeHtml(customer)} &bull; ${timeStr}</span>
+                        </div>
+                        <div class="tx-right">
+                            <div class="d-flex flex-column align-items-end">
+                                <span class="tx-amount">${total}</span>
+                                <span class="tx-badge">${KaringLayout.escapeHtml(method)}</span>
+                            </div>
+                            <a href="/modules/receipts/receipt.html?id=${sale.id}" class="btn btn-sm btn-outline-secondary ms-2" title="View Receipt">
+                                <i class="bi bi-receipt"></i>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             KaringLayout.init({ allowedRoles: ['super_admin', 'admin'] });
 
             try {
                 const res = await KaringApi.getDashboardMetrics();
-                if (res.success && res.data) {
-                    document.getElementById('salesToday').textContent = KaringLayout.money(res.data.salesToday);
-                    document.getElementById('lowStock').textContent = `${res.data.lowStockCount} Items`;
-                    document.getElementById('transactions').textContent = `${res.data.transactionsToday} Sales`;
-                    document.getElementById('expenses').textContent = KaringLayout.money(res.data.expensesToday);
+                if (res && (res.success || res.data)) {
+                    const data = res.data || res;
+                    
+                    const salesVal = (data.salesToday !== undefined) ? data.salesToday : (data.sales_today !== undefined ? data.sales_today : 0);
+                    document.getElementById('salesToday').textContent = formatKES(salesVal);
+
+                    const txVal = (data.transactionsToday !== undefined) ? data.transactionsToday : (data.transactions_today !== undefined ? data.transactions_today : 0);
+                    document.getElementById('transactions').textContent = String(txVal);
+
+                    const lowStockVal = (data.lowStockCount !== undefined) ? data.lowStockCount : (data.low_stock_count !== undefined ? data.low_stock_count : 0);
+                    document.getElementById('lowStock').textContent = `${lowStockVal} Items`;
+
+                    const expVal = (data.expensesToday !== undefined) ? data.expensesToday : (data.expenses_today !== undefined ? data.expenses_today : 0);
+                    document.getElementById('expenses').textContent = formatKES(expVal);
+
+                    const salesList = Array.isArray(data.recentSales) ? data.recentSales : (Array.isArray(data.recent_sales) ? data.recent_sales : []);
+                    renderRecentActivity(salesList);
                 }
             } catch (err) {
                 console.error('Failed to load dashboard metrics:', err);
