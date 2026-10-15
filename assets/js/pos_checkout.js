@@ -497,26 +497,55 @@
         }
     }
 
-    async function sendMpesaStk(saleId) {
-        const phone = normalizeKenyanPhone(els.mpesaPhone ? els.mpesaPhone.value : '');
+    async function sendMpesaStk(saleId, totalAmount = null) {
+        const phone = els.mpesaPhone ? els.mpesaPhone.value.trim() : '';
         if (!phone) {
-            showAlert('warning', 'Enter a valid Kenyan phone number, for example 254712345678.');
+            showAlert('warning', 'Enter the customer M-PESA phone number.');
             if (els.mpesaPhone) els.mpesaPhone.focus();
             return { success: false };
         }
 
-        showAlert('info', 'Prompt sent. Awaiting customer confirmation...');
+        const totals = getTotals();
+        const rawTotal = (totalAmount !== null && totalAmount !== undefined) ? totalAmount : totals.total;
+        const roundedAmount = Math.max(1, Math.ceil(Number(rawTotal) || 1));
 
-        const data = await window.KaringApi.initiateMpesaStk(saleId, phone);
+        showAlert('info', `
+            <div class="d-flex align-items-center gap-2">
+                <span class="spinner-border spinner-border-sm" role="status"></span>
+                <span>Initiating M-PESA STK Push for KSh ${roundedAmount.toLocaleString()} to ${escapeHtml(phone)}...</span>
+            </div>
+        `, true);
 
-        showAlert('info', 'Awaiting PIN on customer\'s phone...');
+        let data;
+        try {
+            data = await window.KaringApi.initiateMpesaStk(saleId, phone, roundedAmount);
+        } catch (err) {
+            const serverMsg = err.message || 'M-PESA STK Push failed to initiate.';
+            showAlert('danger', `
+                <div class="d-flex align-items-start gap-2">
+                    <i class="bi bi-exclamation-octagon-fill text-danger fs-5 mt-1"></i>
+                    <div>
+                        <strong>M-PESA Error:</strong> ${escapeHtml(serverMsg)}
+                    </div>
+                </div>
+            `, true);
+            return { success: false, error: serverMsg };
+        }
+
+        showAlert('info', `
+            <div class="d-flex align-items-center gap-2">
+                <span class="spinner-border spinner-border-sm" role="status"></span>
+                <span>Prompt sent. Awaiting PIN on customer's phone...</span>
+            </div>
+        `, true);
+
         return await pollMpesaStatus(saleId, data.checkout_request_id);
     }
 
     async function pollMpesaStatus(saleId, checkoutRequestId) {
         const startedAt = Date.now();
-        const timeoutMs = 90000;
-        const intervalMs = 4000;
+        const timeoutMs = 60000; // 60 seconds
+        const intervalMs = 2500; // 2.5 seconds (2-3s interval)
 
         return new Promise((resolve) => {
             const timer = setInterval(async () => {
@@ -527,27 +556,41 @@
                     showAlert('info', `
                         <div class="d-flex align-items-center gap-2">
                             <span class="spinner-border spinner-border-sm" role="status"></span>
-                            <span>Awaiting PIN on customer's phone... (${remainingSecs}s)</span>
+                            <span>Awaiting customer PIN confirmation... (${remainingSecs}s)</span>
                         </div>
                     `, true);
 
                     const data = await window.KaringApi.checkMpesaStatus(saleId, checkoutRequestId);
 
-                    if (data.status === 'success') {
+                    if (data.status === 'success' || data.payment_status === 'paid') {
                         clearInterval(timer);
-                        onMpesaPaymentSuccess(saleId, data.receipt_number);
-                        resolve({ success: true, receipt: data.receipt_number, data });
+                        const receiptNumber = data.receipt_number || data.receipt || 'Confirmed';
+                        showAlert('success', `
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                <span><strong>Payment received!</strong> Receipt: ${escapeHtml(receiptNumber)}</span>
+                            </div>
+                        `, true);
+                        onMpesaPaymentSuccess(saleId, receiptNumber);
+                        resolve({ success: true, receipt: receiptNumber, data });
                     } else if (data.status === 'cancelled') {
                         clearInterval(timer);
-                        showAlert('warning', 'Payment cancelled by customer.');
+                        showAlert('danger', `
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-x-circle-fill text-danger fs-5"></i>
+                                <span><strong>Payment failed / cancelled:</strong> Customer cancelled the transaction on their phone.</span>
+                            </div>
+                        `, true);
                         resolve({ success: false, status: 'cancelled' });
-                    } else if (data.status === 'timeout') {
-                        clearInterval(timer);
-                        renderTimeoutActions(saleId, checkoutRequestId);
-                        resolve({ success: false, status: 'timeout' });
                     } else if (data.status === 'failed') {
                         clearInterval(timer);
-                        showAlert('danger', data.result_description || 'Payment Failed.');
+                        const desc = data.result_description || 'Payment was declined or failed.';
+                        showAlert('danger', `
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-x-circle-fill text-danger fs-5"></i>
+                                <span><strong>Payment failed:</strong> ${escapeHtml(desc)}</span>
+                            </div>
+                        `, true);
                         resolve({ success: false, status: 'failed' });
                     } else if (elapsed >= timeoutMs) {
                         clearInterval(timer);
@@ -866,23 +909,31 @@
     if (els.cardCheckoutBtn) els.cardCheckoutBtn.addEventListener('click', () => submitCheckout('card').catch(() => {}));
     if (els.mpesaCheckoutBtn) {
         els.mpesaCheckoutBtn.addEventListener('click', async () => {
+            const rawPhone = els.mpesaPhone ? els.mpesaPhone.value.trim() : '';
+            if (!rawPhone) {
+                showAlert('warning', 'Enter the customer M-PESA phone number.');
+                if (els.mpesaPhone) els.mpesaPhone.focus();
+                return;
+            }
+
             setCheckoutLoading(true);
             try {
-                const phone = normalizeKenyanPhone(els.mpesaPhone ? els.mpesaPhone.value : '');
-                if (!phone) {
-                    showAlert('warning', 'Enter a valid Kenyan phone number, for example 254712345678.');
-                    if (els.mpesaPhone) els.mpesaPhone.focus();
-                    return;
-                }
-
                 const checkout = await submitCheckout('mpesa');
                 if (!checkout || !checkout.sale_id) return;
-                const res = await sendMpesaStk(checkout.sale_id);
+                const res = await sendMpesaStk(checkout.sale_id, checkout.total);
                 if (res && res.success) {
                     onMpesaPaymentSuccess(checkout.sale_id, res.receipt);
                 }
             } catch (error) {
-                showAlert('danger', error.message || 'M-PESA payment could not be completed.');
+                const serverMsg = error.message || 'M-PESA payment could not be completed.';
+                showAlert('danger', `
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi bi-exclamation-octagon-fill text-danger fs-5 mt-1"></i>
+                        <div>
+                            <strong>M-PESA Error:</strong> ${escapeHtml(serverMsg)}
+                        </div>
+                    </div>
+                `, true);
             } finally {
                 setCheckoutLoading(false);
             }

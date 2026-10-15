@@ -75,7 +75,11 @@
       }
 
       if (!response.ok || (data && data.success === false)) {
-        throw new Error(data.message || `Request failed with status ${response.status}`);
+        const errorMsg = (data && (data.error || data.message || data.error_message)) || `Request failed with status ${response.status}`;
+        const err = new Error(errorMsg);
+        err.status = response.status;
+        err.data = data;
+        throw err;
       }
 
       return data;
@@ -222,10 +226,14 @@
       });
     },
 
-    async initiateMpesaStk(saleId, phoneNumber) {
+    async initiateMpesaStk(saleId, phoneNumber, amount = null) {
+      const payload = { sale_id: saleId, phone_number: phoneNumber };
+      if (amount !== null && amount !== undefined) {
+        payload.amount = Math.max(1, Math.ceil(Number(amount) || 1));
+      }
       return request('/mpesa/stkpush', {
         method: 'POST',
-        body: JSON.stringify({ sale_id: saleId, phone_number: phoneNumber })
+        body: JSON.stringify(payload)
       });
     },
 
