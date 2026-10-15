@@ -189,10 +189,10 @@
             border-color: rgba(10, 169, 76, 0.35);
         }
 
-        .bf-showcase-img {
+        .bf-showcase-img,
+        .bf-showcase-video {
             width: 100%;
             height: auto;
-            aspect-ratio: 817 / 1024;
             object-fit: contain;
             object-position: center;
             border-radius: 16px;
@@ -200,7 +200,12 @@
             transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        .bf-hero-card:hover .bf-showcase-img {
+        .bf-showcase-img {
+            aspect-ratio: 817 / 1024;
+        }
+
+        .bf-hero-card:hover .bf-showcase-img,
+        .bf-hero-card:hover .bf-showcase-video {
             transform: scale(1.008);
         }
 
@@ -1066,7 +1071,8 @@
 
         @media (max-width: 480px) {
             .bf-hero-card { padding: 8px; border-radius: 16px; }
-            .bf-showcase-img { border-radius: 12px; }
+            .bf-showcase-img,
+            .bf-showcase-video { border-radius: 12px; }
             .bf-promo-img-wrap { border-radius: 14px; }
             .bf-showcase-caption { font-size: 0.8rem; padding: 8px 14px; }
             .bf-logo-img {
@@ -1142,7 +1148,9 @@
             .bf-hero-card,
             .bf-hero-card:hover,
             .bf-showcase-img,
+            .bf-showcase-video,
             .bf-hero-card:hover .bf-showcase-img,
+            .bf-hero-card:hover .bf-showcase-video,
             .bf-promo-img-wrap,
             .bf-promo-img-wrap:hover,
             .bf-promo-img-wrap img,
@@ -1259,10 +1267,15 @@
             <!-- Hardware & Software Showcase (Image 1 Composition) -->
             <div class="bf-hero-showcase">
                 <div class="bf-hero-card">
-                    <picture>
-                        <source srcset="/assets/img/marketing/bizzflow-hardware-promo.webp" type="image/webp">
-                        <img src="/assets/img/marketing/bizzflow-hardware-promo.png" alt="Run Your Business with BizzFlow POS — All in One Solution" class="bf-showcase-img" loading="eager" fetchpriority="high" width="817" height="1024">
-                    </picture>
+                    <video class="bf-showcase-video" autoplay muted loop playsinline preload="metadata" poster="/assets/img/marketing/bizzflow-hardware-promo.png">
+                        <source src="/POS%20Hero.mp4" type="video/mp4">
+                        <source src="/public/POS%20Hero.mp4" type="video/mp4">
+                        <picture>
+                            <source srcset="/assets/img/marketing/bizzflow-hardware-promo.webp" type="image/webp">
+                            <img src="/assets/img/marketing/bizzflow-hardware-promo.png" alt="Run Your Business with BizzFlow POS — All in One Solution" class="bf-showcase-img" loading="eager" fetchpriority="high" width="817" height="1024">
+                        </picture>
+                        <p>Your browser does not support the video tag.</p>
+                    </video>
                 </div>
                 <div class="bf-showcase-caption">
                     <i class="bi bi-cpu-fill"></i>
