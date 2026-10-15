@@ -406,10 +406,16 @@
     promptBannerEl = null;
   }
 
+  function isCheckoutScreen() {
+    if (typeof window === 'undefined') return false;
+    const path = (window.location.pathname || '').toLowerCase();
+    return path.includes('pos_checkout') || path.includes('/pos') || Boolean(window.__karingCheckoutInProgress);
+  }
+
   function showInstallBanner(forceShow = false) {
     if (typeof document === 'undefined' || !document.body) return;
     if (isStandalone()) return;
-    if (!forceShow && isDismissedRecently()) return;
+    if (!forceShow && (isDismissedRecently() || isCheckoutScreen())) return;
     if (window.__karingCheckoutInProgress) return;
     if (promptBannerEl) {
       closePromptBanner();
@@ -546,12 +552,13 @@
   }
 
   function scheduleInstallPromptAfterInteraction() {
+    if (isCheckoutScreen()) return;
     if (!userHasInteracted) return;
     if (isStandalone() || isDismissedRecently()) return;
     if (!deferredInstallPrompt && !isIosSafari()) return;
 
     setTimeout(() => {
-      if (!promptBannerEl && !isStandalone() && !isDismissedRecently()) {
+      if (!promptBannerEl && !isStandalone() && !isDismissedRecently() && !isCheckoutScreen()) {
         showInstallBanner(false);
       }
     }, 1800);
@@ -565,6 +572,15 @@
 
   function initPwa() {
     if (typeof window === 'undefined') return;
+
+    // Attach delegated click listener for any explicit install button in the UI
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest && e.target.closest('[data-pwa-install-btn], #pwaInstallSidebarBtn');
+      if (btn) {
+        e.preventDefault();
+        triggerInstall();
+      }
+    });
 
     window.addEventListener('pointerdown', markInteracted, { once: true, passive: true });
     window.addEventListener('keydown', markInteracted, { once: true, passive: true });
