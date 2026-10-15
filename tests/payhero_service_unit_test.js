@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { PayHeroService, normalizeKenyanPhone } = require('../lib/payhero');
+const { PayHeroService, normalizeKenyanPhone, formatPayheroPaymentsUrl } = require('../lib/payhero');
 
 function mockHttpsRequest(mockResponse) {
   const https = require('https');
@@ -596,6 +596,21 @@ async function runUnitTests() {
     assert.strictEqual(lateFinalization.finalized, true);
     assert.strictEqual(salesDb.get(902).payment_status, 'paid');
     assert.strictEqual(productsDb.get(60).stock_quantity, 12, 'Stock deducted accurately upon late callback receipt');
+  });
+
+  // 15. URL Construction: formatPayheroPaymentsUrl guarantees exact payments endpoint
+  await test('URL Formatting: formatPayheroPaymentsUrl strictly formats https://backend.payhero.co.ke/api/v2/payments', () => {
+    const expected = 'https://backend.payhero.co.ke/api/v2/payments';
+
+    assert.strictEqual(formatPayheroPaymentsUrl('https://backend.payhero.co.ke/api/v2/payments'), expected);
+    assert.strictEqual(formatPayheroPaymentsUrl('https://backend.payhero.co.ke/api/v2/payments/'), expected);
+    assert.strictEqual(formatPayheroPaymentsUrl('https://backend.payhero.co.ke/api/v2/payments///'), expected);
+    assert.strictEqual(formatPayheroPaymentsUrl('https://backend.payhero.co.ke/api/v2'), expected);
+    assert.strictEqual(formatPayheroPaymentsUrl('https://backend.payhero.co.ke/api/v2/'), expected);
+    assert.strictEqual(formatPayheroPaymentsUrl('https://backend.payhero.co.ke'), expected);
+    assert.strictEqual(formatPayheroPaymentsUrl('https://backend.payhero.co.ke/api'), expected);
+    assert.strictEqual(formatPayheroPaymentsUrl(''), expected);
+    assert.strictEqual(formatPayheroPaymentsUrl(null), expected);
   });
 
   console.log('====================================================');

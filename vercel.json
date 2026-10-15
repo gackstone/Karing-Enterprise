@@ -63,6 +63,7 @@
     { "source": "/api/mpesa/stkpush", "destination": "/api/mpesa" },
     { "source": "/api/mpesa/status", "destination": "/api/mpesa" },
     { "source": "/api/mpesa/token", "destination": "/api/mpesa" },
+    { "source": "/api/mpesa/:path*", "destination": "/api/mpesa" },
     { "source": "/api/mpesa/callback", "destination": "/api/mpesa-callback" },
     { "source": "/api/mpesa-callback", "destination": "/api/mpesa-callback" },
     { "source": "/api/payhero/callback", "destination": "/api/mpesa-callback" },
