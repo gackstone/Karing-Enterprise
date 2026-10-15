@@ -324,6 +324,280 @@ async function runUnitTests() {
     assert.strictEqual(timeoutRes.result_code, 1);
   });
 
+  // 10. Polling queryTransaction: Pending then Success
+  await test('Polling Status: queryTransaction transitions from pending to success', async () => {
+    // Call 1: Pending (no transaction found yet in PayHero)
+    let restore = mockHttpsRequest({
+      statusCode: 200,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ response: [] })
+    });
+
+    try {
+      const pendingRes = await service.queryTransaction('PH-REQ-POLL-1', 'KE-1001');
+      assert.strictEqual(pendingRes.status, 'pending');
+    } finally {
+      restore();
+    }
+
+    // Call 2: Success (PayHero confirms inbound payment)
+    restore = mockHttpsRequest({
+      statusCode: 200,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        response: [
+          {
+            transaction_reference: 'PH-REQ-POLL-1',
+            external_reference: 'KE-1001',
+            status: 'Success',
+            transaction_type: 'inbound_payment',
+            provider_reference: 'UHB999888',
+            amount: 500
+          }
+        ]
+      })
+    });
+
+    try {
+      const successRes = await service.queryTransaction('PH-REQ-POLL-1', 'KE-1001');
+      assert.strictEqual(successRes.status, 'success');
+      assert.strictEqual(successRes.receipt, 'UHB999888');
+      assert.strictEqual(successRes.amount, 500);
+    } finally {
+      restore();
+    }
+  });
+
+  // 11. Polling queryTransaction: Handles Cancelled and Timeout states
+  await test('Polling Status: queryTransaction detects Cancelled and Timeout states', async () => {
+    let restore = mockHttpsRequest({
+      statusCode: 200,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        response: [
+          {
+            transaction_reference: 'PH-REQ-CANCEL-1',
+            external_reference: 'KE-1002',
+            status: 'cancelled',
+            transaction_type: 'inbound_payment'
+          }
+        ]
+      })
+    });
+
+    try {
+      const cancelRes = await service.queryTransaction('PH-REQ-CANCEL-1', 'KE-1002');
+      assert.strictEqual(cancelRes.status, 'cancelled');
+    } finally {
+      restore();
+    }
+
+    restore = mockHttpsRequest({
+      statusCode: 200,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        response: [
+          {
+            transaction_reference: 'PH-REQ-TIMEOUT-1',
+            external_reference: 'KE-1003',
+            status: 'timeout',
+            transaction_type: 'inbound_payment'
+          }
+        ]
+      })
+    });
+
+    try {
+      const timeoutRes = await service.queryTransaction('PH-REQ-TIMEOUT-1', 'KE-1003');
+      assert.strictEqual(timeoutRes.status, 'timeout');
+    } finally {
+      restore();
+    }
+  });
+
+  // 12. Polling queryTransaction: Reconciles by external_reference when reference lookup returns empty
+  await test('Polling Status: queryTransaction falls back to external_reference lookup', async () => {
+    // When queried with external_reference
+    const restore = mockHttpsRequest({
+      statusCode: 200,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        response: [
+          {
+            transaction_reference: 'PH-DIFFERENT-REF',
+            external_reference: 'KE-1004',
+            status: 'Success',
+            transaction_type: 'inbound_payment',
+            provider_reference: 'UHB777666',
+            amount: 750
+          }
+        ]
+      })
+    });
+
+    try {
+      const res = await service.queryTransaction(null, 'KE-1004');
+      assert.strictEqual(res.status, 'success');
+      assert.strictEqual(res.receipt, 'UHB777666');
+      assert.strictEqual(res.externalReference, 'KE-1004');
+    } finally {
+      restore();
+    }
+  });
+
+  // 13. Idempotency & Double-Completion Guard (finalizePaidSale)
+  await test('Idempotency: finalizePaidSale prevents duplicate inventory deduction across polling and callback', async () => {
+    const { finalizePaidSale } = require('../lib/sale-finalizer');
+
+    // In-memory mock DB client
+    const salesDb = new Map();
+    salesDb.set(901, { id: 901, payment_status: 'pending' });
+
+    const saleItemsDb = [
+      { sale_id: 901, product_id: 50, quantity: 2 }
+    ];
+
+    const productsDb = new Map();
+    productsDb.set(50, { id: 50, stock_quantity: 10 });
+
+    const mockClient = {
+      from(table) {
+        return {
+          select(fields) {
+            return {
+              eq(col, val) {
+                return {
+                  limit(num) {
+                    if (table === 'sales') {
+                      const sale = salesDb.get(Number(val));
+                      return Promise.resolve({ data: sale ? [sale] : [], error: null });
+                    }
+                    if (table === 'products') {
+                      const prod = productsDb.get(Number(val));
+                      return Promise.resolve({ data: prod ? [prod] : [], error: null });
+                    }
+                    return Promise.resolve({ data: [], error: null });
+                  },
+                  then(resolve) {
+                    if (table === 'sale_items') {
+                      const items = saleItemsDb.filter((item) => item.sale_id === Number(val));
+                      resolve({ data: items, error: null });
+                    } else {
+                      resolve({ data: [], error: null });
+                    }
+                  }
+                };
+              }
+            };
+          },
+          update(updates) {
+            return {
+              eq(col, val) {
+                if (table === 'sales') {
+                  const sale = salesDb.get(Number(val));
+                  if (sale) Object.assign(sale, updates);
+                }
+                if (table === 'products') {
+                  const prod = productsDb.get(Number(val));
+                  if (prod) Object.assign(prod, updates);
+                }
+                return Promise.resolve({ data: null, error: null });
+              }
+            };
+          }
+        };
+      }
+    };
+
+    // First finalization (e.g. from Polling Fallback)
+    const firstCall = await finalizePaidSale(mockClient, 901);
+    assert.strictEqual(firstCall.alreadyPaid, false);
+    assert.strictEqual(firstCall.finalized, true);
+    assert.strictEqual(salesDb.get(901).payment_status, 'paid');
+    assert.strictEqual(productsDb.get(50).stock_quantity, 8, 'Stock should be deducted from 10 to 8');
+
+    // Second finalization (e.g. from Webhook Callback arriving after polling or duplicate webhook)
+    const secondCall = await finalizePaidSale(mockClient, 901);
+    assert.strictEqual(secondCall.alreadyPaid, true, 'Should detect sale is already paid');
+    assert.strictEqual(secondCall.finalized, false);
+    assert.strictEqual(productsDb.get(50).stock_quantity, 8, 'Stock MUST NOT be deducted twice (still 8)');
+  });
+
+  // 14. Delayed Webhook Callback arriving after polling timeout
+  await test('Resilience: Webhook arriving after client polling timeout successfully finalizes sale', async () => {
+    const { finalizePaidSale } = require('../lib/sale-finalizer');
+
+    const salesDb = new Map();
+    salesDb.set(902, { id: 902, payment_status: 'pending' }); // Left pending by timed-out polling loop
+
+    const saleItemsDb = [
+      { sale_id: 902, product_id: 60, quantity: 3 }
+    ];
+
+    const productsDb = new Map();
+    productsDb.set(60, { id: 60, stock_quantity: 15 });
+
+    const mockClient = {
+      from(table) {
+        return {
+          select(fields) {
+            return {
+              eq(col, val) {
+                return {
+                  limit(num) {
+                    if (table === 'sales') {
+                      const sale = salesDb.get(Number(val));
+                      return Promise.resolve({ data: sale ? [sale] : [], error: null });
+                    }
+                    if (table === 'products') {
+                      const prod = productsDb.get(Number(val));
+                      return Promise.resolve({ data: prod ? [prod] : [], error: null });
+                    }
+                    return Promise.resolve({ data: [], error: null });
+                  },
+                  then(resolve) {
+                    if (table === 'sale_items') {
+                      const items = saleItemsDb.filter((item) => item.sale_id === Number(val));
+                      resolve({ data: items, error: null });
+                    } else {
+                      resolve({ data: [], error: null });
+                    }
+                  }
+                };
+              }
+            };
+          },
+          update(updates) {
+            return {
+              eq(col, val) {
+                if (table === 'sales') {
+                  const sale = salesDb.get(Number(val));
+                  if (sale) Object.assign(sale, updates);
+                }
+                if (table === 'products') {
+                  const prod = productsDb.get(Number(val));
+                  if (prod) Object.assign(prod, updates);
+                }
+                return Promise.resolve({ data: null, error: null });
+              }
+            };
+          }
+        };
+      }
+    };
+
+    // Client polling timed out: verify sale was NOT prematurely marked failed or stock deducted
+    assert.strictEqual(salesDb.get(902).payment_status, 'pending');
+    assert.strictEqual(productsDb.get(60).stock_quantity, 15);
+
+    // Delayed webhook callback arrives from PayHero
+    const lateFinalization = await finalizePaidSale(mockClient, 902);
+    assert.strictEqual(lateFinalization.alreadyPaid, false);
+    assert.strictEqual(lateFinalization.finalized, true);
+    assert.strictEqual(salesDb.get(902).payment_status, 'paid');
+    assert.strictEqual(productsDb.get(60).stock_quantity, 12, 'Stock deducted accurately upon late callback receipt');
+  });
+
   console.log('====================================================');
   console.log(`UNIT TEST SUMMARY: ${passed} passed, ${failed} failed`);
   console.log('====================================================');

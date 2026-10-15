@@ -88,10 +88,14 @@
         return window.KaringLayout.escapeHtml(value);
     }
 
-    function showAlert(type, message) {
+    function showAlert(type, message, isHtml = false) {
         if (!els.checkoutAlert) return;
         els.checkoutAlert.className = `alert alert-${type} mt-3 mb-0`;
-        els.checkoutAlert.textContent = message;
+        if (isHtml) {
+            els.checkoutAlert.innerHTML = message;
+        } else {
+            els.checkoutAlert.textContent = message;
+        }
     }
 
     function hideAlert() {
@@ -404,78 +408,160 @@
         }
     }
 
+    function onMpesaPaymentSuccess(saleId, receiptNumber) {
+        if (state.cart.size > 0) {
+            state.cart.clear();
+            if (els.globalDiscount) els.globalDiscount.value = '0';
+            if (els.mpesaPhone) els.mpesaPhone.value = '';
+            renderCart();
+        }
+
+        const msg = `Payment Successful. Receipt: ${receiptNumber || 'M-PESA confirmed'}`;
+        showAlert('success', `
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-check-circle-fill me-1"></i> ${escapeHtml(msg)}</span>
+                <div class="d-flex gap-2">
+                    <a href="/modules/receipts/receipt.html?sale_id=${saleId}&auto_print=1" target="_blank" class="btn btn-sm btn-dark">
+                        <i class="bi bi-printer"></i> Print Receipt
+                    </a>
+                    <a href="/modules/receipts/receipt.html?sale_id=${saleId}" target="_blank" class="btn btn-sm btn-outline-dark">
+                        <i class="bi bi-file-earmark-text"></i> View Ticket
+                    </a>
+                </div>
+            </div>
+        `, true);
+
+        try {
+            window.open(`/modules/receipts/receipt.html?sale_id=${saleId}`, '_blank');
+        } catch (e) {
+            // Popup blocked by browser; buttons are available in alert
+        }
+    }
+
+    function renderTimeoutActions(saleId, checkoutRequestId) {
+        showAlert('warning', `
+            <div class="d-flex flex-column gap-2">
+                <div>
+                    <i class="bi bi-clock-history me-1"></i>
+                    <strong>Payment confirmation timed out.</strong> The customer may still be entering their PIN.
+                </div>
+                <div class="d-flex gap-2 flex-wrap mt-1">
+                    <button type="button" class="btn btn-sm btn-primary" id="btnCheckMpesaStatus">
+                        <i class="bi bi-arrow-repeat"></i> Check payment status
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnRetryMpesaStk">
+                        <i class="bi bi-phone"></i> Retry STK push
+                    </button>
+                </div>
+            </div>
+        `, true);
+
+        const checkBtn = document.getElementById('btnCheckMpesaStatus');
+        if (checkBtn) {
+            checkBtn.addEventListener('click', async () => {
+                checkBtn.disabled = true;
+                checkBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Checking...';
+                try {
+                    const data = await window.KaringApi.checkMpesaStatus(saleId, checkoutRequestId);
+                    if (data.status === 'success') {
+                        onMpesaPaymentSuccess(saleId, data.receipt_number);
+                    } else if (data.status === 'cancelled') {
+                        showAlert('warning', 'Payment cancelled by customer.');
+                    } else if (data.status === 'failed') {
+                        showAlert('danger', data.result_description || 'Payment Failed.');
+                    } else {
+                        renderTimeoutActions(saleId, checkoutRequestId);
+                    }
+                } catch (err) {
+                    showAlert('danger', `Status check error: ${err.message}`);
+                }
+            });
+        }
+
+        const retryBtn = document.getElementById('btnRetryMpesaStk');
+        if (retryBtn) {
+            retryBtn.addEventListener('click', async () => {
+                retryBtn.disabled = true;
+                setCheckoutLoading(true);
+                try {
+                    const res = await sendMpesaStk(saleId);
+                    if (res && res.success) {
+                        onMpesaPaymentSuccess(saleId, res.receipt);
+                    }
+                } catch (err) {
+                    showAlert('danger', err.message || 'Retry failed.');
+                } finally {
+                    setCheckoutLoading(false);
+                }
+            });
+        }
+    }
+
     async function sendMpesaStk(saleId) {
         const phone = normalizeKenyanPhone(els.mpesaPhone ? els.mpesaPhone.value : '');
         if (!phone) {
             showAlert('warning', 'Enter a valid Kenyan phone number, for example 254712345678.');
             if (els.mpesaPhone) els.mpesaPhone.focus();
-            return;
+            return { success: false };
         }
 
-        showAlert('info', 'Sending STK Push...');
+        showAlert('info', 'Prompt sent. Awaiting customer confirmation...');
 
         const data = await window.KaringApi.initiateMpesaStk(saleId, phone);
 
-        showAlert('info', 'Waiting for customer...');
-        await pollMpesaStatus(saleId, data.checkout_request_id);
+        showAlert('info', 'Awaiting PIN on customer\'s phone...');
+        return await pollMpesaStatus(saleId, data.checkout_request_id);
     }
 
     async function pollMpesaStatus(saleId, checkoutRequestId) {
         const startedAt = Date.now();
-        const timeoutMs = 120000;
+        const timeoutMs = 90000;
+        const intervalMs = 4000;
 
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             const timer = setInterval(async () => {
                 try {
+                    const elapsed = Date.now() - startedAt;
+                    const remainingSecs = Math.max(0, Math.ceil((timeoutMs - elapsed) / 1000));
+
+                    showAlert('info', `
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="spinner-border spinner-border-sm" role="status"></span>
+                            <span>Awaiting PIN on customer's phone... (${remainingSecs}s)</span>
+                        </div>
+                    `, true);
+
                     const data = await window.KaringApi.checkMpesaStatus(saleId, checkoutRequestId);
 
                     if (data.status === 'success') {
                         clearInterval(timer);
-                        const msg = `Payment Successful. Receipt: ${data.receipt_number || 'M-PESA confirmed'}`;
-                        showAlert('success', msg);
-                        if (els.checkoutAlert) {
-                            els.checkoutAlert.innerHTML = `
-                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                    <span><i class="bi bi-check-circle-fill me-1"></i> ${escapeHtml(msg)}</span>
-                                    <div class="d-flex gap-2">
-                                        <a href="/modules/receipts/receipt.html?sale_id=${saleId}&auto_print=1" target="_blank" class="btn btn-sm btn-dark">
-                                            <i class="bi bi-printer"></i> Print Receipt
-                                        </a>
-                                        <a href="/modules/receipts/receipt.html?sale_id=${saleId}" target="_blank" class="btn btn-sm btn-outline-dark">
-                                            <i class="bi bi-file-earmark-text"></i> View Ticket
-                                        </a>
-                                    </div>
-                                </div>
-                            `;
-                        }
-                        try {
-                            window.open(`/modules/receipts/receipt.html?sale_id=${saleId}`, '_blank');
-                        } catch (e) {
-                            // Popup blocked by browser; buttons are available in alert
-                        }
-                        resolve(data);
+                        onMpesaPaymentSuccess(saleId, data.receipt_number);
+                        resolve({ success: true, receipt: data.receipt_number, data });
                     } else if (data.status === 'cancelled') {
                         clearInterval(timer);
-                        showAlert('warning', 'Cancelled by customer.');
-                        reject(new Error('Cancelled'));
+                        showAlert('warning', 'Payment cancelled by customer.');
+                        resolve({ success: false, status: 'cancelled' });
                     } else if (data.status === 'timeout') {
                         clearInterval(timer);
-                        showAlert('warning', 'Payment timed out. Ask the customer to try again.');
-                        reject(new Error('Timeout'));
+                        renderTimeoutActions(saleId, checkoutRequestId);
+                        resolve({ success: false, status: 'timeout' });
                     } else if (data.status === 'failed') {
                         clearInterval(timer);
                         showAlert('danger', data.result_description || 'Payment Failed.');
-                        reject(new Error('Payment Failed'));
-                    } else if (Date.now() - startedAt > timeoutMs) {
+                        resolve({ success: false, status: 'failed' });
+                    } else if (elapsed >= timeoutMs) {
                         clearInterval(timer);
-                        showAlert('warning', 'Timeout while waiting for customer confirmation.');
-                        reject(new Error('Timeout'));
+                        renderTimeoutActions(saleId, checkoutRequestId);
+                        resolve({ success: false, status: 'timeout' });
                     }
                 } catch (error) {
-                    clearInterval(timer);
-                    reject(error);
+                    if (Date.now() - startedAt >= timeoutMs) {
+                        clearInterval(timer);
+                        renderTimeoutActions(saleId, checkoutRequestId);
+                        resolve({ success: false, status: 'timeout', error });
+                    }
                 }
-            }, 4000);
+            }, intervalMs);
         });
     }
 
@@ -791,15 +877,12 @@
 
                 const checkout = await submitCheckout('mpesa');
                 if (!checkout || !checkout.sale_id) return;
-                await sendMpesaStk(checkout.sale_id);
-                state.cart.clear();
-                if (els.globalDiscount) els.globalDiscount.value = '0';
-                if (els.mpesaPhone) els.mpesaPhone.value = '';
-                renderCart();
-            } catch (error) {
-                if (!['Cancelled', 'Timeout', 'Payment Failed'].includes(error.message)) {
-                    showAlert('danger', error.message || 'M-PESA payment could not be completed.');
+                const res = await sendMpesaStk(checkout.sale_id);
+                if (res && res.success) {
+                    onMpesaPaymentSuccess(checkout.sale_id, res.receipt);
                 }
+            } catch (error) {
+                showAlert('danger', error.message || 'M-PESA payment could not be completed.');
             } finally {
                 setCheckoutLoading(false);
             }

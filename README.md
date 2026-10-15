@@ -21,3 +21,30 @@ Backend: Microservices architecture using Go / Python (FastAPI) / Node.js with W
 Database & Caching: Powered by PostgreSQL for ACID-compliant ledger storage and Redis for high-speed caching and session handling.
 
 Deployment & DevOps: Fully containerized via Docker and Kubernetes with automated CI/CD pipelines.
+
+## 3. Local Development & M-PESA Testing (PayHero Integration)
+
+KaringPOS uses PayHero for M-PESA STK Push processing with a dual confirmation mechanism:
+1. **Asynchronous Webhook Callback**: PayHero sends a POST request to `PAYHERO_CALLBACK_URL` upon payment completion.
+2. **Synchronous Polling Fallback**: The POS interface queries `/api/mpesa/status` every 4 seconds (for up to 90 seconds). The backend checks internal transaction records and, if still pending, queries the PayHero transaction lookup endpoint using both the transaction reference and the POS external reference (`KE-XXXX`).
+
+### Testing Webhook Callbacks Locally with ngrok
+Because PayHero's servers cannot send webhooks directly to `http://localhost:3000`, configure an HTTPS tunnel for local webhook testing:
+
+1. Start your local server:
+   ```bash
+   npm run dev
+   ```
+2. Start an ngrok tunnel to port 3000:
+   ```bash
+   ngrok http 3000
+   ```
+3. Copy the forwarding HTTPS URL (e.g., `https://abc123-your-tunnel.ngrok-free.app`).
+4. Update `PAYHERO_CALLBACK_URL` in your `.env`:
+   ```bash
+   PAYHERO_CALLBACK_URL=https://abc123-your-tunnel.ngrok-free.app/api/mpesa-callback
+   ```
+5. Restart your local server or restart the dev process to reload `.env`.
+
+*Note: Even without an active ngrok tunnel on localhost, the POS polling fallback will successfully confirm payments and deduct inventory by reconciling directly with PayHero's transactions API.*
+
