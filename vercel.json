@@ -54,6 +54,10 @@
     }
   ],
   "rewrites": [
+    { "source": "/assets/video/POS%20Hero.mp4", "destination": "/assets/video/pos-hero.mp4" },
+    { "source": "/POS%20Hero.mp4", "destination": "/assets/video/pos-hero.mp4" },
+    { "source": "/public/POS%20Hero.mp4", "destination": "/assets/video/pos-hero.mp4" },
+    { "source": "/pos-hero.mp4", "destination": "/assets/video/pos-hero.mp4" },
     { "source": "/api/upload", "destination": "/api/upload" },
     { "source": "/api/auth/:path*", "destination": "/api/auth" },
     { "source": "/api/mpesa/stkpush", "destination": "/api/mpesa" },
