@@ -38,7 +38,7 @@ async function runAllTests() {
     assert.strictEqual(config.isConfigured, true, 'PayHero must be marked configured');
     assert.strictEqual(config.accountId, 11417, 'PayHero Account ID must match 11417');
     assert.strictEqual(config.channelId, 11467, 'PayHero Channel ID must match 11467');
-    assert.strictEqual(config.tillNumber, '4469444', 'PayHero Till Number must match 4469444');
+    assert.strictEqual(config.tillNumber, '1701760', 'PayHero Till Number must match 1701760');
     assert.ok(config.basicAuth.startsWith('Basic '), 'Basic auth header must start with Basic ');
     assert.ok(config.baseUrl.includes('backend.payhero.co.ke/api/v2'), 'Base URL must target PayHero v2');
     assert.ok(config.callbackUrl.includes('/api/mpesa-callback'), 'Callback URL must target callback endpoint');
@@ -253,10 +253,10 @@ async function runAllTests() {
   });
 
   // Test 10: Settings UI masking and Till number display
-  runTest('Frontend: settings/index.html includes PayHero Till 4469444 badge without exposing secrets', () => {
+  runTest('Frontend: settings/index.html includes PayHero Till 1701760 badge without exposing secrets', () => {
     const settingsHtml = fs.readFileSync(path.join(__dirname, '../modules/settings/index.html'), 'utf8');
     assert.ok(settingsHtml.includes('PayHero M-Pesa Gateway'), 'Must display PayHero gateway');
-    assert.ok(settingsHtml.includes('4469444'), 'Must display configured Till number 4469444');
+    assert.ok(settingsHtml.includes('1701760'), 'Must display configured Till number 1701760');
     assert.ok(settingsHtml.includes('Channel: 11467'), 'Must display configured Channel ID');
     assert.ok(!settingsHtml.includes('BvYJzKf042'), 'Must not expose API password');
     assert.ok(!settingsHtml.includes('bDEzQkZyRktm'), 'Must not expose Basic Auth token');
