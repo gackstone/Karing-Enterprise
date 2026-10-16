@@ -165,6 +165,10 @@
                     const email = document.getElementById('email').value.trim();
                     const password = passwordInput.value;
                     const res = await KaringApi.login(email, password);
+                    // Prefetch products into IndexedDB for instant POS load
+                    if (window.KaringApi && typeof window.KaringApi.prefetchProducts === 'function') {
+                        window.KaringApi.prefetchProducts().catch(() => {});
+                    }
                     window.location.href = res.user.role === 'cashier' ? '/modules/pos/pos_checkout.html' : '/dashboard.html';
                 } catch (err) {
                     loginAlert.textContent = err.message || 'Invalid email or password.';

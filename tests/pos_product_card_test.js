@@ -32,12 +32,12 @@ async function runTests() {
 
   // Test 1: pos_checkout.js card structure verification
   it('Product card template contains only image, product name, and price (no SKU or Stock in rendered card)', () => {
-    // Check renderProducts block
-    const renderProductsMatch = posCheckoutJs.match(/function renderProducts\(\)[\s\S]*?els\.productGrid\.innerHTML = state\.products\.map\([\s\S]*?join\(''\);/);
-    assert(renderProductsMatch, 'renderProducts function must exist');
-    const renderCode = renderProductsMatch[0];
+    // Check card template block in renderProducts or createProductCardHtml
+    const renderCodeMatch = posCheckoutJs.match(/(?:function createProductCardHtml[\s\S]*?return `[\s\S]*?`;|function renderProducts\(\)[\s\S]*?join\(''\);)/);
+    assert(renderCodeMatch, 'Card template function must exist');
+    const renderCode = renderCodeMatch[0];
 
-    // Verify presence of required 3 elements
+    // Verify presence of required elements
     assert(renderCode.includes('product-card-img-wrap'), 'Must include product-card-img-wrap');
     assert(renderCode.includes('product-card-thumb'), 'Must include product-card-thumb');
     assert(renderCode.includes('product-name'), 'Must include product-name');

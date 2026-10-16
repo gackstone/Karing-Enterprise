@@ -66,7 +66,15 @@
         headers
       });
 
+      if (response.status === 304) {
+        return { notModified: true, status: 304, products: [] };
+      }
+
       const data = await response.json();
+
+      if (response.headers && response.headers.get('ETag')) {
+        data.__etag = response.headers.get('ETag');
+      }
 
       if (response.status === 401 && !endpoint.includes('/auth')) {
         clearSession();
@@ -139,9 +147,29 @@
       return request('/dashboard', { method: 'GET' });
     },
 
-    async searchProducts(q = '', category = '') {
-      const params = new URLSearchParams({ q, category });
-      return request(`/products?${params.toString()}`, { method: 'GET' });
+    async searchProducts(q = '', category = '', page = 1, perPage = 50, ifNoneMatch = null) {
+      const qParams = {};
+      if (q) qParams.q = q;
+      if (category) qParams.category = category;
+      if (page) qParams.page = page;
+      if (perPage) qParams.per_page = perPage;
+
+      const params = new URLSearchParams(qParams);
+      const reqHeaders = {};
+      if (ifNoneMatch) {
+        reqHeaders['If-None-Match'] = ifNoneMatch;
+      }
+      return request(`/products?${params.toString()}`, { method: 'GET', headers: reqHeaders });
+    },
+
+    async prefetchProducts() {
+      try {
+        const etag = KaringProductStore.getEtag();
+        const res = await this.searchProducts('', '', 1, 50, etag);
+        if (res && res.products && Array.isArray(res.products) && res.products.length > 0) {
+          await KaringProductStore.saveAll(res.products, res.__etag);
+        }
+      } catch (e) {}
     },
 
     async findProductByBarcode(code) {
@@ -302,6 +330,162 @@
     }
   };
 
+  /* ==========================================================================
+   * KaringProductStore — IndexedDB & LocalStorage Stale-While-Revalidate Engine
+   * ========================================================================== */
+  const KaringProductStore = {
+    DB_NAME: 'bizzflow_pos_db',
+    DB_VERSION: 1,
+    STORE_NAME: 'products',
+    _dbPromise: null,
+
+    getDb() {
+      if (this._dbPromise) return this._dbPromise;
+      if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+
+      this._dbPromise = new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(this.DB_NAME, this.DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(this.STORE_NAME)) {
+              const store = db.createObjectStore(this.STORE_NAME, { keyPath: 'id' });
+              store.createIndex('name', 'name', { unique: false });
+              store.createIndex('sku', 'sku', { unique: false });
+              store.createIndex('barcode', 'barcode', { unique: false });
+              store.createIndex('category', 'category', { unique: false });
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+      return this._dbPromise;
+    },
+
+    async getAll() {
+      try {
+        const db = await this.getDb();
+        if (db) {
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(this.STORE_NAME, 'readonly');
+              const store = tx.objectStore(this.STORE_NAME);
+              const req = store.getAll();
+              req.onsuccess = () => resolve(req.result || []);
+              req.onerror = () => resolve(this._getLocalStorageFallback());
+            } catch (e) {
+              resolve(this._getLocalStorageFallback());
+            }
+          });
+        }
+      } catch (e) {}
+      return this._getLocalStorageFallback();
+    },
+
+    async saveAll(products, etag = '') {
+      if (!Array.isArray(products) || !products.length) return;
+      try {
+        if (etag) {
+          try { localStorage.setItem('bizzflow_pos_products_etag', etag); } catch (e) {}
+        }
+        const db = await this.getDb();
+        if (db) {
+          const tx = db.transaction(this.STORE_NAME, 'readwrite');
+          const store = tx.objectStore(this.STORE_NAME);
+          products.forEach((p) => {
+            if (p && p.id) store.put(p);
+          });
+          return new Promise((resolve) => {
+            tx.oncomplete = () => {
+              this._setLocalStorageFallback(products);
+              resolve();
+            };
+            tx.onerror = () => {
+              this._setLocalStorageFallback(products);
+              resolve();
+            };
+          });
+        }
+      } catch (e) {}
+      this._setLocalStorageFallback(products);
+    },
+
+    async findByBarcodeOrSku(code) {
+      if (!code) return null;
+      const normalized = String(code).trim().toLowerCase();
+      const all = await this.getAll();
+      return all.find((p) => {
+        const b = p.barcode ? String(p.barcode).trim().toLowerCase() : '';
+        const s = p.sku ? String(p.sku).trim().toLowerCase() : '';
+        return b === normalized || s === normalized;
+      }) || null;
+    },
+
+    async updateStock(productId, qtyDeducted) {
+      const numId = Number(productId);
+      const deduct = Number(qtyDeducted) || 0;
+      if (!numId || deduct <= 0) return;
+
+      try {
+        const db = await this.getDb();
+        if (db) {
+          const tx = db.transaction(this.STORE_NAME, 'readwrite');
+          const store = tx.objectStore(this.STORE_NAME);
+          const getReq = store.get(numId);
+          getReq.onsuccess = () => {
+            const p = getReq.result;
+            if (p) {
+              p.stock = Math.max(0, Number((p.stock - deduct).toFixed(4)));
+              store.put(p);
+            }
+          };
+        }
+      } catch (e) {}
+
+      // Update localStorage fallback
+      try {
+        const raw = localStorage.getItem('bizzflow_pos_products_cache');
+        if (raw) {
+          const items = JSON.parse(raw);
+          const item = items.find((p) => Number(p.id) === numId);
+          if (item) {
+            item.stock = Math.max(0, Number((item.stock - deduct).toFixed(4)));
+            localStorage.setItem('bizzflow_pos_products_cache', JSON.stringify(items));
+          }
+        }
+      } catch (e) {}
+    },
+
+    getEtag() {
+      try {
+        return localStorage.getItem('bizzflow_pos_products_etag') || '';
+      } catch (e) {
+        return '';
+      }
+    },
+
+    _getLocalStorageFallback() {
+      try {
+        const raw = localStorage.getItem('bizzflow_pos_products_cache');
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    },
+
+    _setLocalStorageFallback(products) {
+      try {
+        const trimmed = (products || []).slice(0, 200);
+        localStorage.setItem('bizzflow_pos_products_cache', JSON.stringify(trimmed));
+      } catch (e) {}
+    }
+  };
+
+  KaringApi.productStore = KaringProductStore;
+  window.KaringProductStore = KaringProductStore;
   window.KaringApi = KaringApi;
 
   /* ==========================================================================

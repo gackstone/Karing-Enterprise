@@ -5,7 +5,11 @@
         products: [],
         cart: new Map(),
         searchTimer: null,
-        taxRate: 0
+        taxRate: 0,
+        page: 1,
+        hasMore: true,
+        isLoadingMore: false,
+        totalProducts: 0
     };
 
     const els = {
@@ -126,64 +130,35 @@
         } catch (e) {}
     }
 
-    async function loadProducts() {
+    function renderSkeletonGrid(count = 12) {
         if (!els.productGrid) return;
-        const q = els.productSearch ? els.productSearch.value.trim() : '';
-        const category = els.categoryFilter ? els.categoryFilter.value : '';
-
-        els.productGrid.innerHTML = `
-            <div class="empty-state">
-                <div>
-                    <div class="spinner-border text-success mb-3" role="status"></div>
-                    <div>Loading products...</div>
-                </div>
+        els.productGrid.innerHTML = Array.from({ length: count }).map(() => `
+            <div class="product-card-skeleton" aria-hidden="true">
+                <div class="skeleton-shimmer skeleton-thumb"></div>
+                <div class="skeleton-shimmer skeleton-title-1"></div>
+                <div class="skeleton-shimmer skeleton-title-2"></div>
+                <div class="skeleton-shimmer skeleton-price"></div>
             </div>
+        `).join('');
+    }
+
+    function createProductCardHtml(product) {
+        const hasImage = Boolean(product.image_url && String(product.image_url).trim());
+        const imgHtml = hasImage
+            ? `<div class="product-card-img-wrap" aria-hidden="true"><img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" class="product-card-thumb" loading="lazy" decoding="async" onerror="this.onerror=null; this.closest('.product-card-img-wrap').classList.add('is-fallback'); this.closest('.product-card-img-wrap').innerHTML='<i class=\\\'bi bi-box-seam\\\'></i>';"></div>`
+            : `<div class="product-card-img-wrap is-fallback" aria-hidden="true"><i class="bi bi-box-seam"></i></div>`;
+
+        return `
+            <button class="product-card text-start" type="button" data-product-id="${product.id}" title="${escapeHtml(product.name)}">
+                ${imgHtml}
+                <div class="product-name">${escapeHtml(product.name)}</div>
+                <div class="product-price">${money(product.price)}</div>
+            </button>
         `;
-
-        try {
-            const catKey = String(category || '').trim().toLowerCase();
-            const group = catKey ? categoryGroups.get(catKey) : null;
-            const rawCategories = group ? Array.from(group.rawValues) : (category ? [category] : []);
-
-            let products = [];
-            if (rawCategories.length <= 1) {
-                const data = await window.KaringApi.searchProducts(q, rawCategories[0] || '');
-                products = data.products || [];
-            } else {
-                const responses = await Promise.all(
-                    rawCategories.map((rawCat) => window.KaringApi.searchProducts(q, rawCat))
-                );
-                const seenIds = new Set();
-                responses.forEach((res) => {
-                    (res.products || []).forEach((p) => {
-                        if (!seenIds.has(p.id)) {
-                            seenIds.add(p.id);
-                            products.push(p);
-                        }
-                    });
-                });
-                products.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
-            }
-
-            if (!category && products.length > 0) {
-                renderCategoryOptions(products.map((p) => p.category));
-            }
-
-            state.products = products;
-            renderProducts();
-        } catch (error) {
-            els.productGrid.innerHTML = `
-                <div class="empty-state">
-                    <div>
-                        <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>
-                        ${escapeHtml(error.message)}
-                    </div>
-                </div>
-            `;
-        }
     }
 
     function renderProducts() {
+        if (!els.productGrid) return;
         if (!state.products.length) {
             els.productGrid.innerHTML = `
                 <div class="empty-state">
@@ -196,21 +171,181 @@
             return;
         }
 
-        els.productGrid.innerHTML = state.products.map((product) => {
-            const hasImage = Boolean(product.image_url && String(product.image_url).trim());
-            const imgHtml = hasImage
-                ? `<div class="product-card-img-wrap" aria-hidden="true"><img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" class="product-card-thumb" loading="lazy" onerror="this.onerror=null; this.closest('.product-card-img-wrap').classList.add('is-fallback'); this.closest('.product-card-img-wrap').innerHTML='<i class=\\\'bi bi-box-seam\\\'></i>';"></div>`
-                : `<div class="product-card-img-wrap is-fallback" aria-hidden="true"><i class="bi bi-box-seam"></i></div>`;
-
-            return `
-                <button class="product-card text-start" type="button" data-product-id="${product.id}" title="${escapeHtml(product.name)}">
-                    ${imgHtml}
-                    <div class="product-name">${escapeHtml(product.name)}</div>
-                    <div class="product-price">${money(product.price)}</div>
-                </button>
-            `;
-        }).join('');
+        const cardsHtml = state.products.map(createProductCardHtml).join('');
+        const sentinelHtml = state.hasMore
+            ? `<div id="productGridSentinel" class="product-grid-sentinel"><span class="spinner-border spinner-border-sm me-2 text-success"></span> Loading more items...</div>`
+            : '';
+        els.productGrid.innerHTML = cardsHtml + sentinelHtml;
     }
+
+    function appendProductsToGrid(newItems) {
+        if (!els.productGrid || !newItems.length) return;
+        const sentinel = document.getElementById('productGridSentinel');
+        if (sentinel) sentinel.remove();
+
+        const html = newItems.map(createProductCardHtml).join('');
+        els.productGrid.insertAdjacentHTML('beforeend', html);
+
+        if (state.hasMore) {
+            els.productGrid.insertAdjacentHTML('beforeend', `<div id="productGridSentinel" class="product-grid-sentinel"><span class="spinner-border spinner-border-sm me-2 text-success"></span> Loading more items...</div>`);
+        }
+    }
+
+    async function loadProducts(options = {}) {
+        if (!els.productGrid) return;
+        const { reset = true, background = false } = options;
+        const q = els.productSearch ? els.productSearch.value.trim() : '';
+        const category = els.categoryFilter ? els.categoryFilter.value : '';
+
+        if (reset) {
+            state.page = 1;
+            state.hasMore = true;
+        }
+
+        // Stale-While-Revalidate: show local cache immediately on clean load
+        if (reset && !background && !q && !category && (!state.products || !state.products.length)) {
+            try {
+                if (window.KaringProductStore) {
+                    const cached = await window.KaringProductStore.getAll();
+                    if (cached && cached.length > 0) {
+                        state.products = cached;
+                        renderProducts();
+                        renderCategoryOptions(cached.map((p) => p.category));
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // Show skeleton layout if nothing displayed yet
+        if (reset && (!state.products || !state.products.length)) {
+            renderSkeletonGrid(12);
+        }
+
+        try {
+            const storedEtag = (!q && !category && state.page === 1)
+                ? (localStorage.getItem('bizzflow_pos_products_etag') || null)
+                : null;
+
+            const catKey = String(category || '').trim().toLowerCase();
+            const group = catKey ? categoryGroups.get(catKey) : null;
+            const rawCategories = group ? Array.from(group.rawValues) : (category ? [category] : []);
+
+            let data;
+            if (rawCategories.length <= 1) {
+                data = await window.KaringApi.searchProducts(
+                    q,
+                    rawCategories[0] || '',
+                    state.page,
+                    50,
+                    storedEtag
+                );
+            } else {
+                const responses = await Promise.all(
+                    rawCategories.map((rawCat) => window.KaringApi.searchProducts(q, rawCat, state.page, 50))
+                );
+                const seenIds = new Set();
+                const combined = [];
+                responses.forEach((res) => {
+                    (res.products || []).forEach((p) => {
+                        if (!seenIds.has(p.id)) {
+                            seenIds.add(p.id);
+                            combined.push(p);
+                        }
+                    });
+                });
+                combined.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
+                data = { products: combined, total: combined.length, has_more: false };
+            }
+
+            // HTTP 304 Not Modified: cache is fully up to date, keep rendered UI without jump
+            if (data && data.notModified) {
+                return;
+            }
+
+            const products = data.products || [];
+            state.totalProducts = data.total || products.length;
+            state.hasMore = Boolean(data.has_more);
+
+            if (reset) {
+                state.products = products;
+                renderProducts();
+            } else {
+                const existingIds = new Set(state.products.map((p) => p.id));
+                const newItems = [];
+                products.forEach((p) => {
+                    if (!existingIds.has(p.id)) {
+                        existingIds.add(p.id);
+                        state.products.push(p);
+                        newItems.push(p);
+                    }
+                });
+                appendProductsToGrid(newItems);
+            }
+
+            if (!category && products.length > 0) {
+                renderCategoryOptions(state.products.map((p) => p.category));
+            }
+
+            // Update persistent cache
+            if (!q && !category && window.KaringProductStore) {
+                window.KaringProductStore.saveAll(products, data.__etag || '');
+            }
+        } catch (error) {
+            if (!state.products.length) {
+                els.productGrid.innerHTML = `
+                    <div class="empty-state">
+                        <div>
+                            <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>
+                            ${escapeHtml(error.message)}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    async function loadNextPage() {
+        if (state.isLoadingMore || !state.hasMore) return;
+        state.isLoadingMore = true;
+        state.page += 1;
+
+        try {
+            const q = els.productSearch ? els.productSearch.value.trim() : '';
+            const category = els.categoryFilter ? els.categoryFilter.value : '';
+
+            const data = await window.KaringApi.searchProducts(q, category, state.page, 50);
+            const products = data.products || [];
+            state.hasMore = Boolean(data.has_more);
+
+            if (products.length > 0) {
+                const existingIds = new Set(state.products.map((p) => p.id));
+                const newItems = [];
+                products.forEach((p) => {
+                    if (!existingIds.has(p.id)) {
+                        existingIds.add(p.id);
+                        state.products.push(p);
+                        newItems.push(p);
+                    }
+                });
+                appendProductsToGrid(newItems);
+
+                if (!q && !category && window.KaringProductStore) {
+                    window.KaringProductStore.saveAll(products);
+                }
+            } else {
+                state.hasMore = false;
+                const sentinel = document.getElementById('productGridSentinel');
+                if (sentinel) sentinel.remove();
+            }
+        } catch (e) {
+            state.hasMore = false;
+            const sentinel = document.getElementById('productGridSentinel');
+            if (sentinel) sentinel.remove();
+        } finally {
+            state.isLoadingMore = false;
+        }
+    }
+
 
     function addToCart(productId) {
         const product = state.products.find((item) => String(item.id) === String(productId));
@@ -311,6 +446,22 @@
         if (els.totalAmount) els.totalAmount.textContent = money(totals.total);
     }
 
+    function deductLocalStock(items) {
+        if (!Array.isArray(items)) return;
+        items.forEach((item) => {
+            const prodId = item.product_id || item.id;
+            const qty = item.quantity || 1;
+            if (window.KaringProductStore && typeof window.KaringProductStore.updateStock === 'function') {
+                window.KaringProductStore.updateStock(prodId, qty);
+            }
+            const mem = state.products.find((p) => String(p.id) === String(prodId));
+            if (mem) {
+                mem.stock = Math.max(0, Number((mem.stock - qty).toFixed(4)));
+                mem.in_stock = mem.stock > 0;
+            }
+        });
+    }
+
     async function submitCheckout(paymentMethod) {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
             showAlert('warning', 'You are currently offline. Connect to the internet before completing a sale.');
@@ -349,6 +500,9 @@
 
         try {
             const data = await window.KaringApi.submitCheckout(payload);
+
+            // Immediately deduct local stock in IndexedDB and in-memory
+            deductLocalStock(payload.items);
 
             if (paymentMethod !== 'mpesa') {
                 state.cart.clear();
@@ -652,16 +806,32 @@
         }
 
         try {
-            const res = await window.KaringApi.findProductByBarcode(code);
-            const product = res.product || (Array.isArray(res.products) && res.products.length > 0 ? res.products[0] : null);
-
+            // Instant exact-match lookup against local cache (<10ms)
+            let product = null;
+            if (window.KaringProductStore && typeof window.KaringProductStore.findByBarcodeOrSku === 'function') {
+                product = await window.KaringProductStore.findByBarcodeOrSku(code);
+            }
             if (!product) {
-                if (res.inactive_product && res.inactive_product.name) {
-                    showAlert('warning', `Product "${res.inactive_product.name}" (${res.inactive_product.sku}) is currently inactive.`);
+                const norm = String(code).trim().toLowerCase();
+                product = state.products.find((item) => 
+                    (item.barcode && String(item.barcode).trim().toLowerCase() === norm) ||
+                    (item.sku && String(item.sku).trim().toLowerCase() === norm)
+                );
+            }
+
+            // Fall back to network if not in local store
+            if (!product) {
+                const res = await window.KaringApi.findProductByBarcode(code);
+                product = res.product || (Array.isArray(res.products) && res.products.length > 0 ? res.products[0] : null);
+
+                if (!product) {
+                    if (res.inactive_product && res.inactive_product.name) {
+                        showAlert('warning', `Product "${res.inactive_product.name}" (${res.inactive_product.sku}) is currently inactive.`);
+                        return;
+                    }
+                    showAlert('warning', `No product found for barcode "${code}"`);
                     return;
                 }
-                showAlert('warning', `No product found for barcode "${code}"`);
-                return;
             }
 
             if (!product.in_stock || Number(product.stock) <= 0) {
@@ -852,7 +1022,7 @@
     }, true);
 
     if (els.categoryFilter) {
-        els.categoryFilter.addEventListener('change', loadProducts);
+        els.categoryFilter.addEventListener('change', () => loadProducts({ reset: true }));
     }
 
     if (els.productGrid) {
@@ -862,6 +1032,14 @@
                 addToCart(card.dataset.productId);
             }
         });
+
+        // Infinite scroll listener
+        els.productGrid.addEventListener('scroll', () => {
+            const { scrollTop, scrollHeight, clientHeight } = els.productGrid;
+            if (scrollHeight - scrollTop - clientHeight < 240) {
+                loadNextPage();
+            }
+        }, { passive: true });
     }
 
     if (els.cartList) {
@@ -941,7 +1119,10 @@
     }
 
     window.KaringLayout.init({ allowedRoles: ['super_admin', 'admin', 'cashier'] });
-    loadCategories();
-    loadProducts();
+    // Parallel loading of categories and products
+    Promise.all([
+        loadCategories(),
+        loadProducts({ reset: true })
+    ]);
     renderCart();
 })();

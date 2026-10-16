@@ -281,6 +281,15 @@
             } catch (err) {
                 console.error('Failed to load dashboard metrics:', err);
             }
+
+            // Prefetch POS products in idle background for instant Sales tab navigation
+            if (window.KaringApi && typeof window.KaringApi.prefetchProducts === 'function') {
+                if ('requestIdleCallback' in window) {
+                    requestIdleCallback(() => window.KaringApi.prefetchProducts());
+                } else {
+                    setTimeout(() => window.KaringApi.prefetchProducts(), 1000);
+                }
+            }
         });
     </script>
 </body>
