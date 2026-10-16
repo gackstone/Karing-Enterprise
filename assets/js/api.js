@@ -231,10 +231,20 @@
       if (amount !== null && amount !== undefined) {
         payload.amount = Math.max(1, Math.ceil(Number(amount) || 1));
       }
-      return request('/mpesa/stkpush', {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
+      try {
+        return await request('/mpesa', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        if (err && err.status === 404) {
+          return await request('/mpesa/stkpush', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+        }
+        throw err;
+      }
     },
 
     async checkMpesaStatus(saleId, checkoutRequestId = '') {

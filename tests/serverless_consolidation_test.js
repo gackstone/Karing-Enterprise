@@ -112,7 +112,7 @@ async function run() {
     const body = JSON.parse(resAdmin.body);
     if (resAdmin.statusCode === 200) {
       assert.strictEqual(body.success, true);
-      assert.ok(body.summary);
+      assert.ok(body.sales || body.mpesa);
     } else {
       assert.strictEqual(body.success, false);
       assert.ok(body.message);
