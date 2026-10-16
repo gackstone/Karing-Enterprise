@@ -53,11 +53,18 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/landing", "destination": "/", "permanent": false },
+    { "source": "/landing.html", "destination": "/", "permanent": false },
+    { "source": "/register", "destination": "/", "permanent": false },
+    { "source": "/register.html", "destination": "/", "permanent": false },
+    { "source": "/signup", "destination": "/", "permanent": false },
+    { "source": "/pricing", "destination": "/", "permanent": false },
+    { "source": "/demo", "destination": "/", "permanent": false },
+    { "source": "/login", "destination": "/", "permanent": false },
+    { "source": "/login.html", "destination": "/", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/assets/video/POS%20Hero.mp4", "destination": "/assets/video/pos-hero.mp4" },
-    { "source": "/POS%20Hero.mp4", "destination": "/assets/video/pos-hero.mp4" },
-    { "source": "/public/POS%20Hero.mp4", "destination": "/assets/video/pos-hero.mp4" },
-    { "source": "/pos-hero.mp4", "destination": "/assets/video/pos-hero.mp4" },
     { "source": "/api/upload", "destination": "/api/upload" },
     { "source": "/api/users/:path*", "destination": "/api/auth?route=users" },
     { "source": "/api/users", "destination": "/api/auth?route=users" },
@@ -82,8 +89,7 @@
     { "source": "/api/payhero/stkpush", "destination": "/api/mpesa" },
     { "source": "/api/payhero/status", "destination": "/api/mpesa" },
     { "source": "/api/mpesa/:path*", "destination": "/api/mpesa" },
-    { "source": "/landing", "destination": "/landing.html" },
-    { "source": "/login", "destination": "/login.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/modules/pos/pos_checkout.php", "destination": "/modules/pos/pos_checkout.html" },
     { "source": "/modules/pos/pos_checkout", "destination": "/modules/pos/pos_checkout.html" },
     { "source": "/modules/inventory/index.php", "destination": "/modules/inventory/index.html" },

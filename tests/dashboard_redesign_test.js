@@ -28,57 +28,57 @@ console.log('====================================================');
 console.log('KARING POS — DASHBOARD REDESIGN & USABILITY TEST');
 console.log('====================================================\n');
 
-const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const dashboardHtml = fs.readFileSync(path.join(__dirname, '../dashboard.html'), 'utf8');
 const modulesCss = fs.readFileSync(path.join(__dirname, '../assets/css/modules.css'), 'utf8');
 const layoutJs = fs.readFileSync(path.join(__dirname, '../assets/js/layout.js'), 'utf8');
 const dashboardLib = fs.readFileSync(path.join(__dirname, '../lib/dashboard.js'), 'utf8');
 const demoLib = fs.readFileSync(path.join(__dirname, '../lib/demo.js'), 'utf8');
 
 // 1. Dashboard Heading and Subtitle
-runTest('index.html displays Dashboard heading and "Your business at a glance" subtitle', () => {
-  assert(indexHtml.includes('class="dashboard-title">Dashboard</h1>'), 'Heading should be Dashboard');
-  assert(indexHtml.includes('class="dashboard-subtitle">Your business at a glance</p>'), 'Subtitle should be "Your business at a glance"');
+runTest('dashboard.html displays Dashboard heading and "Your business at a glance" subtitle', () => {
+  assert(dashboardHtml.includes('class="dashboard-title">Dashboard</h1>'), 'Heading should be Dashboard');
+  assert(dashboardHtml.includes('class="dashboard-subtitle">Your business at a glance</p>'), 'Subtitle should be "Your business at a glance"');
 });
 
 // 2. Open POS Action Button
-runTest('index.html contains prominent Open POS button with cart icon, divider, and checkout link', () => {
-  assert(indexHtml.includes('href="/modules/pos/pos_checkout.html"'), 'Button must link to pos_checkout.html');
-  assert(indexHtml.includes('bi-cart3'), 'Button must feature shopping cart icon');
-  assert(indexHtml.includes('btn-pos-divider'), 'Button must feature visual separator divider');
-  assert(indexHtml.includes('Open POS'), 'Button must display Open POS label');
+runTest('dashboard.html contains prominent Open POS button with cart icon, divider, and checkout link', () => {
+  assert(dashboardHtml.includes('href="/modules/pos/pos_checkout.html"'), 'Button must link to pos_checkout.html');
+  assert(dashboardHtml.includes('bi-cart3'), 'Button must feature shopping cart icon');
+  assert(dashboardHtml.includes('btn-pos-divider'), 'Button must feature visual separator divider');
+  assert(dashboardHtml.includes('Open POS'), 'Button must display Open POS label');
 });
 
 // 3. 4 KPI Summary Cards
-runTest('index.html contains the 4 summary KPI cards with exact IDs and labels', () => {
-  assert(indexHtml.includes('id="salesToday"'), 'Must have salesToday element');
-  assert(indexHtml.includes('id="transactions"'), 'Must have transactions element');
-  assert(indexHtml.includes('id="lowStock"'), 'Must have lowStock element');
-  assert(indexHtml.includes('id="expenses"'), 'Must have expenses element');
-  assert(indexHtml.includes("Today's Sales"), "Must have Today's Sales label");
-  assert(indexHtml.includes('Live daily revenue'), 'Must have Live daily revenue subtext');
-  assert(indexHtml.includes('Completed today'), 'Must have Completed today subtext');
-  assert(indexHtml.includes('Reorder alerts'), 'Must have Reorder alerts subtext');
-  assert(indexHtml.includes('Recorded today'), 'Must have Recorded today subtext');
+runTest('dashboard.html contains the 4 summary KPI cards with exact IDs and labels', () => {
+  assert(dashboardHtml.includes('id="salesToday"'), 'Must have salesToday element');
+  assert(dashboardHtml.includes('id="transactions"'), 'Must have transactions element');
+  assert(dashboardHtml.includes('id="lowStock"'), 'Must have lowStock element');
+  assert(dashboardHtml.includes('id="expenses"'), 'Must have expenses element');
+  assert(dashboardHtml.includes("Today's Sales"), "Must have Today's Sales label");
+  assert(dashboardHtml.includes('Live daily revenue'), 'Must have Live daily revenue subtext');
+  assert(dashboardHtml.includes('Completed today'), 'Must have Completed today subtext');
+  assert(dashboardHtml.includes('Reorder alerts'), 'Must have Reorder alerts subtext');
+  assert(dashboardHtml.includes('Recorded today'), 'Must have Recorded today subtext');
 });
 
 // 4. Recent Activity Section
-runTest('index.html features Recent Activity with empty-state badge and populated list container', () => {
-  assert(indexHtml.includes('class="recent-activity-card"'), 'Must have recent activity card container');
-  assert(indexHtml.includes('id="recentActivityEmpty"'), 'Must have recentActivityEmpty container');
-  assert(indexHtml.includes('No transactions yet'), 'Must display "No transactions yet" empty headline');
-  assert(indexHtml.includes('Your sales will appear here.'), 'Must display "Your sales will appear here." empty subtitle');
-  assert(indexHtml.includes('id="recentActivityList"'), 'Must have recentActivityList container');
+runTest('dashboard.html features Recent Activity with empty-state badge and populated list container', () => {
+  assert(dashboardHtml.includes('class="recent-activity-card"'), 'Must have recent activity card container');
+  assert(dashboardHtml.includes('id="recentActivityEmpty"'), 'Must have recentActivityEmpty container');
+  assert(dashboardHtml.includes('No transactions yet'), 'Must display "No transactions yet" empty headline');
+  assert(dashboardHtml.includes('Your sales will appear here.'), 'Must display "Your sales will appear here." empty subtitle');
+  assert(dashboardHtml.includes('id="recentActivityList"'), 'Must have recentActivityList container');
 });
 
 // 5. Operations & Modules Preservation
-runTest('index.html preserves Operations & Modules grid with links to all core modules', () => {
-  assert(indexHtml.includes('Operations &amp; Modules') || indexHtml.includes('Operations & Modules'), 'Must keep Operations title');
-  assert(indexHtml.includes('/modules/inventory/index.html'), 'Must link to Inventory');
-  assert(indexHtml.includes('/modules/customers/index.html'), 'Must link to Customers');
-  assert(indexHtml.includes('/modules/suppliers/index.html'), 'Must link to Suppliers');
-  assert(indexHtml.includes('/modules/employees/index.html'), 'Must link to Employees');
-  assert(indexHtml.includes('/modules/expenses/index.html'), 'Must link to Expenses');
-  assert(indexHtml.includes('/modules/reports/index.html'), 'Must link to Reports');
+runTest('dashboard.html preserves Operations & Modules grid with links to all core modules', () => {
+  assert(dashboardHtml.includes('Operations &amp; Modules') || dashboardHtml.includes('Operations & Modules'), 'Must keep Operations title');
+  assert(dashboardHtml.includes('/modules/inventory/index.html'), 'Must link to Inventory');
+  assert(dashboardHtml.includes('/modules/customers/index.html'), 'Must link to Customers');
+  assert(dashboardHtml.includes('/modules/suppliers/index.html'), 'Must link to Suppliers');
+  assert(dashboardHtml.includes('/modules/employees/index.html'), 'Must link to Employees');
+  assert(dashboardHtml.includes('/modules/expenses/index.html'), 'Must link to Expenses');
+  assert(dashboardHtml.includes('/modules/reports/index.html'), 'Must link to Reports');
 });
 
 // 6. Responsive 2-Column KPI Grid in CSS

@@ -37,22 +37,23 @@ async function runTests() {
 
   console.log(`[BASELINE AUDIT] users: ${baselineUsers}, products: ${baselineProducts}, sales: ${baselineSales}`);
 
-  // Test 1: Demo Authentication Endpoint
-  let demoToken = '';
-  await it('Generates isolated demo token via POST /api/auth/demo', async () => {
+  // Test 1: Demo Authentication Endpoint is disabled
+  let demoToken = jwt.sign(
+    { id: 999999, name: 'BizzFlow Demo', email: 'demo@bizzflowpos.shop', role: 'admin', is_demo: true },
+    process.env.JWT_SECRET || 'karing-super-secret-jwt-key-2026-change-in-env',
+    { expiresIn: '1h' }
+  );
+  await it('Returns 404 for disabled demo route POST /api/auth/demo', async () => {
     const res = await authHandler({
       httpMethod: 'POST',
       path: '/api/auth/demo',
       headers: {},
       body: JSON.stringify({})
     });
-    assert.strictEqual(res.statusCode, 200);
+    assert.strictEqual(res.statusCode, 404);
     const data = JSON.parse(res.body);
-    assert.strictEqual(data.success, true);
-    assert.strictEqual(data.is_demo, true);
-    assert.strictEqual(data.user.role, 'admin');
-    assert.ok(data.token);
-    demoToken = data.token;
+    assert.strictEqual(data.success, false);
+    assert.strictEqual(data.message, 'Demo mode is disabled.');
   });
 
   // Test 2: Token Verification for Demo User
@@ -187,8 +188,8 @@ async function runTests() {
     assert.strictEqual(data.success, true);
   });
 
-  // Test 10: Validation on Merchant Registration
-  await it('Validates minimum password length (8 chars) on register', async () => {
+  // Test 10: Validation on Disabled Public Registration
+  await it('Rejects public registration with 404 and disabled message', async () => {
     const res = await authHandler({
       httpMethod: 'POST',
       path: '/api/auth/register',
@@ -199,9 +200,9 @@ async function runTests() {
         password: '123'
       })
     });
-    assert.strictEqual(res.statusCode, 422);
+    assert.strictEqual(res.statusCode, 404);
     const data = JSON.parse(res.body);
-    assert.ok(data.message.includes('8 characters'));
+    assert.ok(data.message.includes('Public registration is disabled'));
   });
 
   // Test 11: Production Data Strict Preservation Audit

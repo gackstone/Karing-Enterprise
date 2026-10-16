@@ -20,9 +20,8 @@ function check(label, fn) {
   }
 }
 
-const landingHtml = fs.readFileSync(path.join(__dirname, '../landing.html'), 'utf8');
 const loginHtml = fs.readFileSync(path.join(__dirname, '../login.html'), 'utf8');
-const registerHtml = fs.readFileSync(path.join(__dirname, '../register.html'), 'utf8');
+const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const layoutJs = fs.readFileSync(path.join(__dirname, '../assets/js/layout.js'), 'utf8');
 const basicsCss = fs.readFileSync(path.join(__dirname, '../assets/css/basics.css'), 'utf8');
 const settingsHtml = fs.readFileSync(path.join(__dirname, '../modules/settings/index.html'), 'utf8');
@@ -37,23 +36,18 @@ check('Demo banner element and function removed from layout.js', () => {
   assert(!basicsCss.includes('.demo-mode-top-banner'), '.demo-mode-top-banner CSS rules should be removed from basics.css');
 });
 
-// 2. Demo entry standardized to 'Try Demo' and removed from login & register
-check('Landing page buttons standardized to "Try Demo"', () => {
-  assert(landingHtml.includes('Try Demo'), 'landing.html must include "Try Demo"');
-  assert(!landingHtml.includes('Explore Live Demo (Kenyan Stores)'), 'Old long demo copy should not exist in landing.html');
-  assert(!landingHtml.includes('Explore Live Demo'), 'Any "Explore Live Demo" in landing.html should be "Try Demo"');
+// 2. Landing and Register pages removed, Login has no demo buttons
+check('Landing page and Register page are deleted from codebase', () => {
+  assert(!fs.existsSync(path.join(__dirname, '../landing.html')), 'landing.html should not exist');
+  assert(!fs.existsSync(path.join(__dirname, '../register.html')), 'register.html should not exist');
 });
 
-check('Demo buttons and divider completely removed from login.html', () => {
+check('Demo buttons and divider completely removed from login.html and index.html', () => {
   assert(!loginHtml.includes('startDemoBtn'), 'startDemoBtn should not exist in login.html');
   assert(!loginHtml.includes('demo-divider'), 'demo-divider should not exist in login.html');
   assert(!loginHtml.includes('Explore Live Demo'), 'Demo promo text should not exist in login.html');
-});
-
-check('Demo buttons and divider completely removed from register.html', () => {
-  assert(!registerHtml.includes('startDemoBtn'), 'startDemoBtn should not exist in register.html');
-  assert(!registerHtml.includes('demo-divider'), 'demo-divider should not exist in register.html');
-  assert(!registerHtml.includes('Explore Live Demo'), 'Demo promo text should not exist in register.html');
+  assert(!indexHtml.includes('startDemoBtn'), 'startDemoBtn should not exist in index.html');
+  assert(!indexHtml.includes('register.html'), 'register.html link should not exist in index.html');
 });
 
 // 3. Button dimensions standardized

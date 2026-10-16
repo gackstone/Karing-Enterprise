@@ -139,7 +139,7 @@
 
     if (requireAuth) {
       if (!user || !window.KaringApi.getToken()) {
-        window.location.href = '/login.html';
+        window.location.href = '/';
         return;
       }
 
@@ -169,14 +169,14 @@
     }
 
     const currentPath = window.location.pathname;
-    const isDashboard = currentPath === '/' || currentPath === '/index.html' || currentPath.endsWith('/index.html');
+    const isDashboard = currentPath === '/dashboard' || currentPath === '/dashboard.html' || currentPath.endsWith('/dashboard.html');
     const isSales = currentPath.includes('/modules/pos/') || currentPath.includes('pos_checkout');
     const isProducts = currentPath.includes('/modules/inventory/');
     const isReports = currentPath.includes('/modules/reports/');
 
     navContainer.innerHTML = `
       <div class="bottom-nav-inner">
-          <a href="/index.html" class="bottom-nav-item ${isDashboard ? 'active' : ''}" ${isDashboard ? 'aria-current="page"' : ''}>
+          <a href="/dashboard.html" class="bottom-nav-item ${isDashboard ? 'active' : ''}" ${isDashboard ? 'aria-current="page"' : ''}>
               <div class="bottom-nav-icon"><i class="bi ${isDashboard ? 'bi-house-door-fill' : 'bi-house-door'}"></i></div>
               <span class="bottom-nav-label">Dashboard</span>
               ${isDashboard ? '<span class="bottom-nav-pill"></span>' : ''}
@@ -209,7 +209,6 @@
     const role = user ? user.role : '';
     const roleLabel = escapeHtml(getRoleLabel(role));
     const initials = escapeHtml(getInitials(user ? user.name : 'BP'));
-    const isDemo = Boolean(user && (user.is_demo || user.email === 'demo@bizzflowpos.com' || user.id === 999999));
 
     // Logo / Brand Mark for authenticated topbar
     let brandMarkHtml = '';
@@ -219,20 +218,13 @@
       brandMarkHtml = `<span class="brand-mark" style="background: transparent; padding: 0; display: inline-flex; align-items: center; justify-content: center;"><img src="/assets/img/icons/icon.svg" alt="Brand Logo" width="28" height="28" style="display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 6px;"></span>`;
     }
 
-    const demoActionHtml = isDemo ? `
-      <div class="topbar-dropdown-divider"></div>
-      <button type="button" id="topbarExitDemoBtn" class="topbar-dropdown-item text-warning fw-semibold">
-          <i class="bi bi-box-arrow-right text-warning"></i> Exit Demo Mode
-      </button>
-    ` : '';
-
     const topbarHtml = `
       <nav class="pos-topbar">
           <div class="topbar-brand-wrap">
               <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="appSidebar">
                   <i class="bi bi-list" aria-hidden="true"></i>
               </button>
-              <a class="topbar-brand-link" href="/index.html" title="${escapeHtml(brand.businessName)}">
+              <a class="topbar-brand-link" href="/dashboard.html" title="${escapeHtml(brand.businessName)}">
                   ${brandMarkHtml}
                   <span class="brand-name">${escapeHtml(brand.businessName)}</span>
               </a>
@@ -281,7 +273,6 @@
                       <a href="/modules/pos/pos_checkout.html" class="topbar-dropdown-item" role="menuitem">
                           <i class="bi bi-cart3"></i> POS Terminal
                       </a>
-                      ${demoActionHtml}
                       <div class="topbar-dropdown-divider"></div>
                       <button type="button" id="topbarLogoutBtn" class="topbar-dropdown-item text-danger" role="menuitem">
                           <i class="bi bi-box-arrow-right"></i> Sign Out
@@ -345,15 +336,6 @@
       logoutBtn.addEventListener('click', (e) => {
         e.preventDefault();
         window.KaringApi.logout();
-      });
-    }
-
-    const exitDemoBtn = document.getElementById('topbarExitDemoBtn');
-    if (exitDemoBtn) {
-      exitDemoBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.KaringApi.clearSession();
-        window.location.href = '/landing.html';
       });
     }
   }
@@ -432,7 +414,7 @@
     const currentPath = window.location.pathname;
 
     const links = [
-      { label: 'Dashboard', icon: 'bi-grid', href: '/index.html', roles: ['super_admin', 'admin'] },
+      { label: 'Dashboard', icon: 'bi-grid', href: '/dashboard.html', roles: ['super_admin', 'admin'] },
       { label: 'POS', icon: 'bi-cart3', href: '/modules/pos/pos_checkout.html', roles: ['super_admin', 'admin', 'cashier'] },
       { label: 'Inventory', icon: 'bi-box-seam', href: '/modules/inventory/index.html', roles: ['super_admin', 'admin'] },
       { label: 'Customers', icon: 'bi-people', href: '/modules/customers/index.html', roles: ['super_admin', 'admin'] },
@@ -446,7 +428,7 @@
     const visibleLinks = links.filter((link) => link.roles.includes(role));
 
     const linksHtml = visibleLinks.map((link) => {
-      const isActive = currentPath === link.href || currentPath.endsWith(link.href.replace(/^\//, '')) || (link.href === '/index.html' && (currentPath === '/' || currentPath.endsWith('/index.html')));
+      const isActive = currentPath === link.href || currentPath.endsWith(link.href.replace(/^\//, '')) || (link.href === '/dashboard.html' && (currentPath === '/dashboard' || currentPath.endsWith('/dashboard.html')));
       const labelEsc = escapeHtml(link.label);
       return `
         <a class="${isActive ? 'active' : ''}" href="${link.href}" title="${labelEsc}"${isActive ? ' aria-current="page"' : ''}>
@@ -478,7 +460,7 @@
     sidebarContainer.innerHTML = `
       <aside class="app-sidebar">
           <div class="sidebar-brand-header">
-              <a class="sidebar-brand-link" href="/index.html" title="${escapeHtml(brand.businessName)}">
+              <a class="sidebar-brand-link" href="/dashboard.html" title="${escapeHtml(brand.businessName)}">
                   ${sidebarBrandMarkHtml}
                   <span class="sidebar-brand-text">${escapeHtml(brand.businessName)}</span>
               </a>

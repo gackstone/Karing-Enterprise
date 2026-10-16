@@ -27,13 +27,12 @@ console.log('====================================================');
 console.log('BIZZFLOW POS — IDENTITY & BRANDING INTEGRITY TEST');
 console.log('====================================================\n');
 
-// 1. Verify register.html
-runTest('register.html has no hardcoded personal name or personal store in placeholders', () => {
-  const content = fs.readFileSync(path.join(__dirname, '../register.html'), 'utf8');
-  assert(!content.includes('Gackstone Baraka'), 'register.html should not contain "Gackstone Baraka"');
-  assert(!content.includes('Baraka Supermarket'), 'register.html should not contain "Baraka Supermarket"');
-  assert(content.includes('placeholder="Enter your full name"'), 'register.html should have neutral name placeholder');
-  assert(content.includes('placeholder="e.g. Skyline Supermarket"'), 'register.html should have neutral business placeholder');
+// 1. Verify register.html is removed and index.html is clean sign-in
+runTest('register.html is deleted and index.html has no hardcoded personal name or credentials', () => {
+  assert(!fs.existsSync(path.join(__dirname, '../register.html')), 'register.html should be deleted');
+  const content = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert(!content.includes('Gackstone Baraka'), 'index.html should not contain "Gackstone Baraka"');
+  assert(!content.includes('register.html'), 'index.html should not link to register.html');
 });
 
 // 2. Verify login.html
@@ -99,25 +98,28 @@ runTest('Module pages have updated page titles and app metadata', () => {
   });
 });
 
-// 8. Verify mpesa.js transaction description
-runTest('lib/mpesa.js uses BizzFlow POS Sale in STK push payload', () => {
-  const content = fs.readFileSync(path.join(__dirname, '../lib/mpesa.js'), 'utf8');
+// 8. Verify mpesa.js and payhero.js contain no legacy brand descriptions
+runTest('lib/mpesa.js and lib/payhero.js have no legacy Karing branding in payment payloads', () => {
+  const mpesaContent = fs.readFileSync(path.join(__dirname, '../lib/mpesa.js'), 'utf8');
+  const payheroContent = fs.readFileSync(path.join(__dirname, '../lib/payhero.js'), 'utf8');
   assert(
-    !content.includes("TransactionDesc: 'Karing Enterprise POS Sale'"),
+    !mpesaContent.includes("Karing Enterprise POS Sale"),
     'mpesa.js should not have Karing Enterprise in STK payload'
   );
   assert(
-    content.includes("TransactionDesc: 'BizzFlow POS Sale'"),
-    'mpesa.js must use BizzFlow POS Sale in STK payload'
+    !payheroContent.includes("Karing Enterprise"),
+    'payhero.js should not have Karing Enterprise branding'
   );
 });
 
-// 9. Verify lib/auth.js handles registration dynamically and safely
-runTest('lib/auth.js does not hardcode any personal names or credentials', () => {
-  const content = fs.readFileSync(path.join(__dirname, '../lib/auth.js'), 'utf8');
-  assert(!content.includes('Gackstone'), 'lib/auth.js should not contain hardcoded personal names');
-  assert(!content.includes('Baraka'), 'lib/auth.js should not contain hardcoded personal names');
-  assert(content.includes('const name = String(body.name || \'\').trim();'), 'lib/auth.js must dynamically parse name from request payload');
+// 9. Verify auth and user creation does not hardcode any personal names or credentials
+runTest('lib/auth.js and lib/users.js do not hardcode any personal names or credentials', () => {
+  const authContent = fs.readFileSync(path.join(__dirname, '../lib/auth.js'), 'utf8');
+  assert(!authContent.includes('Gackstone'), 'lib/auth.js should not contain hardcoded personal names');
+  assert(!authContent.includes('Baraka'), 'lib/auth.js should not contain hardcoded personal names');
+  const usersContent = fs.readFileSync(path.join(__dirname, '../lib/users.js'), 'utf8');
+  assert(!usersContent.includes('Gackstone'), 'lib/users.js should not contain hardcoded personal names');
+  assert(usersContent.includes('const name = String(body.name || \'\').trim();'), 'lib/users.js must dynamically parse name from request payload');
 });
 
 console.log('\n----------------------------------------------------');

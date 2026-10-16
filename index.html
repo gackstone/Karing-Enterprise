@@ -3,12 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#18181b">
+    <meta name="theme-color" content="#0a3432">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Karing POS">
-    <title>Dashboard — Karing POS</title>
+    <meta name="apple-mobile-web-app-title" content="BizzFlow POS">
+    <title>Sign In - BizzFlow POS</title>
+    <meta name="description" content="Sign in to your BizzFlow POS account to access your store and checkout terminal.">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icons/favicon-32x32.png">
     <link rel="icon" type="image/svg+xml" href="/assets/img/brand/bizzflow-mark.svg">
@@ -21,266 +22,194 @@
     <script>
         (function() {
             try {
-                var theme = localStorage.getItem('bizzflow_theme_mode') || 'light';
-                if (theme === 'dark') {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                }
                 var token = localStorage.getItem('karing_pos_token') || sessionStorage.getItem('karing_pos_token');
                 var user = localStorage.getItem('karing_pos_user') || sessionStorage.getItem('karing_pos_user');
-                if (!token || !user) {
-                    window.location.replace('/landing.html');
+                if (token && user) {
+                    var parsed = JSON.parse(user);
+                    window.location.replace(parsed.role === 'cashier' ? '/modules/pos/pos_checkout.html' : '/dashboard.html');
                 }
             } catch (e) {}
         })();
     </script>
+    <style>
+        .auth-card {
+            max-width: 440px;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid var(--ui-border);
+            border-radius: var(--ui-radius-card);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.03);
+            padding: 2.25rem;
+        }
+        .password-toggle-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--ui-muted-fg);
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+    </style>
 </head>
-<body>
-    <div id="appTopbar"></div>
-    <div id="appSidebar"></div>
-
-    <main class="module-shell has-sidebar">
-        <div class="module-page">
-            <!-- Dashboard Hero Section -->
-            <section class="module-hero dashboard-hero">
-                <div class="dashboard-hero-text">
-                    <h1 class="dashboard-title">Dashboard</h1>
-                    <p class="dashboard-subtitle">Your business at a glance</p>
+<body class="bg-light">
+    <main class="login-page d-flex min-vh-100 align-items-center justify-content-center p-3">
+        <section class="auth-card">
+            <div class="mb-4 text-center">
+                <div class="d-inline-block mb-3">
+                    <img src="/assets/img/brand/bizzflow-logo.svg" alt="BizzFlow POS" style="max-height: 48px; max-width: 220px; object-fit: contain;">
                 </div>
-                <div class="module-actions dashboard-actions">
-                    <a class="btn-open-pos" href="/modules/pos/pos_checkout.html" id="openPosBtn" title="Open POS Terminal">
-                        <i class="bi bi-cart3 btn-pos-icon"></i>
-                        <span class="btn-pos-divider" aria-hidden="true"></span>
-                        <span class="btn-pos-text">Open POS</span>
-                    </a>
+                <h1 class="h4 fw-bold mb-1" style="color: var(--ui-primary-dark);">Sign in to your store</h1>
+                <p class="text-muted small mb-0">Enter your credentials to access your POS terminal</p>
+            </div>
+
+            <div id="loginAlert" class="alert alert-danger d-none" role="alert"></div>
+            <div id="loginSuccessAlert" class="alert alert-success d-none" role="alert"></div>
+
+            <form id="loginForm" class="d-flex flex-column gap-3">
+                <div>
+                    <label for="email" class="form-label small fw-semibold text-secondary">Email address</label>
+                    <input class="form-control" id="email" name="email" type="email" required autofocus placeholder="name@yourstore.co.ke">
                 </div>
-            </section>
-
-            <!-- Dashboard 4 KPI Summary Cards (2x2 Grid on Mobile) -->
-            <section class="dashboard-kpi-grid" aria-label="Key Performance Indicators">
-                <article class="kpi-card" id="kpiSalesToday">
-                    <div class="kpi-card-header">
-                        <span class="kpi-label">Today's Sales</span>
-                        <div class="kpi-icon-wrap" aria-hidden="true">
-                            <i class="bi bi-currency-dollar"></i>
-                        </div>
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="password" class="form-label small fw-semibold text-secondary mb-0">Password</label>
+                        <a href="#" id="forgotPasswordLink" class="small text-decoration-none" style="color: var(--ui-brand);">Forgot password?</a>
                     </div>
-                    <div class="kpi-card-body">
-                        <strong class="kpi-value" id="salesToday">KES 0.00</strong>
+                    <div class="position-relative">
+                        <input class="form-control pe-5" id="password" name="password" type="password" required placeholder="••••••••">
+                        <button type="button" class="password-toggle-btn" id="togglePasswordBtn" aria-label="Show password">
+                            <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                        </button>
                     </div>
-                    <div class="kpi-card-footer">
-                        <span class="kpi-dot" aria-hidden="true">●</span>
-                        <span class="kpi-subtext">Live daily revenue</span>
-                    </div>
-                </article>
-
-                <article class="kpi-card" id="kpiTransactions">
-                    <div class="kpi-card-header">
-                        <span class="kpi-label">Transactions</span>
-                        <div class="kpi-icon-wrap" aria-hidden="true">
-                            <i class="bi bi-cart3"></i>
-                        </div>
-                    </div>
-                    <div class="kpi-card-body">
-                        <strong class="kpi-value" id="transactions">0</strong>
-                    </div>
-                    <div class="kpi-card-footer">
-                        <span class="kpi-dot" aria-hidden="true">●</span>
-                        <span class="kpi-subtext">Completed today</span>
-                    </div>
-                </article>
-
-                <article class="kpi-card" id="kpiLowStock">
-                    <div class="kpi-card-header">
-                        <span class="kpi-label">Low Stock</span>
-                        <div class="kpi-icon-wrap" aria-hidden="true">
-                            <i class="bi bi-box-seam"></i>
-                        </div>
-                    </div>
-                    <div class="kpi-card-body">
-                        <strong class="kpi-value" id="lowStock">0 Items</strong>
-                    </div>
-                    <div class="kpi-card-footer">
-                        <span class="kpi-dot" aria-hidden="true">●</span>
-                        <span class="kpi-subtext">Reorder alerts</span>
-                    </div>
-                </article>
-
-                <article class="kpi-card" id="kpiExpenses">
-                    <div class="kpi-card-header">
-                        <span class="kpi-label">Expenses</span>
-                        <div class="kpi-icon-wrap" aria-hidden="true">
-                            <i class="bi bi-wallet2"></i>
-                        </div>
-                    </div>
-                    <div class="kpi-card-body">
-                        <strong class="kpi-value" id="expenses">KES 0.00</strong>
-                    </div>
-                    <div class="kpi-card-footer">
-                        <span class="kpi-dot" aria-hidden="true">●</span>
-                        <span class="kpi-subtext">Recorded today</span>
-                    </div>
-                </article>
-            </section>
-
-            <!-- Recent Activity Section -->
-            <section class="recent-activity-card" aria-label="Recent Activity">
-                <div class="recent-activity-header">
-                    <h2 class="recent-activity-title">Recent Activity</h2>
-                    <a href="/modules/reports/index.html" class="recent-activity-link d-none" id="recentActivityViewAll">View All</a>
                 </div>
 
-                <!-- Empty State (Faithful replica of reference design) -->
-                <div class="recent-activity-empty" id="recentActivityEmpty">
-                    <div class="empty-badge-wrap">
-                        <div class="empty-badge-circle">
-                            <svg class="empty-receipt-svg" width="44" height="52" viewBox="0 0 44 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <rect x="2" y="2" width="40" height="48" rx="8" stroke="#10b981" stroke-width="3" fill="#ffffff" />
-                                <line x1="12" y1="16" x2="30" y2="16" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
-                                <line x1="12" y1="26" x2="34" y2="26" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
-                                <line x1="12" y1="36" x2="24" y2="36" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
-                            </svg>
-                            <div class="empty-cart-dot" aria-hidden="true">
-                                <i class="bi bi-cart3"></i>
-                            </div>
-                        </div>
-                        <div class="empty-sparkle sparkle-1" aria-hidden="true"></div>
-                        <div class="empty-sparkle sparkle-2" aria-hidden="true"></div>
-                    </div>
-                    <h3 class="empty-title">No transactions yet</h3>
-                    <p class="empty-desc">Your sales will appear here.</p>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe" checked>
+                    <label class="form-check-label small text-muted" for="rememberMe">
+                        Keep me signed in on this device
+                    </label>
                 </div>
 
-                <!-- Populated State (When Sales Exist) -->
-                <div class="recent-activity-list d-none" id="recentActivityList"></div>
-            </section>
-
-            <!-- Operations & Modules Quick Access Section -->
-            <section class="module-panel operations-panel">
-                <div class="mb-3">
-                    <h2 class="operations-title">Operations &amp; Modules</h2>
-                    <p class="operations-desc">Manage inventory, customers, suppliers, staff, expenses, and analytics.</p>
-                </div>
-                <div class="report-grid operations-grid">
-                    <a class="report-card" href="/modules/inventory/index.html">
-                        <i class="bi bi-box-seam"></i>
-                        <h3>Inventory</h3>
-                        <p>Products, pricing, stock, and reorder levels.</p>
-                    </a>
-                    <a class="report-card" href="/modules/customers/index.html">
-                        <i class="bi bi-people"></i>
-                        <h3>Customers</h3>
-                        <p>Contacts, balances, and customer records.</p>
-                    </a>
-                    <a class="report-card" href="/modules/suppliers/index.html">
-                        <i class="bi bi-truck"></i>
-                        <h3>Suppliers</h3>
-                        <p>Suppliers, payables, and supply categories.</p>
-                    </a>
-                    <a class="report-card" href="/modules/employees/index.html">
-                        <i class="bi bi-person-badge"></i>
-                        <h3>Employees</h3>
-                        <p>Staff records, roles, shifts, and salaries.</p>
-                    </a>
-                    <a class="report-card" href="/modules/expenses/index.html">
-                        <i class="bi bi-receipt"></i>
-                        <h3>Expenses</h3>
-                        <p>Operating costs and payment methods.</p>
-                    </a>
-                    <a class="report-card" href="/modules/reports/index.html">
-                        <i class="bi bi-graph-up-arrow"></i>
-                        <h3>Reports</h3>
-                        <p>Sales, stock, expenses, and profit reporting.</p>
-                    </a>
-                </div>
-            </section>
-        </div>
+                <button class="btn btn-primary py-2 fw-semibold" id="submitBtn" type="submit">
+                    Sign In
+                </button>
+            </form>
+        </section>
     </main>
 
+    <!-- Forgot Password Modal -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="forgotPasswordModalLabel">Reset your password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">Enter your account email address and we'll send password recovery instructions.</p>
+                    <div id="forgotAlert" class="alert alert-danger d-none" role="alert"></div>
+                    <div id="forgotSuccess" class="alert alert-success d-none" role="alert"></div>
+                    <form id="forgotForm">
+                        <div class="mb-3">
+                            <label for="forgotEmail" class="form-label small fw-semibold">Email address</label>
+                            <input type="email" class="form-control" id="forgotEmail" placeholder="you@example.com" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="forgotSubmitBtn">Send Instructions</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/api.js"></script>
-    <script src="/assets/js/layout.js"></script>
     <script>
-        function formatKES(val) {
-            const n = Number(val || 0);
-            return `KES ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-        }
-
-        function renderRecentActivity(salesList) {
-            const emptyEl = document.getElementById('recentActivityEmpty');
-            const listEl = document.getElementById('recentActivityList');
-            const viewAllEl = document.getElementById('recentActivityViewAll');
-            if (!emptyEl || !listEl) return;
-
-            if (!Array.isArray(salesList) || salesList.length === 0) {
-                emptyEl.classList.remove('d-none');
-                listEl.classList.add('d-none');
-                if (viewAllEl) viewAllEl.classList.add('d-none');
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = KaringApi.getStoredUser();
+            if (user && KaringApi.getToken()) {
+                window.location.replace(user.role === 'cashier' ? '/modules/pos/pos_checkout.html' : '/dashboard.html');
                 return;
             }
 
-            emptyEl.classList.add('d-none');
-            listEl.classList.remove('d-none');
-            if (viewAllEl) viewAllEl.classList.remove('d-none');
+            // Password Toggle
+            const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+            const passwordInput = document.getElementById('password');
+            const togglePasswordIcon = document.getElementById('togglePasswordIcon');
 
-            listEl.innerHTML = salesList.map(sale => {
-                const ref = sale.ticket_number || sale.reference || `#SALE-${sale.id}`;
-                const customer = sale.customer_name || 'Walk-in Customer';
-                const total = formatKES(sale.total);
-                const method = String(sale.payment_method || 'Cash').toUpperCase();
-                
-                let timeStr = 'Today';
-                if (sale.created_at) {
-                    try {
-                        const d = new Date(sale.created_at);
-                        timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-                    } catch (e) {}
+            togglePasswordBtn.addEventListener('click', () => {
+                const isPassword = passwordInput.getAttribute('type') === 'password';
+                passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+                togglePasswordIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+            });
+
+            // Form Submit
+            const loginForm = document.getElementById('loginForm');
+            const loginAlert = document.getElementById('loginAlert');
+            const submitBtn = document.getElementById('submitBtn');
+            const rememberMe = document.getElementById('rememberMe');
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                loginAlert.classList.add('d-none');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Signing in...';
+
+                try {
+                    const email = document.getElementById('email').value.trim();
+                    const password = passwordInput.value;
+                    const res = await KaringApi.login(email, password);
+                    window.location.href = res.user.role === 'cashier' ? '/modules/pos/pos_checkout.html' : '/dashboard.html';
+                } catch (err) {
+                    loginAlert.textContent = err.message || 'Invalid email or password.';
+                    loginAlert.classList.remove('d-none');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Sign In';
                 }
+            });
 
-                return `
-                    <div class="tx-row">
-                        <div class="tx-left">
-                            <span class="tx-ref">${KaringLayout.escapeHtml(ref)}</span>
-                            <span class="tx-customer">${KaringLayout.escapeHtml(customer)} &bull; ${timeStr}</span>
-                        </div>
-                        <div class="tx-right">
-                            <div class="d-flex flex-column align-items-end">
-                                <span class="tx-amount">${total}</span>
-                                <span class="tx-badge">${KaringLayout.escapeHtml(method)}</span>
-                            </div>
-                            <a href="/modules/receipts/receipt.html?sale_id=${sale.id}" class="btn btn-sm btn-outline-secondary ms-2" title="View Receipt">
-                                <i class="bi bi-receipt"></i>
-                            </a>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
+            // Forgot Password Modal
+            const forgotModalEl = document.getElementById('forgotPasswordModal');
+            const forgotModal = new bootstrap.Modal(forgotModalEl);
+            document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+                e.preventDefault();
+                document.getElementById('forgotEmail').value = document.getElementById('email').value;
+                document.getElementById('forgotAlert').classList.add('d-none');
+                document.getElementById('forgotSuccess').classList.add('d-none');
+                forgotModal.show();
+            });
 
-        document.addEventListener('DOMContentLoaded', async () => {
-            KaringLayout.init({ allowedRoles: ['super_admin', 'admin'] });
+            document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const forgotBtn = document.getElementById('forgotSubmitBtn');
+                const forgotAlert = document.getElementById('forgotAlert');
+                const forgotSuccess = document.getElementById('forgotSuccess');
+                const email = document.getElementById('forgotEmail').value.trim();
 
-            try {
-                const res = await KaringApi.getDashboardMetrics();
-                if (res && (res.success || res.data)) {
-                    const data = res.data || res;
-                    
-                    const salesVal = (data.salesToday !== undefined) ? data.salesToday : (data.sales_today !== undefined ? data.sales_today : 0);
-                    document.getElementById('salesToday').textContent = formatKES(salesVal);
+                forgotBtn.disabled = true;
+                forgotBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sending...';
+                forgotAlert.classList.add('d-none');
+                forgotSuccess.classList.add('d-none');
 
-                    const txVal = (data.transactionsToday !== undefined) ? data.transactionsToday : (data.transactions_today !== undefined ? data.transactions_today : 0);
-                    document.getElementById('transactions').textContent = String(txVal);
-
-                    const lowStockVal = (data.lowStockCount !== undefined) ? data.lowStockCount : (data.low_stock_count !== undefined ? data.low_stock_count : 0);
-                    document.getElementById('lowStock').textContent = `${lowStockVal} Items`;
-
-                    const expVal = (data.expensesToday !== undefined) ? data.expensesToday : (data.expenses_today !== undefined ? data.expenses_today : 0);
-                    document.getElementById('expenses').textContent = formatKES(expVal);
-
-                    const salesList = Array.isArray(data.recentSales) ? data.recentSales : (Array.isArray(data.recent_sales) ? data.recent_sales : []);
-                    renderRecentActivity(salesList);
+                try {
+                    const res = await KaringApi.forgotPassword(email);
+                    forgotSuccess.textContent = res.message || 'If that email exists in our system, recovery instructions have been sent.';
+                    forgotSuccess.classList.remove('d-none');
+                    setTimeout(() => forgotModal.hide(), 3000);
+                } catch (err) {
+                    forgotAlert.textContent = err.message || 'Failed to process request.';
+                    forgotAlert.classList.remove('d-none');
+                } finally {
+                    forgotBtn.disabled = false;
+                    forgotBtn.textContent = 'Send Instructions';
                 }
-            } catch (err) {
-                console.error('Failed to load dashboard metrics:', err);
-            }
+            });
         });
     </script>
 </body>
