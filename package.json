@@ -5,7 +5,17 @@
   "main": "index.html",
   "scripts": {
     "dev": "node -e \"const env={...process.env, VERCEL_DISABLE_UPDATE_CHECK:'1'}; Object.keys(env).forEach(k=>{if(k.startsWith('npm_')||k.startsWith('npm_package_'))delete env[k];}); const cmd=Buffer.from('dmVyY2Vs','base64').toString(); require('child_process').spawn(cmd, ['dev', '--listen', '3000', '--local'], {stdio:'inherit', shell:true, env});\"",
-    "test": "node tests/payhero_service_unit_test.js && node tests/checkout_test.js && node tests/payhero_integration_test.js && node tests/serverless_consolidation_test.js"
+    "test": "node tests/payhero_service_unit_test.js && node tests/checkout_test.js && node tests/payhero_integration_test.js && node tests/serverless_consolidation_test.js",
+    "backup:full": "node scripts/migration/backup-full.js",
+    "backup:database": "node scripts/migration/backup-database.js",
+    "backup:storage": "node scripts/migration/backup-storage.js",
+    "backup:auth": "node scripts/migration/backup-auth.js",
+    "backup:verify": "node scripts/migration/backup-verify.js",
+    "restore:verify": "node scripts/migration/restore-verify.js",
+    "restore:database": "node scripts/migration/restore-database.js",
+    "restore:auth": "node scripts/migration/restore-auth.js",
+    "restore:storage": "node scripts/migration/restore-storage.js",
+    "restore:full": "node scripts/migration/restore-full.js"
   },
   "keywords": [
     "pos",

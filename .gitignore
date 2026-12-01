@@ -16,5 +16,8 @@ node_modules/
 
 .vercel
 
-# Local backups
+# Local backups & migration bundles (never commit production data dumps)
 *.backup
+*.dump
+karing-pos-backups/
+backups/
