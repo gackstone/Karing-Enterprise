@@ -358,6 +358,11 @@ textarea:focus-visible,
     color: var(--ui-fg);
     background-color: var(--ui-card);
     font-size: .875rem;
+    min-height: 40px;
+}
+
+textarea.form-control {
+    min-height: 84px;
 }
 
 .form-control::placeholder {
